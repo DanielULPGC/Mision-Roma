@@ -2116,7 +2116,7 @@
       poner(az);
       return {
         nombre: "Orientar el dolmen", grupo: g, marco: { ancho: 7.9, alto: 5.0, cy: 0 }, fondo: "cenital",
-        pistas: ["Haz pinza sobre el dolmen y gira la mano: el corredor apunta hacia donde la muevas.", "En los equinoccios, el sol sale justo por el este. Mira la rosa de los vientos: ¿cuántos grados hay del norte al este?"],
+        pistas: ["Haz pinza sobre el extremo del corredor y gira la muñeca, como una llave: el corredor gira los mismos grados que tu mano. Si no llegas, suelta y vuelve a hacer pinza.", "En los equinoccios, el sol sale justo por el este. Mira la rosa de los vientos: ¿cuántos grados hay del norte al este?"],
         agarres() { const t = THREE.MathUtils.degToRad(az); return fase === "girar" ? [[Math.sin(t) * 1.45, Math.cos(t) * 1.45, 0.2]] : []; },
         contexto: { epoca: "Neolítico y Calcolítico · hace entre 5000 y 6000 años", titulo: "Una tumba que mira al sol",
           texto: "<p>Hace entre 5000 y 6000 años, comunidades de agricultores levantaron en Antequera (Málaga) grandes tumbas colectivas con losas de piedra: los <strong>dólmenes</strong>. Algunos se orientaron con mucho cuidado: el corredor del dolmen de Viera apunta hacia donde sale el sol en los equinoccios, el este; el de Menga, en cambio, mira hacia la Peña de los Enamorados.</p><p>Para orientar un corredor había que observar el cielo y girar la construcción hasta la dirección elegida. Hoy medimos esos giros en grados.</p><p class=\"reto\"><strong>Tu reto:</strong> gira el corredor hasta que mire al sol del equinoccio. Después, calcula cuántos grados lo has girado y qué tipo de ángulo forma ese giro.</p>" },
@@ -2140,6 +2140,8 @@
           const p = enPlano(x, y); if (!p || Math.hypot(p.x, p.y) > R) return false; arrastre = true; poner(THREE.MathUtils.radToDeg(Math.atan2(p.x, p.y))); return true;
         },
         move(x, y) { if (!arrastre || fase !== "girar") return; const p = enPlano(x, y); if (p) poner(THREE.MathUtils.radToDeg(Math.atan2(p.x, p.y))); },
+        // Con la cámara: el corredor gira lo mismo que la muñeca, en el mismo sentido
+        giroMano(d) { if (!arrastre || fase !== "girar") return; if (d === null) { this._b = az; return; } poner(this._b + d); },
         up() { arrastre = false; },
         tick(dt) { luz = clamp(luz + (orientado ? dt : -dt) * 0.8, 0, 0.55); haz.material.opacity = luz; }
       };
@@ -2567,7 +2569,7 @@
     }
     async function crearDetector(preferido) {
       const { HandLandmarker, vision } = visionFS;
-      const opciones = (delegate) => ({ baseOptions: { modelAssetPath: rutaModeloUsada, delegate }, runningMode: "VIDEO", numHands: 2 });
+      const opciones = (delegate) => ({ baseOptions: { modelAssetPath: rutaModeloUsada, delegate }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5 });
       if (detector) { try { detector.close(); } catch (e) {} detector = null; }
       if (preferido === "GPU") {
         try { detector = await HandLandmarker.createFromOptions(vision, opciones("GPU")); delegado = "GPU"; }
@@ -2589,14 +2591,53 @@
         empezarTactil("El detector de manos no funciona en este dispositivo. Puedes seguir con el dedo o con los controles.");
       } finally { recreando = false; }
     }
-    function dibujarMano(pts, cerrada, activa, cerca = false) {
-      ctxM.lineCap = "round"; ctxM.lineWidth = 7;
-      ctxM.strokeStyle = activa ? "rgba(74,222,128,.95)" : "rgba(194,132,58,.95)";
-      ctxM.beginPath();
-      for (const [a, b] of CONEX) { ctxM.moveTo(pts[a].x, pts[a].y); ctxM.lineTo(pts[b].x, pts[b].y); }
-      ctxM.stroke();
-      ctxM.fillStyle = "#faf7f2";
-      for (const p of pts) { ctxM.beginPath(); ctxM.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctxM.fill(); }
+    // Filtro 1 € (Casiez, Roussel y Vogel, 2012): suaviza mucho con la mano quieta y poco con la mano rápida
+    function filtroEuro(minCorte = 1.2, beta = 0.008, corteD = 1.0) {
+      let xp = null, dxp = 0, tp = 0;
+      const alfa = (c, dt) => { const r = 2 * Math.PI * c * dt; return r / (r + 1); };
+      return (x, t) => {
+        if (xp === null) { xp = x; tp = t; return x; }
+        const dt = Math.max(0.001, (t - tp) / 1000); tp = t;
+        dxp += alfa(corteD, dt) * ((x - xp) / dt - dxp);
+        xp += alfa(minCorte + beta * Math.abs(dxp), dt) * (x - xp);
+        return xp;
+      };
+    }
+    // Ángulo de la mano en pantalla (de la muñeca a la base del dedo corazón), en grados, positivo en el sentido de las agujas del reloj
+    const anguloMano = (pts) => THREE.MathUtils.radToDeg(Math.atan2(pts[9].x - pts[0].x, pts[0].y - pts[9].y));
+    const difAngulo = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
+    // Silueta de toda la mano a partir de los 21 puntos: falanges con grosor decreciente, palma y arranque del antebrazo
+    const DEDOS = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+    const GROSOR = [[0.15, 0.13, 0.115], [0.12, 0.105, 0.09], [0.125, 0.11, 0.095], [0.115, 0.1, 0.088], [0.1, 0.088, 0.075]];
+    let lienzoSil = null, ctxSil = null;
+    function formaMano(c, pts, L, extra, color) {
+      c.strokeStyle = color; c.fillStyle = color; c.lineCap = "round"; c.lineJoin = "round";
+      const v = { x: pts[0].x - pts[9].x, y: pts[0].y - pts[9].y }, n = Math.hypot(v.x, v.y) || 1;
+      c.lineWidth = L * 0.42 + extra; c.beginPath(); c.moveTo(pts[0].x, pts[0].y); c.lineTo(pts[0].x + v.x / n * L * 0.5, pts[0].y + v.y / n * L * 0.5); c.stroke();
+      const palma = [0, 1, 5, 9, 13, 17];
+      c.lineWidth = L * 0.18 + extra; c.beginPath(); palma.forEach((k, i) => (i ? c.lineTo(pts[k].x, pts[k].y) : c.moveTo(pts[k].x, pts[k].y))); c.closePath(); c.fill(); c.stroke();
+      DEDOS.forEach((d, i) => { for (let s = 0; s < 3; s++) { c.lineWidth = 2 * L * GROSOR[i][s] + extra; c.beginPath(); c.moveTo(pts[d[s]].x, pts[d[s]].y); c.lineTo(pts[d[s + 1]].x, pts[d[s + 1]].y); c.stroke(); } });
+    }
+    function dibujarMano(pts, cerrada, activa, cerca = false, giro = null) {
+      const W = escena.clientWidth, H = escena.clientHeight, dpr = lienzoManos.width / Math.max(1, W);
+      if (!lienzoSil) { lienzoSil = document.createElement("canvas"); ctxSil = lienzoSil.getContext("2d"); }
+      if (lienzoSil.width !== lienzoManos.width || lienzoSil.height !== lienzoManos.height) { lienzoSil.width = lienzoManos.width; lienzoSil.height = lienzoManos.height; }
+      ctxSil.setTransform(dpr, 0, 0, dpr, 0, 0); ctxSil.clearRect(0, 0, W, H);
+      const L = Math.hypot(pts[9].x - pts[0].x, pts[9].y - pts[0].y) || 60;
+      // Se pinta opaca en un lienzo aparte y después se superpone translúcida, para que no se oscurezcan los solapes
+      formaMano(ctxSil, pts, L, 5, activa ? "#16a34a" : "#b45309");
+      formaMano(ctxSil, pts, L, 0, activa ? "#bbf7d0" : "#f5e6d3");
+      ctxM.save(); ctxM.globalAlpha = 0.6; ctxM.drawImage(lienzoSil, 0, 0, W, H); ctxM.restore();
+      ctxM.fillStyle = "#faf7f2"; ctxM.strokeStyle = "#1c1917"; ctxM.lineWidth = 1.5;
+      for (const k of [4, 8]) { ctxM.beginPath(); ctxM.arc(pts[k].x, pts[k].y, 5, 0, Math.PI * 2); ctxM.fill(); ctxM.stroke(); }
+      if (giro !== null) {
+        // Arco con los grados que ha girado la muñeca desde que empezó la pinza
+        const c = pts[9], r = L * 0.75, a0 = -Math.PI / 2, a1 = a0 + THREE.MathUtils.degToRad(giro);
+        ctxM.beginPath(); ctxM.arc(c.x, c.y, r, Math.min(a0, a1), Math.max(a0, a1)); ctxM.lineWidth = 5; ctxM.strokeStyle = "#4ade80"; ctxM.stroke();
+        ctxM.font = "600 16px system-ui, sans-serif"; ctxM.textAlign = "center"; ctxM.lineWidth = 4; ctxM.strokeStyle = "#1c1917"; ctxM.fillStyle = "#ffffff";
+        const t = (giro > 0 ? "↻ " : giro < 0 ? "↺ " : "") + Math.abs(Math.round(giro)) + "°";
+        ctxM.strokeText(t, c.x, c.y - r - 10); ctxM.fillText(t, c.x, c.y - r - 10);
+      }
       const m = { x: (pts[4].x + pts[8].x) / 2, y: (pts[4].y + pts[8].y) / 2 };
       // El círculo de la pinza se pone verde cuando está sobre algo que se puede agarrar
       ctxM.beginPath(); ctxM.arc(m.x, m.y, cerca ? 17 : 14, 0, Math.PI * 2); ctxM.lineWidth = cerca ? 4 : 3; ctxM.strokeStyle = cerca ? "#4ade80" : "#38bdf8"; ctxM.stroke();
@@ -2629,19 +2670,22 @@
       try { res = detector.detectForVideo(video, nowMs); erroresDeteccion = 0; }
       catch (e) { if (++erroresDeteccion > 15) fallosDeteccion(); return; }
       ctxM.clearRect(0, 0, escena.clientWidth, escena.clientHeight);
-      const lista = res.landmarks || [], lados = res.handednesses || res.handedness || [], vistas = new Set();
+      const lista = res.landmarks || [], mundo = res.worldLandmarks || [], lados = res.handednesses || res.handedness || [], vistas = new Set();
       let primeraLibre = null, uiSenalado = null;
       lista.forEach((mano, i) => {
         const lado = (lados[i] && lados[i][0] && lados[i][0].categoryName) || ("m" + i);
         vistas.add(lado);
         const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
         const d = (a, b) => Math.hypot((mano[a].x - mano[b].x) * vw, (mano[a].y - mano[b].y) * vh);
-        const antes = !!pinza[lado], ratio = d(4, 8) / (d(0, 9) || 1);
+        const w = mundo[i], d3 = (a, b) => Math.hypot(w[a].x - w[b].x, w[a].y - w[b].y, w[a].z - w[b].z);
+        // En 3D la pinza depende menos de la inclinación de la mano; si faltan esos datos, se usa la imagen
+        const antes = !!pinza[lado], ratio = w && w.length === 21 ? d3(4, 8) / (d3(0, 9) || 1) : d(4, 8) / (d(0, 9) || 1);
         pinza[lado] = antes ? ratio < PINZA_ABRE : ratio < PINZA_CIERRA;
         const pts = mano.map((p) => videoAPantalla(p.x, p.y));
         const medio = { x: (pts[4].x + pts[8].x) / 2, y: (pts[4].y + pts[8].y) / 2 };
-        const s = suav[lado] || medio; suav[lado] = { x: s.x + (medio.x - s.x) * 0.5, y: s.y + (medio.y - s.y) * 0.5 };
-        const pm = suav[lado];
+        if (!suav[lado]) suav[lado] = { fx: filtroEuro(), fy: filtroEuro(), fg: filtroEuro(1.0, 0.004) };
+        const pm = { x: suav[lado].fx(medio.x, nowMs), y: suav[lado].fy(medio.y, nowMs) };
+        let giroMostrado = null;
         // Pinza sobre la interfaz (botones, enlaces, casillas y deslizadores): se pulsan como con el dedo
         const ui = agarreUI && agarreUI.lado === lado ? agarreUI.el : controlBajo(pm.x, pm.y);
         if (ui && !uiSenalado) uiSenalado = ui;
@@ -2653,10 +2697,14 @@
         } else if (!agarre && !ui && pinza[lado] && !antes && intentarAgarre(pm.x, pm.y)) agarre = { lado, perdidas: 0 };
         if (agarre && agarre.lado === lado) {
           agarre.perdidas = 0;
-          if (pinza[lado]) pMove(pm.x, pm.y); else { pUp(pm.x, pm.y); agarre = null; }
+          if (pinza[lado] && etapa.giroMano) {
+            const th = anguloMano(pts);
+            if (agarre.th0 === undefined) { agarre.th0 = th; etapa.giroMano(null); }
+            else { giroMostrado = suav[lado].fg(difAngulo(th, agarre.th0), nowMs); etapa.giroMano(giroMostrado); }
+          } else if (pinza[lado]) pMove(pm.x, pm.y); else { pUp(pm.x, pm.y); agarre = null; }
         } else if (!agarre && !primeraLibre) primeraLibre = pm;
         const cerca = !agarre && (!!ui || anillosPantalla.some((a) => Math.hypot(a.x - pm.x, a.y - pm.y) < 42));
-        dibujarMano(pts, pinza[lado], agarre && agarre.lado === lado, cerca);
+        dibujarMano(pts, pinza[lado], agarre && agarre.lado === lado, cerca, giroMostrado);
       });
       if (!agarre && primeraLibre) pMove(primeraLibre.x, primeraLibre.y);
       if (agarreUI && !vistas.has(agarreUI.lado)) agarreUI = null;
