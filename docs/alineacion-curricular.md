@@ -82,7 +82,7 @@ Sociedades y territorios, bloque 2, «Sociedades en el tiempo», reparte las ép
 | C2 El Puente de Vizcaya | III.2.4; III.2.5 patrimonio | III.1.3 y III.1.4 propiedades de las figuras | Explica por qué el triángulo es rígido; cuenta 8 triángulos |
 | C3 El faro de Maspalomas | III.2.5 patrimonio de Canarias; CE 5.3 | II.2.10 el ángulo como giro; II.1.2 tiempo | Ajusta T : n = 5 s; calcula 360° : 3 = 120° |
 | C4 La población de Canarias | III.1.4 demografía y migraciones en Canarias; CE 8.1 | V.1.1 y V.1.5 gráficos estadísticos; I.4.2 escala | Representa 3 censos; compara (casi × 5) |
-| C5 Gorona del Viento | III.4.6 isla sostenible; I.3.2 energías renovables y modelo de isla sostenible; CE 6.1 | I.1.7 fracciones y porcentajes; IV.3.1 igualdades | Equilibra 5 MW en tres momentos; calcula el 20 % |
+| C5 Gorona del Viento | III.4.6 isla sostenible; I.3.2 energías renovables y modelo de isla sostenible; I.3.3 energía eléctrica y transformaciones; CE 6.1 | I.1.7 fracciones y porcentajes; IV.3.1 igualdades | Equilibra 5 MW en tres momentos; calcula el 20 % y el 100 %; ordena la cadena viento → electricidad → agua arriba → electricidad; explica por qué la isla aún necesita gasóleo |
 
 Con los cinco capítulos, el recurso cubre el saber III.2.1 completo del tercer ciclo (Edad Media, Moderna y Contemporánea, y la sociedad indígena canaria). La Prehistoria y la Edad Antigua quedan como antecedente.
 
