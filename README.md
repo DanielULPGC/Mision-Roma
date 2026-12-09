@@ -79,9 +79,8 @@ Cambios en la etapa 5 de la Edad Contemporánea («Hierro, luz y viento»), tras
   - qué ocurre cuando pasan días sin viento.
 - **Accesibilidad.** Desaparece el avance automático a los 3,2 s: el alumnado pulsa «Continuar» cuando ha leído el resultado (WCAG 2.2.1).
 - **Probado** con el teclado en Chromium sin interfaz: la etapa completa, sin errores.
-- **Pendiente:**
-  - actualizar el solucionario cifrado de la Máquina del tiempo (etapa C5), que requiere volver a cifrarlo con `cifrar.mjs`;
-  - probar con manos reales.
+- **Solucionario.** El solucionario y la matriz curricular de la Máquina del tiempo (etapa C5) están actualizados y cifrados con la misma contraseña.
+- **Pendiente:** probar con manos reales.
 
 ## Novedades de la v3.12 (28-11-2026): toda la mano
 
