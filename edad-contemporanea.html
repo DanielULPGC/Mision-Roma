@@ -12,7 +12,7 @@
       2. El Puente de Vizcaya (1893): rigidez del triángulo.
       3. El faro de Maspalomas (1890): giros, ángulos y tiempo.
       4. La población de Canarias (1900-2001): gráfico de barras y escala.
-      5. Canarias: Gorona del Viento (2014): equilibrio de energía y porcentajes.
+      5. Canarias: Gorona del Viento (2014): equilibrio de potencia (MW), transformaciones de la energía y porcentajes.
     Telas, vigas, destellos y cifras de energía son modelos simplificados con fines didácticos (declarado).
   -->
   <script type="importmap">
@@ -225,7 +225,7 @@
         <li><strong>Puente:</strong> descubriste que el triángulo no se deforma.</li>
         <li><strong>Faro:</strong> repartiste los haces en 360° y calculaste cada cuánto se ve un destello.</li>
         <li><strong>Población:</strong> dibujaste un gráfico de barras con datos reales de los censos.</li>
-        <li><strong>Canarias:</strong> equilibraste viento, bombeo y turbinas, y calculaste un porcentaje.</li>
+        <li><strong>Canarias:</strong> equilibraste viento, bombeo y turbinas, calculaste porcentajes y seguiste el camino de la energía del viento al agua y del agua a la electricidad.</li>
       </ol>
       <p>Con este capítulo termina la línea del tiempo: desde la Prehistoria hasta hoy, las manos han medido, construido y cuidado el mundo.</p>
       <div class="botones">
@@ -1594,13 +1594,15 @@
     const C5 = (() => {
       const g = new THREE.Group();
       g.add(suelo(9));
-      const DEM = 5;                                       // demanda de la isla, unos 5 MW
+      // Modelo didáctico: el MW mide potencia (electricidad que se usa en cada instante). La isla usa unos 5 MW.
+      const DEM = 5;
       const ESC = [{ v: 8, txt: "Mañana con mucho viento" }, { v: 1, txt: "Tarde casi sin viento" }, { v: 5, txt: "Noche con viento justo" }];
       const matBlanco = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.4 });
-      const molinos = [-2.6, -1.9, -1.2].map((x, i) => {
-        const fuste = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 2.2, 12), matBlanco); fuste.position.set(x, 1.1 + i * 0.2, -0.4);
-        const rotor = new THREE.Group(); rotor.position.set(x, 2.2 + i * 0.2, -0.32);
-        for (let k = 0; k < 3; k++) { const p = caja(0.06, 0.62, 0.02, matBlanco); p.geometry.translate(0, 0.31, 0); p.rotation.z = (k * Math.PI * 2) / 3; rotor.add(p); }
+      // Cinco aerogeneradores, como en la central real (en dos filas para que las aspas no se solapen)
+      const molinos = [[-3.6, -0.3, 0], [-3.05, -1.0, 0.25], [-2.5, -0.3, 0.1], [-1.95, -1.0, 0.3], [-1.4, -0.3, 0.2]].map(([x, z, dy]) => {
+        const fuste = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 2.0, 12), matBlanco); fuste.position.set(x, 1.0 + dy, z);
+        const rotor = new THREE.Group(); rotor.position.set(x, 2.0 + dy, z + 0.08);
+        for (let k = 0; k < 3; k++) { const p = caja(0.05, 0.5, 0.02, matBlanco); p.geometry.translate(0, 0.25, 0); p.rotation.z = (k * Math.PI * 2) / 3; rotor.add(p); }
         g.add(fuste, rotor); return rotor;
       });
       const matRoca = TX.mat("tierra", { color: 0x7a5a46, rugosidad: 0.95, relieve: 3 }), matAgua = new THREE.MeshPhysicalMaterial({ color: 0x2f7fb8, roughness: 0.1, transparent: true, opacity: 0.85 });
@@ -1609,27 +1611,45 @@
       const aguaS = caja(1.2, 1, 0.6, matAgua), aguaI = caja(1.2, 1, 0.6, matAgua);
       const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 12), new THREE.MeshStandardMaterial({ color: 0x5a5a5a, metalness: 0.6, roughness: 0.4 })); tubo.position.set(0.2, 1.85, -0.3);
       g.add(depS, depI, aguaS, aguaI, tubo);
+      // Palanca de la central: tres posiciones (bombear, parado, turbinar) que siguen a la decisión
+      const palanca = new THREE.Group(); palanca.position.set(1.15, 1.2, 0.1);
+      const base = caja(0.5, 0.12, 0.2, M.madera); base.position.y = -0.05;
+      const brazo = caja(0.06, 0.55, 0.06, new THREE.MeshStandardMaterial({ color: 0x5a5a5a, metalness: 0.6, roughness: 0.4 })); brazo.geometry.translate(0, 0.27, 0);
+      const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc2843a, roughness: 0.5 })); pomo.position.y = 0.58;
+      const mango = new THREE.Group(); mango.add(brazo, pomo); palanca.add(base, mango); g.add(palanca);
+      let angPal = 0;
       const pueblo = new THREE.Group();
       for (let i = 0; i < 5; i++) { const cs = caja(0.35, 0.3 + (i % 2) * 0.15, 0.35, TX.mat("estuco", { color: 0xf4efe6 })); cs.position.set(2.0 + (i % 3) * 0.42, 0.2 + (i % 2) * 0.07, -0.3 + Math.floor(i / 3) * 0.4); pueblo.add(cs); }
       g.add(pueblo);
-      let esc = 0, bomba = 0, turb = 0, nivel = 0.55, fase = "calcular", hecho = false, angM = 0, temp = null;
+      let esc = 0, bomba = 0, turb = 0, nivel = 0.55, fase = "calcular", hecho = false, angM = 0, nPreg = 0;
       // Razonamiento guiado: en cada momento del día, primero calcular (¿sobra o falta?) y después decidir qué hace la central
-      const tabs = tablillasP(g, 3, 3.3, 3.75, 0.6, 1.95, 0.3);
+      const tabs = tablillasP(g, 3, 3.0, 3.75, 0.6, 2.6, 0.3);
       const MOM = ESC.map((m) => {
         const d = m.v - DEM, n = Math.abs(d);
-        const calc = d > 0 ? [["Sobran " + n + " MW", null], ["Faltan " + n + " MW", "El viento da " + m.v + " MW y la isla necesita " + DEM + " MW: hay más de lo que hace falta."], ["Sobran " + m.v + " MW", "La isla también consume. Resta: " + m.v + " − " + DEM + "."]]
-          : d < 0 ? [["Faltan " + n + " MW", null], ["Sobran " + n + " MW", "El viento da " + m.v + " MW y la isla necesita " + DEM + " MW: hay menos de lo que hace falta."], ["Faltan " + DEM + " MW", "El viento sí da algo de energía. Resta: " + DEM + " − " + m.v + "."]]
-          : [["Ni sobra ni falta", null], ["Sobran " + DEM + " MW", "Compara: el viento da " + m.v + " MW y la isla necesita " + DEM + " MW."], ["Faltan " + DEM + " MW", "Compara: el viento da " + m.v + " MW y la isla necesita " + DEM + " MW."]];
-        const acc = d > 0 ? [["Bombear " + n + " MW: subir agua", null], ["Turbinar " + n + " MW: bajar agua", "Si bajamos agua, producimos aún más energía, y ya sobra."], ["Nada: todo parado", "La energía que sobra se perdería. ¿Cómo podemos guardarla?"]]
-          : d < 0 ? [["Turbinar " + n + " MW: bajar agua", null], ["Bombear " + n + " MW: subir agua", "Para bombear hace falta energía, y ahora falta."], ["Nada: todo parado", "Entonces la isla se quedaría sin " + n + " MW. ¿De dónde podemos sacarlos?"]]
-          : [["Nada: todo parado", null], ["Bombear " + DEM + " MW: subir agua", "Si bombeamos, a la isla le faltaría energía."], ["Turbinar " + DEM + " MW: bajar agua", "Si turbinamos, sobraría energía."]];
+        const calc = d > 0 ? [["Sobran " + n + " MW", null], ["Faltan " + n + " MW", "El viento da " + m.v + " MW y la isla usa " + DEM + " MW: hay más de lo que hace falta."], ["Sobran " + m.v + " MW", "La isla también consume. Resta: " + m.v + " − " + DEM + "."]]
+          : d < 0 ? [["Faltan " + n + " MW", null], ["Sobran " + n + " MW", "El viento da " + m.v + " MW y la isla usa " + DEM + " MW: hay menos de lo que hace falta."], ["Faltan " + DEM + " MW", "El viento sí da algo de electricidad. Resta: " + DEM + " − " + m.v + "."]]
+          : [["Ni sobra ni falta", null], ["Sobran " + DEM + " MW", "Compara: el viento da " + m.v + " MW y la isla usa " + DEM + " MW."], ["Faltan " + DEM + " MW", "Compara: el viento da " + m.v + " MW y la isla usa " + DEM + " MW."]];
+        const acc = d > 0 ? [["Bombear " + n + " MW: subir agua", null], ["Turbinar " + n + " MW: bajar agua", "Si bajamos agua, producimos aún más electricidad, y ya sobra."], ["Nada: todo parado", "La electricidad que sobra se perdería. ¿Cómo podemos guardarla?"]]
+          : d < 0 ? [["Turbinar " + n + " MW: bajar agua", null], ["Bombear " + n + " MW: subir agua", "Para bombear hace falta electricidad, y ahora falta."], ["Nada: todo parado", "Entonces la isla se quedaría sin " + n + " MW. ¿De dónde podemos sacarlos?"]]
+          : [["Nada: todo parado", null], ["Bombear " + DEM + " MW: subir agua", "Si bombeamos, a la isla le faltaría electricidad."], ["Turbinar " + DEM + " MW: bajar agua", "Si turbinamos, sobraría electricidad."]];
         return { calc: barajar(calc), acc: barajar(acc), d };
       });
-      const PCT = barajar([["20 %", null], ["50 %", "50 % sería la mitad: 2,5 de 5 MW."], ["80 %", "80 % es lo que FALTABA (4 de 5). Pregunta por lo que daba el viento: 1 de 5."]]);
+      // Preguntas finales: dos porcentajes (transferencia), la cadena de transformaciones de la energía y la isla sostenible como proceso
+      const PREG = [
+        { txt: "Recuerda la tarde casi sin viento: el viento daba 1 MW de los 5 MW que usa la isla. ¿Qué porcentaje daba el viento?",
+          ops: barajar([["20 %", null], ["50 %", "50 % sería la mitad: 2,5 de 5 MW."], ["80 %", "80 % es lo que FALTABA (4 de 5). Pregunta por lo que daba el viento: 1 de 5."]]) },
+        { txt: "Y por la noche, con viento justo, el viento daba 5 MW de los 5 MW que usa la isla. ¿Qué porcentaje daba el viento?",
+          ops: barajar([["100 %", null], ["50 %", "50 % sería la mitad: 2,5 de 5 MW. Aquí el viento lo da todo."], ["5 %", "5 % serían 5 partes de cada 100. Aquí son 5 partes de cada 5: todas."]]) },
+        { txt: "¿Cómo se transforma la energía en la central? Elige el camino correcto.",
+          ops: barajar([["Viento → electricidad → agua arriba → electricidad", null], ["Agua → viento → electricidad", "El agua no produce viento. Empieza por lo que mueve los aerogeneradores."], ["Electricidad → viento → agua en alto", "Los aerogeneradores no hacen viento: lo aprovechan para producir electricidad."]]) },
+        { txt: "A veces pasan varios días casi sin viento. ¿Qué ocurre entonces en El Hierro?",
+          ops: barajar([["El depósito se vacía y se usa la central de gasóleo", null], ["El agua sube sola al depósito de arriba", "Para subir el agua hace falta energía. Sin viento, ¿de dónde sale?"], ["El depósito de agua da electricidad para siempre", "El depósito es como una batería: cuando el agua de arriba se acaba, deja de producir."]]) }
+      ];
       const llega = () => ESC[esc].v - bomba + turb;
-      const ops = () => fase === "calcular" ? MOM[esc].calc : fase === "decidir" ? MOM[esc].acc : fase === "pregunta" ? PCT : [];
-      const txtCalc = () => ESC[esc].txt + ": el viento da " + ESC[esc].v + " MW y la isla necesita " + DEM + " MW. ¿Sobra o falta energía, y cuánta? Haz pinza sobre una tablilla.";
-      const txtDec = (bien) => bien + " Entonces, ¿qué tiene que hacer la central? Arriba hay un depósito de agua y abajo otro: subir agua (bombear) gasta energía y la guarda; dejarla caer por las turbinas (turbinar) la produce.";
+      const ops = () => fase === "calcular" ? MOM[esc].calc : fase === "decidir" ? MOM[esc].acc : fase === "ver" ? [["Continuar →", null]] : fase === "pregunta" ? PREG[nPreg].ops : [];
+      const txtCalc = () => ESC[esc].txt + ": el viento da " + ESC[esc].v + " MW y la isla usa " + DEM + " MW. ¿Sobra o falta electricidad, y cuánta? Haz pinza sobre una tablilla.";
+      const txtDec = (bien) => bien + " Entonces, ¿qué tiene que hacer la central? Arriba hay un depósito de agua y abajo otro: subir agua (bombear) gasta electricidad y la guarda; dejarla caer por las turbinas (turbinar) la produce.";
+      const txtPreg = () => "Pregunta " + (nPreg + 1) + " de " + PREG.length + ". " + PREG[nPreg].txt + " Haz pinza sobre una tablilla.";
       function niveles() {
         aguaS.scale.y = Math.max(0.02, nivel * 0.55); aguaS.position.set(0.2, 2.9 + aguaS.scale.y / 2, -0.25);
         const ni = 1 - nivel; aguaI.scale.y = Math.max(0.02, ni * 0.55); aguaI.position.set(0.2, 0.15 + aguaI.scale.y / 2, -0.25);
@@ -1638,60 +1658,72 @@
       function construirAlt() { const o = ops(); if (o.length) filaBotones(o.map((op, i) => [op[0], () => responder(i)])); }
       function mostrar() { tabs.poner(ops()); reAlt(); refrescar(); }
       function responder(i) {
-        if (hecho || temp) return; const op = ops()[i]; if (!op) return;
-        if (op[1]) { estado(op[1], "status-warn", "c5-mal-" + fase + esc + "-" + i); return; }
+        if (hecho) return; const op = ops()[i]; if (!op) return;
+        if (op[1]) { estado(op[1], "status-warn", "c5-mal-" + fase + esc + "-" + nPreg + "-" + i); return; }
         if (fase === "calcular") { fase = "decidir"; mostrar(); estado(txtDec("¡Bien calculado! " + op[0] + "."), "status-ok", "c5-dec" + esc); return; }
         if (fase === "decidir") {
           const d = MOM[esc].d; bomba = d > 0 ? d : 0; turb = d < 0 ? -d : 0;
-          fase = "ver"; tabs.ocultar(); reAlt(); refrescar();
-          const txt = d > 0 ? "¡Eso es! Las bombas gastan los " + d + " MW que sobran en subir agua al depósito de arriba: la energía queda guardada." : d < 0 ? "¡Eso es! El agua baja por las turbinas y produce los " + -d + " MW que faltan." : "¡Eso es! El viento da justo lo que necesita la isla: bombas y turbinas paradas.";
-          estado(txt + " A la isla le llegan " + ESC[esc].v + " − " + bomba + " + " + turb + " = " + llega() + " MW.", "status-ok", "c5-ok" + esc);
-          const e0 = esc;
-          temp = setTimeout(() => {
-            temp = null; if (actual !== 4 || esc !== e0) return;
-            if (esc < 2) { esc++; bomba = 0; turb = 0; fase = "calcular"; mostrar(); estado("Siguiente momento del día. " + txtCalc(), "status-ok", "c5-esc" + esc); }
-            else { fase = "pregunta"; mostrar(); estado("¡Los tres momentos del día equilibrados! Recuerda la tarde casi sin viento: el viento daba 1 MW de los 5 MW que necesita la isla. ¿Qué porcentaje de la energía daba el viento? Haz pinza sobre una tablilla.", "status-ok", "c5-preg"); }
-          }, MOV_REDUCIDO ? 1200 : 3200);
+          fase = "ver"; mostrar();
+          const txt = d > 0 ? "¡Eso es! Las bombas gastan los " + d + " MW que sobran en subir agua al depósito de arriba: la energía queda guardada (al recuperarla se perderá una parte)." : d < 0 ? "¡Eso es! El agua baja por las turbinas y produce los " + -d + " MW que faltan." : "¡Eso es! El viento da justo lo que usa la isla: bombas y turbinas paradas.";
+          // Sin avance automático: el alumnado lee el resultado y continúa cuando quiere (WCAG 2.2.1)
+          estado(txt + " A la isla le llegan " + ESC[esc].v + " − " + bomba + " + " + turb + " = " + llega() + " MW. Pulsa «Continuar» cuando quieras.", "status-ok", "c5-ok" + esc);
           return;
         }
-        if (fase === "pregunta") { hecho = true; fase = "hecho"; tabs.ocultar(); reAlt(); completar(4, "¡Correcto! 1 de 5 = 1/5 = 20 %. Gorona del Viento guarda la energía del viento subiendo agua y la recupera dejándola caer: El Hierro avanza hacia un modelo de isla sostenible."); abrirPanel("panel-final"); }
+        if (fase === "ver") {
+          if (esc < 2) { esc++; bomba = 0; turb = 0; fase = "calcular"; mostrar(); estado("Siguiente momento del día. " + txtCalc(), "status-ok", "c5-esc" + esc); }
+          else { bomba = 0; turb = 0; fase = "pregunta"; nPreg = 0; mostrar(); estado("¡Los tres momentos del día equilibrados! " + txtPreg(), "status-ok", "c5-preg0"); }
+          return;
+        }
+        if (fase === "pregunta") {
+          if (nPreg < PREG.length - 1) { nPreg++; mostrar(); estado("¡Correcto! " + txtPreg(), "status-ok", "c5-preg" + nPreg); return; }
+          hecho = true; fase = "hecho"; tabs.ocultar(); reAlt(); refrescar();
+          completar(4, "¡Correcto! Gorona del Viento guarda la energía del viento subiendo agua y la recupera dejándola caer, aunque por el camino se pierde una parte. Cuando el viento falta durante días, la isla aún necesita gasóleo: El Hierro avanza hacia un modelo de isla sostenible, pero el camino continúa.");
+          abrirPanel("panel-final");
+        }
       }
       function refrescar() {
         if (actual !== 4) return;
-        const decidido = fase === "ver" || fase === "pregunta" || fase === "hecho";
-        metricas(["Momento " + (esc + 1) + " de 3 · " + ESC[esc].txt, "Viento: " + ESC[esc].v + " MW · la isla necesita: " + DEM + " MW",
-          decidido ? "Bombeo: " + bomba + " MW · turbinas: " + turb + " MW" : "Bombeo y turbinas: ¡decide tú!",
+        if (fase === "pregunta" || fase === "hecho") { metricas(["Tres momentos del día equilibrados", fase === "hecho" ? "Preguntas: " + PREG.length + " de " + PREG.length : "Pregunta " + (nPreg + 1) + " de " + PREG.length, "Viento: 8, 1 y 5 MW · la isla usa: " + DEM + " MW"]); return; }
+        const decidido = fase === "ver";
+        metricas(["Momento " + (esc + 1) + " de 3 · " + ESC[esc].txt, "Viento: " + ESC[esc].v + " MW · la isla usa: " + DEM + " MW",
+          decidido ? "Palanca: " + (bomba ? "bombear (subir agua) " + bomba + " MW" : turb ? "turbinar (bajar agua) " + turb + " MW" : "parado") : "Bombeo y turbinas: ¡decide tú!",
           decidido ? "Llega a la isla: " + ESC[esc].v + " − " + bomba + " + " + turb + " = " + llega() + " MW" : "Llega a la isla = viento − bombeo + turbinas"]);
       }
       niveles();
       return {
         nombre: "Gorona del Viento", grupo: g, marco: { ancho: 8.6, alto: 4.4, cy: 1.95 }, fondo: "hierro",
-        pistas: ["Primero compara: ¿el viento da más o menos de los 5 MW que necesita la isla? Resta para saber cuánto sobra o falta.", "Si sobra energía, se guarda subiendo agua (bombear). Si falta, se saca dejando caer agua por las turbinas (turbinar). Si es justo, todo parado.", "Para el porcentaje: 1 de 5 partes. Si 5 partes son el 100 %, ¿cuánto es una parte?"],
+        pistas: ["Primero compara: ¿el viento da más o menos de los 5 MW que usa la isla? Resta para saber cuánto sobra o falta.", "Si sobra electricidad, se guarda subiendo agua (bombear). Si falta, se saca dejando caer agua por las turbinas (turbinar). Si es justo, todo parado.", "Para el porcentaje: si 5 partes son el 100 %, ¿cuánto es una parte? ¿Y las cinco?", "El agua en alto guarda energía: al caer, mueve las turbinas. Pero para subirla hace falta electricidad, y esa sale del viento."],
         agarres() { return []; },
         contexto: { epoca: "Siglo XXI · 2014", titulo: "Una isla que se mueve con el viento",
-          texto: "<p>Durante el siglo XX, casi toda la electricidad de Canarias se producía quemando petróleo. Hoy buscamos <strong>energías renovables</strong>, como la del viento y la del sol, que no se agotan y contaminan mucho menos.</p><p>El problema del viento es que no siempre sopla igual. En <strong>El Hierro</strong>, la central de <strong>Gorona del Viento</strong> (2014) lo resuelve con agua: cuando sobra viento, usa esa energía para <strong>subir agua</strong> a un depósito alto; cuando falta, deja <strong>caer el agua</strong> por unas turbinas que producen electricidad. Es como una gran batería de agua.</p><p class=\"reto\"><strong>Tu reto:</strong> eres quien controla la central. En tres momentos del día, calcula si sobra o falta energía y decide qué hacer para que a la isla le lleguen siempre 5 MW.</p>" },
+          texto: "<p>Durante el siglo XX, casi toda la electricidad de Canarias se producía quemando petróleo. Hoy buscamos <strong>energías renovables</strong>, como la del viento y la del sol, que no se agotan y contaminan mucho menos.</p><p>El problema del viento es que no siempre sopla igual. En <strong>El Hierro</strong>, la central de <strong>Gorona del Viento</strong> (2014) lo resuelve con agua: cuando sobra viento, usa esa electricidad para <strong>subir agua</strong> a un depósito alto; cuando falta, deja <strong>caer el agua</strong> por unas turbinas que producen electricidad. Es como una gran batería de agua. Si pasan días sin viento y el depósito se vacía, la isla todavía usa su antigua central de gasóleo.</p><p class=\"reto\"><strong>Tu reto:</strong> eres quien controla la central. En tres momentos del día, calcula si sobra o falta electricidad y mueve la palanca para que a la isla le lleguen los 5 MW que usa sin quemar gasóleo.</p>" },
         nota: "Desde 2014, la central de Gorona del Viento (El Hierro) combina 5 aerogeneradores con dos depósitos de agua a distinta altura. Cifras de la actividad simplificadas.",
         entrar() {
-          etiqueta("aerogeneradores", "", () => [-1.9, 3.15, -0.3]);
+          etiqueta("5 aerogeneradores", "", () => [-2.5, 2.85, -0.3]);
           etiqueta("depósito de arriba", "geo", () => [0.2, 3.8, -0.3]);
           etiqueta("depósito de abajo", "geo", () => [0.2, 1.0, -0.3]);
           etiqueta("la isla: 5 MW", "", () => [2.4, 0.85, -0.3]);
-          const eAgua = etiqueta("", "", () => { if (!(bomba || turb)) return null; eAgua.texto = bomba ? "↑ bombeando " + bomba + " MW" : "↓ turbinando " + turb + " MW"; return [1.35, 1.85, -0.3]; });
+          etiqueta("palanca", "", () => [1.15, 0.95, 0.1]);
+          const ePal = etiqueta("", "geo", () => { if (fase !== "ver") return null; ePal.texto = bomba ? "bombear (subir agua)" : turb ? "turbinar (bajar agua)" : "parado"; return [1.15, 2.35, 0.1]; });
+          const eAgua = etiqueta("", "", () => { if (!(bomba || turb)) return null; eAgua.texto = bomba ? "↑ subiendo agua: " + bomba + " MW" : "↓ bajando agua: " + turb + " MW"; return [1.35, 1.85, -0.3]; });
           tabs.etiquetas();
-          if (fase === "ver") { clearTimeout(temp); temp = null; fase = "decidir"; bomba = 0; turb = 0; }
           mostrar();
           if (fase === "calcular") estado(txtCalc(), "status-warn", "c5-ini");
           else if (fase === "decidir") estado(txtDec(""), "status-warn", "c5-ini-d");
+          else if (fase === "ver") estado("Mira la palanca y el agua. Pulsa «Continuar» cuando quieras.", "status-ok", "c5-ini-v");
+          else if (fase === "pregunta") estado(txtPreg(), "status-warn", "c5-ini-p" + nPreg);
         },
         alternativos() { construirAlt(); },
         down(x, y) {
-          if (fase === "calcular" || fase === "decidir" || fase === "pregunta") { const i = tabs.tocar(x, y); if (i !== null) responder(i); }
+          if (fase === "calcular" || fase === "decidir" || fase === "ver" || fase === "pregunta") { const i = tabs.tocar(x, y); if (i !== null) responder(i); }
           return false;
         },
         move() {}, up() {},
         tick(dt) {
           angM += dt * (0.4 + ESC[esc].v * 0.35); molinos.forEach((m, i) => (m.rotation.z = -angM - i));
           nivel = clamp(nivel + (bomba - turb) * dt * 0.03, 0.05, 0.95); niveles();
+          // La palanca se inclina hacia «bombear» (izquierda) o «turbinar» (derecha); sin animación si se prefiere movimiento reducido
+          const obj = bomba ? 0.6 : turb ? -0.6 : 0;
+          angPal = MOV_REDUCIDO ? obj : angPal + (obj - angPal) * Math.min(1, dt * 6); mango.rotation.z = angPal;
         }
       };
     })();
@@ -2047,10 +2079,12 @@
        <h3>Canarias en el siglo XX</h3><p>Según los censos, Canarias tenía 364.408 habitantes en 1900, 807.773 en 1950 y 1.694.477 en 2001. En la primera mitad del siglo XX muchas personas canarias emigraron a Cuba y, hacia mediados de siglo, a Venezuela. En la segunda mitad del siglo XX la situación empezó a cambiar y, sobre todo desde finales de siglo, llega más población de la que se va.</p>
        <h3>Leer un gráfico</h3><p>En un gráfico de barras, la altura de cada barra representa una cantidad. La <strong>escala</strong> del eje indica cuánto vale cada línea: aquí, 250.000 habitantes.</p>
        <p class="fuente">Instituto Canario de Estadística (ISTAC) (2008). <em>Canarias en cifras 2007/08</em>: población de Canarias por periodos censales (INE).</p>`,
-      `<h3>Una isla con energía renovable</h3><p>El Hierro produce gran parte de su electricidad con la central hidroeólica de <strong>Gorona del Viento</strong>, inaugurada en 2014. Tiene 5 aerogeneradores (11,5 MW en total) y dos depósitos de agua a distinta altura: el de arriba, en un cráter llamado La Caldera, y otro abajo.</p>
-       <h3>Guardar el viento</h3><p>Cuando sobra viento, las bombas suben agua al depósito de arriba. Cuando falta, el agua baja por una tubería y mueve las turbinas. Así la energía del viento se guarda para cuando hace falta. En algunos periodos, la isla funciona con el 100 % de electricidad renovable.</p>
+      `<h3>Una isla con energía renovable</h3><p>El Hierro produce buena parte de su electricidad con la central hidroeólica de <strong>Gorona del Viento</strong>, inaugurada en 2014. Tiene 5 aerogeneradores (11,5 MW en total), bombas, turbinas y dos depósitos de agua a distinta altura: el de arriba, en un cráter llamado La Caldera, y otro más abajo.</p>
+       <h3>Guardar el viento</h3><p>Cuando sobra viento, las bombas usan esa electricidad para subir agua al depósito de arriba. Cuando falta, el agua baja por una tubería y mueve las turbinas. La energía pasa de una forma a otra: <strong>viento → electricidad → agua en alto → agua que cae → electricidad</strong>. En cada paso se pierde una parte, como una pelota que no vuelve a botar a la misma altura: el agua devuelve menos energía de la que costó subirla.</p>
+       <h3>¿Ya es una isla 100 % renovable?</h3><p>Todavía no. En 2018, las renovables cubrieron algo más de la mitad de la electricidad del año (56,6 %), y algunos meses han superado el 75 %. Ha habido días y semanas seguidos solo con renovables, pero cuando pasan varios días sin viento el depósito se vacía y la isla usa su antigua central de gasóleo. La isla sostenible es un camino.</p>
        <h3>Porcentajes</h3><p>Un porcentaje dice cuántas partes de cada 100 son: la mitad es el 50 % y la cuarta parte, el 25 %.</p>
-       <p class="fuente">Endesa, «El Hierro renovable» (datos técnicos de Gorona del Viento) · Energías Renovables (1-2-2016), «El Hierro, primer sistema totalmente aislado capaz de...». La demanda de unos 5 MW y los momentos del día de la actividad están simplificados.</p>`
+       <p class="fuente"><strong>Para el profesorado:</strong> el megavatio (MW) mide potencia, es decir, la electricidad que se usa o se produce en cada instante; la energía es esa potencia mantenida durante un tiempo (megavatios hora, MWh). La actividad habla de «electricidad que sobra o falta» en cada momento para no adelantar esa distinción.</p>
+       <p class="fuente">Briongos, F., Platero, C. A., Sánchez-Fernández, J. A. y Nicolet, C. (2020). Evaluation of the operating efficiency of a hybrid wind–hydro powerplant. <em>Sustainability</em>, 12(2), 668. doi:10.3390/su12020668 · Frydrychowicz-Jastrzębska, G. (2018). El Hierro renewable energy hybrid system: A tough compromise. <em>Energies</em>, 11(10), 2812. doi:10.3390/en11102812 · Energías Renovables (30-8-2024), «La central ha cubierto hasta un 77 %» (julio de 2024). La demanda de unos 5 MW y los momentos del día de la actividad están simplificados.</p>`
     ];
     let focoPrevio = null;
     function abrirPanel(id) { focoPrevio = document.activeElement; const p = $(id); p.hidden = false; p.querySelector("button").focus(); }
