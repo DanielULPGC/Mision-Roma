@@ -1,10 +1,10 @@
-a56c417aff438ac792ddc105f12a9f6924bab1412d95bc2ced6fdd6f28db28c5  ./LEEME.md
-a56c417aff438ac792ddc105f12a9f6924bab1412d95bc2ced6fdd6f28db28c5  ./README.md
+c62e719d86bef20d475d456481872fed62dd5ac93a2354ba76204f93fa7ec135  ./LEEME.md
+c62e719d86bef20d475d456481872fed62dd5ac93a2354ba76204f93fa7ec135  ./README.md
 c0fa42d6afc688fdc9660caae54e4c405f0ca8726205e968d54286a0b3f770b5  ./bienvenida.html
-e417dcd4fa1589a4eab2190de4a2c175fb2283bcca0273b21429c75f37dcac1c  ./docs/alineacion-curricular.md
-8ce81d667cc9d5302575678d0557fda68f2b4ca8c7de2071af30d944b522f6cf  ./docs/matriz-evidencias.md
-f0b92c19fad579de0eb626def57e24227fdf80fe302285f693252b966243e993  ./docs/registro-decisiones.md
-98fc09f60c8fa3ff18173475640d88e493d2839e38ee3ca67684ad3e90b46dfe  ./edad-contemporanea.html
+5da01a62325f0bf1c2cc14a96255b617b5e88fbe4fe5a0a2283eecb6d2da97a9  ./docs/alineacion-curricular.md
+649878d9d55811192c2c7bba5a6344bf5168694df510564fa6ebde8e8c277b0b  ./docs/matriz-evidencias.md
+59f8da72aa6949b98a6ded9d16c9f1c4ba65ba9dd79f421a50aabc789f54b133  ./docs/registro-decisiones.md
+6cd0b44b492c8935760614484bb612066526bdbf664967ba8e09ec6cbb430b78  ./edad-contemporanea.html
 700f0ccaac2addbd5e537ead76e09bd4c0fb7736bd30ff6d7c6ef57adb68a25e  ./edad-media.html
 1b62d2659d28445eda166cb8e77f11c586ee48a44090ed674f16f8e0a12b7191  ./edad-moderna.html
 530d746556b793700c93500189a14ecb259537bc2f2c8ec0b1e0346595746a86  ./index.html
@@ -12,7 +12,7 @@ f0b92c19fad579de0eb626def57e24227fdf80fe302285f693252b966243e993  ./docs/registr
 8f5ff0b116922ae03bd1ea6c1e8fc7177d8e15ed48cfff2b70a9813522138abb  ./lib/vision_bundle.mjs
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./licencias/MediaPipe-tasks-vision-Apache-2.0.txt
 852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d  ./licencias/three.js-MIT.txt
-6130c5e8d253e7a82682c8cf38da666a5f2f25d13bbaed3ec7ab8c15de24faba  ./maquina-del-tiempo.html
+09c05319ed80173e94eae25a2b92f26033f81678fa1f66b1625c4781b1fa102e  ./maquina-del-tiempo.html
 502ecfa75c1186aa3a39c91bba79ccd584218f73464d8e1b286640ea4bfcb3fb  ./modelo/LEEME.txt
 fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1  ./modelo/hand_landmarker.task
 8f8163c612051bf684b5fc9793f8efae9c37a4b8e3aa85735ca8076baf60e9b6  ./prehistoria.html

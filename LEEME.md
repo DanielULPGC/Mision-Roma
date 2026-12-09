@@ -61,6 +61,27 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Orientar.** El corredor empieza cada vez en una posición distinta (marcada con una línea discontinua). Tras orientarlo al este, el alumnado indica cuántos grados lo ha girado, por el camino más corto, y qué tipo de ángulo forma (agudo, recto, obtuso o llano). Un sector azul muestra el giro.
 - **Canarias.** El menú de forma, técnica, orden y esquemas se muestra siempre, también con la cámara. «Borrar» deja la pintadera y el papel como al principio, y hay además «Limpiar solo el papel».
 
+## Novedades de la v3.13 (9-12-2026): Gorona del Viento con más rigor
+
+Cambios en la etapa 5 de la Edad Contemporánea («Hierro, luz y viento»), tras la auditoría del 9-12-2026:
+
+- **Potencia y energía.** La actividad habla de «electricidad que sobra o falta» y «Saber más» incluye una nota para el profesorado: el MW mide potencia; la energía es esa potencia durante un tiempo (MWh).
+- **Isla sostenible como proceso.**
+  - El contexto, «Saber más» y el cierre explican que el agua devuelve menos energía de la que costó subirla.
+  - También explican que, tras varios días sin viento, la isla aún usa la central de gasóleo.
+  - Se da la cobertura renovable anual con su año: el 56,6 % en 2018 (Briongos et al., 2020, doi:10.3390/su12020668; Frydrychowicz-Jastrzębska, 2018, doi:10.3390/en11102812).
+- **Escena.**
+  - Se ven cinco aerogeneradores, como en la central real.
+  - Una palanca de tres posiciones (bombear, parado, turbinar) muestra la decisión tomada.
+- **Preguntas finales.** Son cuatro:
+  - dos porcentajes: 20 % y 100 %;
+  - la cadena de transformaciones de la energía (saber I.3.3);
+  - qué ocurre cuando pasan días sin viento.
+- **Accesibilidad.** Desaparece el avance automático a los 3,2 s: el alumnado pulsa «Continuar» cuando ha leído el resultado (WCAG 2.2.1).
+- **Probado** con el teclado en Chromium sin interfaz: la etapa completa, sin errores.
+- **Solucionario.** El solucionario y la matriz curricular de la Máquina del tiempo (etapa C5) están actualizados y cifrados con la misma contraseña.
+- **Pendiente:** probar con manos reales.
+
 ## Novedades de la v3.12 (28-11-2026): toda la mano
 
 - **Pinza más fiable.** La distancia entre pulgar e índice se mide con las coordenadas 3D que da el detector (en metros, relativas a la mano), de modo que la pinza depende menos de la inclinación; si faltan, se usa la imagen como antes. El punto de la pinza se suaviza con el filtro 1 € (Casiez, Roussel y Vogel, 2012, *CHI '12*, pp. 2527-2530, doi:10.1145/2207676.2208639), que estabiliza la mano quieta sin retrasar los movimientos rápidos. Los umbrales de confianza del detector suben de 0,5 a 0,6 para la detección y la presencia de la mano.
