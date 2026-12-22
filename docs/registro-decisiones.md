@@ -71,4 +71,5 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.14 | Contexto histórico del Puente de Vizcaya | La v3.11 lo daba por incluido en las 25 etapas, pero faltaba en esta | — |
 | 3.14 | Los paneles se abren por el principio, con el foco en el título, y el fondo queda inerte | En pantallas bajas el foco en el botón final desplazaba el texto hasta abajo | Mantener el foco en el botón |
 | 3.14 | La pinza no atraviesa los paneles y desplaza sus textos | Con la cámara no se podía leer un texto largo sin tocar la pantalla, y la escena se movía detrás | Botones «subir» y «bajar» |
+| 3.14 | Retirar los resultados de `docs/alineacion-curricular.md` y remitir a la «Máquina del tiempo» | Indicación de la usuaria: el documento es público y daba las soluciones que el área docente publica cifradas | Mantener los valores en la columna de evidencias |
 | 3.14 | Conservar el foco del teclado al rehacer los controles | Se perdía hasta 13 veces en una etapa (cantonera) | Obligar a recorrer de nuevo la página |

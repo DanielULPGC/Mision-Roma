@@ -62,6 +62,8 @@ Revisión de las 25 etapas en cuatro tamaños de pantalla, con teclado y con una
 - En el móvil, los botones pasan a otra línea en lugar de salirse de la pantalla (las bocas 6 a 8 de la cantonera no se podían pulsar). En apaisado, la instrucción se ve antes que las métricas y los controles no tapan el panel.
 - La letra del panel, de las etapas y de los rótulos es mayor en tabletas, ordenadores y pizarra.
 
+**Documentación.** La matriz curricular pública (`docs/alineacion-curricular.md`) ya no da los resultados de las etapas: están en la «Máquina del tiempo».
+
 **Datos.** En el CSV, un nombre o un comentario que empiece por `=`, `+`, `-` o `@` se marca con un apóstrofo, para que la hoja de cálculo no lo ejecute como fórmula.
 
 **Probado** en Chromium sin interfaz: las 25 etapas completas solo con el teclado, sin errores ni pérdidas de foco; 100 combinaciones de etapa y pantalla; axe (WCAG 2.2 AA) sin violaciones en tableta. La pinza se ha probado con una mano simulada. **Pendiente:** manos reales, Safari para iPad y tabletas del aula.
