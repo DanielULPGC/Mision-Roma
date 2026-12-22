@@ -80,6 +80,7 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 |---|---|---|---|
 | Sistema métrico | Ley de 19 de julio de 1849; obligatorio desde el 1-1-1860; vara de Burgos = 0,835905 m; otras varas, entre 0,768 y 0,912 m | Cadarso Montalvo (2021), Centro Español de Metrología | Documentado |
 | Puente de Vizcaya | 1887-1893; Alberto de Palacio; Patrimonio Mundial en 2006 | UNESCO, n.º 1217 | Documentado |
+| Contexto del Puente de Vizcaya (v3.14) | Primer puente transbordador del mundo; la barquilla permite el paso de los barcos; terminado en 1893 | UNESCO, «Vizcaya Bridge», n.º 1217, https://whc.unesco.org/en/list/1217; Turespaña, https://www.spain.info/en/places-of-interest/puente-colgante-vizcaya/ | Documentado (fuentes institucionales) |
 | Rigidez del triángulo | Propiedad geométrica | — | Documentado (geometría) |
 | Faro de Maspalomas | Encendido en 1890; Juan León y Castillo | Turismo de Gran Canaria | Documentado (fuente institucional de divulgación) |
 | Destellos | Ritmo de 5 s | — | Modelo didáctico (no es el del faro real) |

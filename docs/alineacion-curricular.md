@@ -38,7 +38,7 @@ Sociedades y territorios, bloque 2, «Sociedades en el tiempo», reparte las ép
 
 | Etapa | CM (ciclo) | MAT, tercer ciclo (saberes) | Evidencia observable en el recurso |
 |---|---|---|---|
-| P1 Tallar un bifaz | III.2.3 y III.2.5 (2.º): técnica en la Prehistoria | III.3.1 simetrías; III.1.3 vocabulario (simetrías) | Llega a simetría ≥ 95 % y forma ≥ 90 %; explica qué es un eje de simetría |
+| P1 Tallar un bifaz | III.2.3 y III.2.5 (2.º): técnica en la Prehistoria | III.3.1 simetrías; III.1.3 vocabulario (simetrías) | Llega al 100 % de simetría y de forma, traza el eje y explica qué es un eje de simetría |
 | P2 La mano en la pared | III.2.5 (2.º): expresiones artísticas | II.1.2 unidades de longitud; II.2.6 estimación por comparación | Elige 20 cm contando cuadros de 5 cm (4 × 5) |
 | P3 Modelar una vasija | III.2.3 (2.º): avances técnicos | II.1.2 capacidad; II.2.7 volumen (cuerpos de revolución, por aproximación); III.3.1 traslación (friso) | Ajusta el perfil al modelo; describe el friso como una traslación |
 | P4 Orientar el dolmen | III.2.5 (2.º) | II.2.10 el ángulo como giro; III.2.1 puntos cardinales | Orienta el corredor a 90° (este) |
@@ -90,7 +90,7 @@ Toda la colección se apoya también en el saber MAT III.1.4, que cita expresame
 
 ## 3. Instrumentos de evaluación propuestos
 
-El recurso no registra datos del alumnado: solo guarda en el navegador qué etapas están completas. Por eso la evaluación se apoya en la observación y en productos del aula:
+Desde la v3.10, el recurso guarda en el navegador, sin enviarlos, las etapas completas y el tiempo, los intentos fallidos y las pistas de cada una; el alumnado puede entregarlos al descargar su pasaporte (HTML o CSV). Son indicios del proceso, no una calificación: el tiempo es aproximado y un intento fallido puede deberse a la pinza. Por eso la evaluación se apoya en la observación y en productos del aula:
 
 1. **Lista de control por etapa.** Usa la columna «Evidencia observable», marcando «logrado», «con ayuda» o «no logrado».
 2. **Explicación oral o escrita** de cada etapa (fase «¿Por qué?»), valorada con rúbrica de cuatro niveles en dos dimensiones:

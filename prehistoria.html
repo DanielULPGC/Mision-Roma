@@ -82,9 +82,19 @@
     button:disabled{opacity:.45;cursor:not-allowed}
     button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-offset:2px}
     #alternativos{width:100%;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:10px;padding:8px 12px}
-    #alternativos .fila{display:flex;align-items:center;gap:8px;font-size:.82rem}
+    #alternativos .fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.82rem}
     #alternativos .fila label{min-width:92px}
-    #alternativos input[type=range]{flex:1;accent-color:var(--ocre)}
+    #alternativos input[type=range]{flex:1 1 130px;min-width:0;height:28px;margin:0;accent-color:var(--ocre)}
+    .tarjeta h2:focus{outline:none}
+    /* v3.14: en tabletas, ordenadores y pizarra, letra algo mayor en el panel, los botones y los rótulos */
+    @media (min-width: 700px) and (min-height: 600px){
+      #hud{max-width:500px}
+      #hud .lema,#nota{font-size:.78rem} #nota{opacity:.85}
+      #etapas button{font-size:.78rem;padding:7px 2px} #btn-linea,#btn-sonido{font-size:.78rem;padding:6px 10px}
+      .metricas{font-size:.88rem} #estado{font-size:.95rem} #pista{font-size:.88rem} #camara{font-size:.8rem}
+      .etq{font-size:.84rem} #alternativos .fila{font-size:.88rem}
+    }
+    @media (max-width: 560px){ #alternativos{max-height:34vh;overflow-y:auto} #alternativos button{padding:7px 10px} }
     #portada,#inicio,.panel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
       background:rgba(28,25,23,.82);padding:16px}
     .tarjeta{background:#292524;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:18px;max-width:540px;
@@ -119,12 +129,17 @@
     [hidden]{display:none!important}
     @media (prefers-reduced-motion: reduce){ #video{transition:none} }
     @media (orientation: landscape) and (max-height: 520px){
-      #hud{right:auto;width:290px;padding:7px 10px}
-      #hud h1{font-size:.88rem} #hud .lema{visibility:hidden}
-      .metricas{font-size:.72rem} #estado{font-size:.74rem} #nota{display:none} #pista{font-size:.72rem;padding:4px 7px}
-      #controles{left:10px;right:auto;width:290px;justify-content:flex-start;gap:5px}
-      #controles button{padding:6px 9px;font-size:.76rem}
-      #alternativos{padding:5px 9px}
+      /* Móvil apaisado o página ampliada: primero la instrucción y después las métricas; los controles, compactos */
+      #hud{right:auto;width:320px;padding:5px 9px;display:flex;flex-direction:column}
+      #hud>*{flex:none} #estado{order:1;margin-top:3px} #pista{order:2} #metricas{order:3;margin-top:4px} #camara{order:4}
+      #hud h1{font-size:.86rem;margin:0 0 3px} #hud .lema{display:none} .cabecera{justify-content:flex-start;gap:5px;margin-bottom:2px}
+      #btn-linea,#btn-sonido{padding:3px 8px;font-size:.7rem;min-height:24px}
+      #etapas{margin-bottom:3px} #etapas button{padding:4px 1px;font-size:.66rem;min-height:24px}
+      .metricas{font-size:.72rem} #estado{font-size:.78rem} #nota{display:none} #pista{font-size:.74rem;padding:4px 7px}
+      #controles{left:10px;right:auto;width:320px;justify-content:flex-start;gap:4px}
+      #controles button{padding:5px 7px;font-size:.72rem}
+      #alternativos{padding:4px 8px;gap:3px;max-height:33vh;overflow-y:auto} #alternativos .fila{gap:4px;font-size:.76rem} #alternativos .fila label{min-width:0}
+      #alternativos input[type=range]{height:24px}
     }
   </style>
 </head>
@@ -252,6 +267,7 @@
     const MOV_REDUCIDO = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const DOCENTE = new URLSearchParams(location.search).has("docente");
 
+    const hayDialogo = () => !!document.querySelector("[role=dialog]:not([hidden])");
     let categoriaPrevia = "";
     let actual = -1, etapa = null, captura = false;
     function estado(texto, clase = "status-warn", categoria = texto) {
@@ -1206,13 +1222,45 @@
       fila.append(l, r); alternativos.appendChild(fila);
       return { poner(v) { r.value = v; sinc(); } };
     }
-    function filaBotones(lista) {
+    // v3.14: una fila puede depender de la fase («activa»): las respuestas solo aparecen cuando se hace la pregunta
+    let filasPorFase = [];
+    function actualizarFilas() {
+      filasPorFase = filasPorFase.filter((f) => f.fila.isConnected);
+      for (const f of filasPorFase) { const oculta = !f.activa(); if (f.fila.hidden !== oculta) f.fila.hidden = oculta; }
+    }
+    function filaBotones(lista, activa) {
       const fila = document.createElement("div"); fila.className = "fila";
       for (const [txt, fn] of lista) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.addEventListener("click", fn); fila.appendChild(b);
       }
       alternativos.appendChild(fila);
+      if (activa) { filasPorFase.push({ fila, activa }); fila.hidden = !activa(); }
     }
+    // v3.14: al cambiar de fase, los controles se rehacen y el foco del teclado se perdía. Ahora pasa al control
+    // equivalente, a la primera respuesta de la pregunta nueva o, si la etapa ha terminado, a «Siguiente etapa».
+    const focoAlt = { el: null, i: -1, n: 0 };
+    let focoMovido = false;
+    const controlesAlt = () => [...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
+    document.addEventListener("focusin", (e) => {
+      if (!alternativos.contains(e.target)) { focoAlt.el = null; return; }
+      const l = controlesAlt(); focoAlt.el = e.target; focoAlt.i = l.indexOf(e.target); focoAlt.n = l.length;
+    });
+    document.addEventListener("pointerdown", (e) => { if (!alternativos.contains(e.target)) focoAlt.el = null; }, true);
+    // Si se mantiene pulsada la tecla, no se activa sin querer el control que acaba de recibir el foco
+    document.addEventListener("keydown", (e) => { if (focoMovido && e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); }, true);
+    document.addEventListener("keyup", () => (focoMovido = false), true);
+    function recuperarFoco() {
+      const { el, i, n } = focoAlt;
+      if (!el || (el.isConnected && el.offsetParent) || alternativos.hidden) return;
+      focoAlt.el = null;
+      if (hayDialogo()) return;
+      const l = controlesAlt(), sig = $("btn-siguiente"), acabada = categoriaPrevia.startsWith("completa-");
+      let d = l.length === n && !acabada ? l[i] : null;
+      if (!d && acabada) d = sig.disabled ? $("btn-saber") : sig;
+      if (!d) { const filas = [...alternativos.querySelectorAll(".fila")].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
+      focoMovido = true; d.focus({ preventScroll: true });
+    }
+    new MutationObserver(recuperarFoco).observe(alternativos, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
 
     // =====================================================================
     // 3. ETAPA 1 · TALLAR UN BIFAZ (Paleolítico) — simetría axial
@@ -1493,9 +1541,9 @@
             gr = v; const t = THREE.MathUtils.degToRad(v), k = Math.round((v / 360) * N) % N;
             marca.position.set(CX + r[k] * Math.cos(t), CY + r[k] * Math.sin(t), 0.5); marca.visible = true;
           }, (v) => v + " grados; 0 es la derecha y 90 es arriba");
-          filaBotones([["Golpear en ese punto", () => golpear(THREE.MathUtils.degToRad(gr))]]);
-          filaBotones(TIPOS.map((tp, i) => ["Elegir: " + tp.nombre, () => elegirPiedra(piedras[i])]));
-          filaBotones([["Eje: vertical, de la punta a la base", () => marcarEjeAlternativo("vertical")], ["Eje: horizontal", () => marcarEjeAlternativo("horizontal")], ["Eje: inclinado", () => marcarEjeAlternativo("inclinado")]]);
+          filaBotones([["Golpear en ese punto", () => golpear(THREE.MathUtils.degToRad(gr))]], () => fase === "tallar");
+          filaBotones(TIPOS.map((tp, i) => ["Elegir: " + tp.nombre, () => elegirPiedra(piedras[i])]), () => fase === "elegir");
+          filaBotones([["Eje: vertical, de la punta a la base", () => marcarEjeAlternativo("vertical")], ["Eje: horizontal", () => marcarEjeAlternativo("horizontal")], ["Eje: inclinado", () => marcarEjeAlternativo("inclinado")]], () => fase === "eje");
         },
         down(x, y) {
           if (fase === "elegir") { const h = rayo(x, y).intersectObjects(piedras, false)[0]; if (h) elegirPiedra(h.object); return false; }
@@ -2088,7 +2136,7 @@
         dolmen.rotation.z = -THREE.MathUtils.degToRad(az);
         ctrl && ctrl.poner(az);
         if (actual !== 3) return;
-        metricas(["Orientación del corredor: " + az + "° (" + cardinal(az) + ")", "Posición inicial: " + AZ0 + "° (" + cardinal(AZ0) + ")", "Sol del equinoccio: 90° (este)", "Faltan: " + Math.min(Math.abs(az - 90), 360 - Math.abs(az - 90)) + "°"]);
+        metricas(["Orientación del corredor: " + az + "° (" + cardinal(az) + ")", "Posición inicial: " + AZ0 + "° (" + cardinal(AZ0) + ")", "Sol del equinoccio: 90° (este)", "Giro: " + (hecho ? GIRO + "°" : "¡calcúlalo tú!")]);
         if (hecho || fase !== "girar") return;
         if (az === 90) {
           orientado = true; fase = "grados"; sector.visible = true; respP4 = opcionesGiro; tabsP4.poner(respP4); reAltP4();
@@ -2106,6 +2154,7 @@
         } else {
           fase = "hecho"; hecho = true; tabsP4.ocultar(); reAltP4();
           completar(3, "¡Exacto! Un giro de " + GIRO + "° es un ángulo " + TIPO + ". Ahora el corredor mira al este (90° desde el norte) y el sol del equinoccio entra hasta la cámara.");
+          poner(az);
         }
       }
       function reAltP4() { if (actual !== 3) return; alternativos.replaceChildren(); construirAltP4(); }
@@ -2652,6 +2701,13 @@
       const c = el.closest(SELECTOR_UI);
       return c && !c.disabled && !c.closest("[hidden]") ? c : null;
     }
+    // v3.14: panel o cuadro de texto bajo la pinza. La pinza ya no atraviesa los paneles y sirve para desplazar el texto
+    function panelBajo(x, y) {
+      const el = document.elementFromPoint(x, y);
+      if (!el || el === lienzo3d) return null;
+      const p = el.closest(".tarjeta, #alternativos, #hud, #controles, [role=dialog]");
+      return p ? { el: p, mueve: p.scrollHeight - p.clientHeight > 4 && getComputedStyle(p).overflowY === "auto" } : null;
+    }
     function senalarControl(el) {
       if (el === controlSenalado) return;
       if (controlSenalado) controlSenalado.classList.remove("mano-encima");
@@ -2687,13 +2743,18 @@
         const pm = { x: suav[lado].fx(medio.x, nowMs), y: suav[lado].fy(medio.y, nowMs) };
         let giroMostrado = null;
         // Pinza sobre la interfaz (botones, enlaces, casillas y deslizadores): se pulsan como con el dedo
-        const ui = agarreUI && agarreUI.lado === lado ? agarreUI.el : controlBajo(pm.x, pm.y);
+        const ui = agarreUI && agarreUI.lado === lado ? (agarreUI.texto ? null : agarreUI.el) : controlBajo(pm.x, pm.y);
+        const panel = ui || agarre ? null : panelBajo(pm.x, pm.y);
         if (ui && !uiSenalado) uiSenalado = ui;
         if (!agarre && !agarreUI && pinza[lado] && !antes && ui) {
           if (ui.matches("input[type=range]")) { agarreUI = { lado, el: ui }; moverRango(ui, pm.x); }
           else { ui.click(); onda(pm.x, pm.y, "ok"); sonar("agarre"); }
         } else if (agarreUI && agarreUI.lado === lado) {
-          if (pinza[lado]) moverRango(agarreUI.el, pm.x); else { agarreUI = null; }
+          if (!pinza[lado]) agarreUI = null;
+          else if (agarreUI.texto) agarreUI.el.scrollTop = agarreUI.s0 - (pm.y - agarreUI.y0) * 1.5;
+          else moverRango(agarreUI.el, pm.x);
+        } else if (panel) {
+          if (!agarreUI && pinza[lado] && !antes && panel.mueve) { agarreUI = { lado, el: panel.el, texto: true, y0: pm.y, s0: panel.el.scrollTop }; onda(pm.x, pm.y, "ok"); sonar("agarre"); }
         } else if (!agarre && !ui && pinza[lado] && !antes && intentarAgarre(pm.x, pm.y)) agarre = { lado, perdidas: 0 };
         if (agarre && agarre.lado === lado) {
           agarre.perdidas = 0;
@@ -2703,12 +2764,12 @@
             else { giroMostrado = suav[lado].fg(difAngulo(th, agarre.th0), nowMs); etapa.giroMano(giroMostrado); }
           } else if (pinza[lado]) pMove(pm.x, pm.y); else { pUp(pm.x, pm.y); agarre = null; }
         } else if (!agarre && !primeraLibre) primeraLibre = pm;
-        const cerca = !agarre && (!!ui || anillosPantalla.some((a) => Math.hypot(a.x - pm.x, a.y - pm.y) < 42));
+        const cerca = !agarre && (!!ui || !!(panel && panel.mueve) || anillosPantalla.some((a) => Math.hypot(a.x - pm.x, a.y - pm.y) < 42));
         dibujarMano(pts, pinza[lado], agarre && agarre.lado === lado, cerca, giroMostrado);
       });
-      if (!agarre && primeraLibre) pMove(primeraLibre.x, primeraLibre.y);
+      if (!agarre && primeraLibre && !hayDialogo()) pMove(primeraLibre.x, primeraLibre.y);
       if (agarreUI && !vistas.has(agarreUI.lado)) agarreUI = null;
-      senalarControl(agarre ? null : agarreUI ? agarreUI.el : uiSenalado);
+      senalarControl(agarre ? null : agarreUI ? (agarreUI.texto ? null : agarreUI.el) : uiSenalado);
       if (agarre && !vistas.has(agarre.lado) && ++agarre.perdidas > 8) { pUp(0, 0); agarre = null; }
       for (const k of Object.keys(pinza)) if (!vistas.has(k)) { delete pinza[k]; delete suav[k]; }
       const n = lista.length, clave = n + "|" + (agarre ? 1 : 0);
@@ -2734,7 +2795,7 @@
     renderer.setAnimationLoop(() => {
       const dt = Math.min(reloj.getDelta(), 0.1);
       if (modo === "manos") procesarManos();
-      if (etapa) { etapa.tick(dt); if (cuadros++ % 30 === 0) prepararSombras(etapa.grupo); }
+      if (etapa) { etapa.tick(dt); actualizarFilas(); if (cuadros++ % 30 === 0) prepararSombras(etapa.grupo); }
       actualizarEtiquetas();
       renderer.render(scene, camera);
       pintarEfectos(dt);
@@ -2779,8 +2840,22 @@
        <p class="fuente">Cruz de Mercadal, M.ª C., Delgado Darias, T. y Velasco Vázquez, J. (2013). <em>Pintaderas de El Museo Canario</em>. El Museo Canario. ISBN 978-84-695-6874-3 · Turespaña, ficha «Cueva Pintada» · Velasco-Vázquez et al. (2021), <em>Complutum</em>, 32(1), 167-189, doi:10.5209/cmpl.76453 · Velasco Vázquez et al. (2020), <em>Anuario de Estudios Atlánticos</em>, 66, 1-24, doi:10.36980/10530.9904. Las medidas de la actividad son ejemplos dentro del tamaño mediano del catálogo; los esquemas están inspirados en piezas reales, no las copian.</p>`
     ];
     let focoPrevio = null;
-    function abrirPanel(id) { focoPrevio = document.activeElement; const p = $(id); p.hidden = false; p.querySelector("button").focus(); }
-    function cerrarPanel(p) { p.hidden = true; if (focoPrevio && document.contains(focoPrevio)) focoPrevio.focus(); }
+    // v3.14: el panel se abre por el principio (antes el foco iba al botón final y, en pantallas pequeñas, el texto empezaba por el final)
+    function abrirPanel(id) {
+      focoPrevio = document.activeElement;
+      const p = $(id), t = p.querySelector("h2"); p.hidden = false;
+      t.tabIndex = -1; t.focus({ preventScroll: true }); p.querySelector(".tarjeta").scrollTop = 0;
+    }
+    function cerrarPanel(p) {
+      p.hidden = true; fondoInerte();
+      const f = focoPrevio, vale = f && f !== document.body && document.contains(f) && f.offsetParent && !f.disabled;
+      if (vale) f.focus({ preventScroll: true });
+      else if (!hayDialogo()) (controlesAlt()[0] || $("btn-pista")).focus({ preventScroll: true });
+    }
+    // Con un diálogo abierto, lo que queda detrás no recibe el foco ni lo lee el lector de pantalla
+    function fondoInerte() { const v = hayDialogo(); for (const el of [escena, $("hud"), $("controles")]) if (el.inert !== v) el.inert = v; }
+    document.querySelectorAll("[role=dialog]").forEach((d) => new MutationObserver(fondoInerte).observe(d, { attributes: true, attributeFilter: ["hidden"] }));
+    fondoInerte();
     $("btn-saber").addEventListener("click", () => {
       $("t-info").textContent = "Etapa " + (actual + 1) + " · " + etapa.nombre;
       $("cuerpo-info").innerHTML = INFO[actual];   // contenido estático propio, sin datos externos
@@ -2847,6 +2922,7 @@
       mostrarAlternativo(true);
       if (venia || actual < 0) entrarEnEtapa();
       if (mensaje) estado(mensaje, "status-warn", "msg-" + mensaje.length);
+      fondoInerte();
       const f = alternativos.querySelector("input,button"); if (f) f.focus();
     }
     $("btn-tactil").addEventListener("click", () => empezarTactil());

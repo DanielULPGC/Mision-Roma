@@ -9,8 +9,8 @@
     Bienvenida · proyecto «Las manos que construyeron la historia» (v3.9)
     Portada-experiencia (mano en negativo en la pared de una cueva) y «Pasaporte del aprendiz»,
     que lee el progreso de los cinco capítulos y estampa un sello por cada capítulo completado.
-    Sin cámara, sin bibliotecas y sin peticiones externas. Solo se guarda en este navegador:
-    el dibujo de la mano, las ideas previas elegidas y los sellos ya vistos.
+    La cámara es optativa (botón «Usar mi mano real») y no hay peticiones externas. Se guardan solo en este navegador:
+    el dibujo de la mano, el nombre o código, las ideas previas, las valoraciones, los sellos vistos y el registro por etapa.
   -->
   <script type="importmap">
   {
@@ -753,7 +753,7 @@
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.10", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.14", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
           return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean),
@@ -801,7 +801,8 @@
     });
     $("btn-csv").addEventListener("click", () => {
       if (!exigirCodigo()) return;
-      const d = datosPasaporte(), q = (t) => '"' + String(t ?? "").replace(/"/g, '""') + '"';
+      const d = datosPasaporte(), // Un texto que empieza por = + - @ se marca con un apóstrofo para que la hoja de cálculo no lo ejecute como fórmula
+        q = (t) => { const v = String(t ?? ""); return '"' + (/^\s*[=+\-@]/.test(v) ? "'" : "") + v.replace(/"/g, '""') + '"'; };
       const lineas = [["alumno", "edad", "capitulo", "etapa", "completada", "segundos", "intentos_fallidos", "pistas", "terminada", "idea_previa", "idea_acertada", "dificultad", "gusto", "comentario"].join(";")];
       d.capitulos.forEach((c) => c.etapas.forEach((e) => lineas.push([d.alumno, c.edad, c.titulo, e.nombre, e.completada ? "si" : "no", e.segundos ?? "", e.intentos_fallidos ?? "", e.pistas ?? "", e.terminada || "", c.idea_previa || "", c.idea_acertada === null ? "" : c.idea_acertada ? "si" : "no", c.valoracion.dificultad || "", c.valoracion.gusto || "", c.valoracion.comentario].map(q).join(";"))));
       descargar(nombreArchivo("csv"), "\ufeff" + lineas.join("\r\n"), "text/csv;charset=utf-8");

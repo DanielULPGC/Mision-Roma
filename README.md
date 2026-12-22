@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.11 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.14 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -38,7 +38,33 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **El pasaporte.** Tiene una tapa con la mano que se ha dejado en la cueva y una página por capítulo, en orden cronológico. Cada página muestra qué se hará con las manos, cuántas etapas están hechas (lee el progreso que guarda cada capítulo) y un enlace para entrar o seguir.
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
-- **Privacidad.** Solo se guardan en el navegador la miniatura de la mano dibujada, las ideas elegidas y los sellos ya vistos. Sin nombres ni datos personales. El botón «Borrar mi pasaporte» los elimina y conserva el progreso de los capítulos.
+- **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.14 (22-12-2026): lectura, teclado y pinza
+
+Revisión de las 25 etapas en cuatro tamaños de pantalla, con teclado y con una mano simulada. Son correcciones y añadidos; no cambia ninguna actividad.
+
+**Contenido y didáctica**
+- *Puente de Vizcaya:* se añade el contexto histórico, que faltaba (era la única de las 25 etapas sin él). El panel ya no muestra «Triángulos: 8» mientras se pregunta cuántos hay.
+- *Dolmen:* el panel ya no indica los grados que faltan, porque son la respuesta a la pregunta sobre el giro.
+- *Respuestas:* en el astrolabio y en las etapas 1 a 4 de la Edad Contemporánea, las opciones se barajan (la correcta salía siempre en el mismo lugar) y los botones de respuesta aparecen solo cuando se hace la pregunta.
+- *Población de Canarias:* el mensaje final recoge el matiz de la v3.11.6 sobre el saldo migratorio, que solo estaba en el contexto y en «Saber más».
+
+**Manos (cámara)**
+- La pinza ya no atraviesa los paneles: antes, al hacer pinza sobre un texto, se movía la escena de detrás.
+- Con la pinza se desplazan los textos largos («Contexto», «Saber más» y panel final), sin tocar la pantalla.
+- Los deslizadores son más altos y resulta más fácil acertar en ellos.
+
+**Lectura y accesibilidad**
+- Los paneles se abren por el principio. En pantallas bajas o ampliadas se abrían por el final.
+- El foco del teclado se conserva al cambiar de pregunta o de fase; antes se perdía y había que volver a recorrer la página (WCAG 2.4.3).
+- Con un panel abierto, lo que queda detrás no recibe el foco ni lo lee el lector de pantalla.
+- En el móvil, los botones pasan a otra línea en lugar de salirse de la pantalla (las bocas 6 a 8 de la cantonera no se podían pulsar). En apaisado, la instrucción se ve antes que las métricas y los controles no tapan el panel.
+- La letra del panel, de las etapas y de los rótulos es mayor en tabletas, ordenadores y pizarra.
+
+**Datos.** En el CSV, un nombre o un comentario que empiece por `=`, `+`, `-` o `@` se marca con un apóstrofo, para que la hoja de cálculo no lo ejecute como fórmula.
+
+**Probado** en Chromium sin interfaz: las 25 etapas completas solo con el teclado, sin errores ni pérdidas de foco; 100 combinaciones de etapa y pantalla; axe (WCAG 2.2 AA) sin violaciones en tableta. La pinza se ha probado con una mano simulada. **Pendiente:** manos reales, Safari para iPad y tabletas del aula.
 
 ## Novedades de la v3.10 (revisión de la usuaria del 26-10-2026)
 
@@ -201,7 +227,7 @@ Cambios en la etapa 5 de la Edad Contemporánea («Hierro, luz y viento»), tras
 | 2. El Puente de Vizcaya (1893) | Carga la barquilla y pone diagonales en la viga. | Rigidez del triángulo frente al cuadrado. |
 | 3. El faro de Maspalomas (1890) | Ajusta el número de haces y el tiempo de cada vuelta. | 360° : n; un destello cada T : n segundos. |
 | 4. La población de Canarias (1900-2001) | Sube cada barra hasta el dato del censo. | Gráfico de barras, escala y comparación (casi ×5). |
-| 5. Canarias: Gorona del Viento (2014) | Reparte bombeo y turbinas para que a la isla lleguen 5 MW. | Igualdades, fracciones y porcentajes; isla sostenible. |
+| 5. Canarias: Gorona del Viento (2014) | Calcula en tres momentos del día si sobra o falta electricidad y decide si bombear, turbinar o parar. | Igualdades, porcentajes y transformaciones de la energía; isla sostenible. |
 
 ## Capítulo «Misión Roma» (Edad Antigua): el proceso evolutivo
 
@@ -213,7 +239,7 @@ La actividad sigue el orden de una obra hidráulica real, en cinco etapas. Cada 
 | 2. Nivelar el canal | Matemáticas | Sube o baja el pilar hasta que los dos tramos bajan igual. | Pendiente en porcentaje, números enteros. |
 | 3. Construir el pilar | Medida y geometría | Coloca sillares de 0,40 m hasta llegar a 3,20 m. | Prisma, volumen, arco de medio punto (radio y luz). |
 | 4. Cómo lo hacían los romanos | Historia | Nivela un corobate con una cuña y quita la exageración del canal. | Instrumentos romanos, pendiente real, patrimonio. |
-| 5. El agua en Canarias | Transferencia al territorio | Sube o baja las tablas de una cantonera para repartir el agua en 1/2, 1/4 y 1/4. | Fracciones, porcentajes, proporcionalidad, patrimonio hidráulico canario. |
+| 5. El agua en Canarias | Transferencia al territorio | Decide a qué finca va cada una de las ocho bocas iguales de una cantonera (1/2, 1/4 y 1/4) y calcula el reparto de otra. | Fracciones, porcentajes, proporcionalidad, patrimonio hidráulico canario. |
 
 Todas las etapas se pueden hacer de tres formas:
 - con las manos ante la cámara, haciendo pinza;
@@ -246,7 +272,7 @@ Todas las etapas se pueden hacer de tres formas:
 ### Datos inventados y simplificaciones (declarados en la propia actividad)
 - El terreno de la etapa 1 y las fincas y cifras de la etapa 5 son inventados.
 - Las etapas 2 y 3 usan exageración vertical (−8 %). La etapa 4 muestra la pendiente de ejemplo, 0,3 %.
-- En la cantonera, el caudal de cada boca se toma proporcional a su abertura y las tablas encajan cada 5 cm.
+- En la cantonera, las ocho bocas son iguales y cada una equivale a una azada; las reales tenían también bocas de media o de doble capacidad.
 
 ### Fuentes de contenido
 - Vitruvio, *De architectura*, VIII, 5: descripción del corobate. VIII, 6: pendiente de los canales.
@@ -292,7 +318,7 @@ Esta edición trae `PERMITIR_MODELO_REMOTO = false`: la página nunca descarga e
 
 ### 2 bis. Valores posibles
 
-En `index.html` está la línea `const PERMITIR_MODELO_REMOTO = true;`.
+En `index.html` y en los otros cuatro capítulos está la línea `const PERMITIR_MODELO_REMOTO = false;`.
 - Con `true`, si falta el modelo local, se descarga de Google.
 - Con `false`, nada sale del centro. Si falta el modelo, la actividad pasa al modo táctil con un aviso.
 
@@ -337,7 +363,8 @@ El indicador **«Cámara: …»**, bajo el panel superior, muestra en todo momen
 - La imagen se procesa en el dispositivo y no se graba ni se envía.
 - Por defecto solo se ven unas manos dibujadas, no la imagen del alumnado.
 - La cámara se apaga al salir, al ocultar la página y si falla el arranque.
-- El progreso guardado solo contiene qué etapas están hechas, sin datos personales.
+- En el navegador se guardan las etapas hechas, el tiempo, los intentos fallidos y las pistas de cada etapa y, en el pasaporte, el nombre o código, las ideas previas, las valoraciones, los comentarios y el dibujo de la mano. Nada se envía: solo sale del dispositivo si alguien descarga el pasaporte o el CSV. Con un nombre o un comentario identificable son datos personales de menores; por eso se recomienda un código.
+- En dispositivos compartidos, pulsa «Empezar de cero» al terminar: el siguiente alumno o alumna vería los datos anteriores.
 
 Su uso con menores debe valorarse con el delegado o la delegada de protección de datos del centro.
 
