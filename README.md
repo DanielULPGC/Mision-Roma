@@ -55,7 +55,7 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 
 - **Fundamento curricular.** Conocimiento del Medio, tercer ciclo, criterios 2.1 (formular preguntas y realizar predicciones razonadas) y 2.4 (comparar los resultados con las predicciones).
 - **Fundamento didáctico.** La secuencia predecir, observar y explicar procede de White y Gunstone (1992), *Probing Understanding* (Falmer Press). Brod (2021, https://doi.org/10.3758/s13423-021-01904-1) revisa la predicción como estrategia de aprendizaje: la sorpresa ante un resultado inesperado ayuda a atender a la respuesta correcta. Breitwieser y Brod (2021, https://doi.org/10.1111/cdev.13393) hallaron en 25 niños y niñas de 9 a 11 años que predecir les ayudaba a recordar más datos que inventar ejemplos. Son estudios sobre recuerdo de datos; no demuestran el efecto de este recurso, que no se ha evaluado en el aula.
-- **Textos de contexto.** Se retiran cuatro frases que adelantaban el resultado.
+- **Textos de contexto.** Se retiran o se cambian las frases que adelantaban el resultado.
 - **Comprobado** en Chromium sin interfaz: las cinco etapas en cinco tamaños de pantalla, con ratón, con teclado para elegir la idea y con movimiento reducido; axe, sin infracciones en dos tamaños. **Limitación:** en un móvil apaisado, el cuaderno de datos queda tapado en parte. **Sin comprobar:** cámara con manos reales, equipos del aula y lector de pantalla.
 
 ## Novedades de la v3.24 (26-12-2026): la línea del tiempo es un muro de manos
