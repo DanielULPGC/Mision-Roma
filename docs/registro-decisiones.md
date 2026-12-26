@@ -117,3 +117,4 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.23 | Rúbrica con los calificadores de Primaria y una fila por criterio de evaluación | Las instrucciones de evaluación desde 2026/2027 excluyen los calificadores numéricos y piden vincular la valoración a los criterios | Mantener los niveles del 1 al 4 |
 | 3.23 | Suficiente y Bien comparten columna | Así lo hacen las rúbricas oficiales de Canarias; el ciclo acuerda cómo distinguirlos | Inventar un descriptor para cada uno |
 | 3.23 | El tiempo, los intentos y las pistas del pasaporte no se califican | No forman parte de los criterios de evaluación | Usarlos como nota |
+| 3.23.1 | Justificar la estrategia, argumentar y relacionar en el tiempo pasan a Suficiente / Bien | Es lo que piden las rúbricas oficiales de tercer ciclo en MAT 2.1 y 6.2 y en CM 7.1 | Mantenerlo en Notable |

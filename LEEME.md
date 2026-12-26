@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.23 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.23.1 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -40,12 +40,16 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
 
+## Novedades de la v3.23.1 (26-12-2026): rúbrica contrastada con las oficiales de Matemáticas
+
+- **Se ajustan tres filas al nivel que piden las rúbricas oficiales.** Para Suficiente / Bien ya hace falta justificar la estrategia y argumentar la explicación (Matemáticas 2.1 y 6.2), y relacionar los hechos en el tiempo (Conocimiento del Medio 7.1). La versión anterior situaba parte de ello en Notable.
+
 ## Novedades de la v3.23 (26-12-2026): rúbrica cualitativa en el área del profesorado
 
 - **La rúbrica pasa de cuatro niveles numerados a los calificadores de Primaria:** Insuficiente, Suficiente / Bien, Notable y Sobresaliente. Las instrucciones de evaluación de Canarias vigentes desde el curso 2026/2027 excluyen los calificadores numéricos en esta etapa.
 - **Cada fila concreta un criterio de evaluación** del Decreto 211/2022: Matemáticas 2.1, 2.3 y 6.2, y Conocimiento del Medio 7.1, 7.2 y 5.3. Una tabla indica qué filas usar en cada capítulo y ciclo.
 - **Autoevaluación para el alumnado,** sin calificación y con un espacio para el próximo paso.
-- **Límites:** es una propuesta que no sustituye a las rúbricas oficiales y que no se ha probado en el aula. Las filas de Matemáticas no se han contrastado todavía con su rúbrica oficial.
+- **Límites:** es una propuesta que no sustituye a las rúbricas oficiales y que no se ha probado en el aula.
 
 ## Novedades de la v3.22 (26-12-2026): para qué servía cada obra (los cinco capítulos)
 

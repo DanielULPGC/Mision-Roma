@@ -1,9 +1,9 @@
-d1439875d9ab1fe606dc0d70602394bcab92a9a95e1be4453b2e941d2c7620cb  ./LEEME.md
-d1439875d9ab1fe606dc0d70602394bcab92a9a95e1be4453b2e941d2c7620cb  ./README.md
-7fb046a99d0d01a881455bcaf6b60a5e3e3670cd1acb763b9ac47ea631dc592d  ./bienvenida.html
+cad733f535b18b7e86872de5d4e6413c177002e4a6acf80ba6f3fd1159c12844  ./LEEME.md
+cad733f535b18b7e86872de5d4e6413c177002e4a6acf80ba6f3fd1159c12844  ./README.md
+10b279532f3ab0ab06f1646537ca2ad239195d9323fc65302c1659020cf4461f  ./bienvenida.html
 51eb36fd78232a033e92b549c44eaf910654d30563219d02ac135ef2df408455  ./docs/alineacion-curricular.md
 021979eaffa9aee8bf950022bd228acb734bf686c134dc17980d355bd66f2b7c  ./docs/matriz-evidencias.md
-d551a47e8b0e3dfb3fef2efb7ab2cc087d06b1db86e720e4ae0550ff13cda66b  ./docs/registro-decisiones.md
+77b7114d6b9044a4c7f01fd30cb3e240989071c34e231a230ffefc3dfaa876a7  ./docs/registro-decisiones.md
 eb10b3c07300970563454049d465aa3e8499cc9c7de7d6394d0deddcb332c5c1  ./edad-contemporanea.html
 0f0c7bfba0b9e7bdd1ce197cc3f5014d2b3761e42edb4ec7fd6a50272d58c34f  ./edad-media.html
 8fda162b33339adb7fb31d5f5a1a3f59d1db833bfc3d8534bd4f6f2fe88c60e4  ./edad-moderna.html
@@ -13,7 +13,7 @@ eb10b3c07300970563454049d465aa3e8499cc9c7de7d6394d0deddcb332c5c1  ./edad-contemp
 df2b444ffc0121c929c91ff0084ee8557b54620f1f1e3f095aefa62f73edd6c3  ./licencias/MakeHuman-CC0.txt
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./licencias/MediaPipe-tasks-vision-Apache-2.0.txt
 852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d  ./licencias/three.js-MIT.txt
-de8de22bc51fd3a39309529a64451326b28a2a0b1bb6c2ec16ef2a011601b6e9  ./maquina-del-tiempo.html
+5dc078f0f2d27a1749d2d7fa5ead657d0ec879a89ce6c5232647043906b365c6  ./maquina-del-tiempo.html
 502ecfa75c1186aa3a39c91bba79ccd584218f73464d8e1b286640ea4bfcb3fb  ./modelo/LEEME.txt
 315d304ef36c28b0f615462f4b457ac37cc196e3bdd530fa1dd7971351318bcd  ./modelo/acequiero.bin
 27966624d256a91cc12d3d488b80381d46a5c7c34819282916bead43d4356b59  ./modelo/calafate.bin
