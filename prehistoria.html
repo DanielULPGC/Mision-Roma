@@ -1726,6 +1726,9 @@
       })();
       // Mano de referencia: 20 cm de la muñeca a la punta del dedo corazón
       const MX = CW / 2, MY = Math.round(CH * 0.8);   // la mano queda entera dentro de la pared
+      // v3.17.2 · La mano, un poco girada, y la cuadrícula están colocadas para que ningún cuadro quede tapado solo por una pizca:
+      // así se colorean todos los que toca y los enteros se distinguen bien de los trozos.
+      const GIRO = 11 * Math.PI / 180;
       const siluetas = {};
       function silueta(color) {
         if (!siluetas[color]) { const t = document.createElement("canvas"); t.width = FOTO_MANO.width; t.height = FOTO_MANO.height; const x = t.getContext("2d"); x.drawImage(FOTO_MANO, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, t.width, t.height); siluetas[color] = t; }
@@ -1734,9 +1737,10 @@
       function dibujarMano(c, extra, imagen = null) {
         const s = PXCM;
         if (FOTO_MANO) {                                // «extra» ensancha la silueta por igual en todas las direcciones
-          const e = s / 28, t = imagen || silueta(c.fillStyle), n = extra ? 40 : 0;
-          for (let i = 0; i <= n; i++) { const a = (i / 40) * Math.PI * 2, d = i ? extra : 0; c.drawImage(t, MX - 308 * e + Math.cos(a) * d, MY - 630 * e + Math.sin(a) * d, t.width * e, t.height * e); }
-          return;
+          const e = 1.03 * s / 28, t = imagen || silueta(c.fillStyle), n = extra ? 40 : 0;
+          c.save(); c.translate(MX, MY); c.rotate(GIRO);
+          for (let i = 0; i <= n; i++) { const a = (i / 40) * Math.PI * 2, d = i ? extra : 0; c.drawImage(t, -308 * e + Math.cos(a) * d, -630 * e + Math.sin(a) * d, t.width * e, t.height * e); }
+          c.restore(); return;
         }
         c.lineCap = "round"; c.lineJoin = "round";
         const palma = { w: 10 * s, h: 11 * s };         // 10 cm: la palma ocupa justo 2 cuadros de ancho
@@ -1806,9 +1810,8 @@
       macizo.position.set(0, CY + 0.25, -0.22); g.add(macizo);
       // Superficie de la mano (solo por encima de la muñeca), medida en el propio dibujo
       const AREA = (() => { const d = masc.getContext("2d").getImageData(0, 0, CW, Math.floor(MY)).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 127) n++; return n / (PXCM * PXCM); })();
-      // Cuadros de 5 × 5 cm que tapa la mano (por encima de la muñeca): enteros y trozos. Una columna queda centrada en el dedo corazón,
-      // para contar el largo de un vistazo. Los trocitos de menos de un quinto de cuadro no se cuentan: así la estimación se acerca a la medida real.
-      const XC = MX + 2.5 * PXCM, MINIMO = FOTO_MANO ? 0.18 : 0.03;
+      // Cuadros de 5 × 5 cm que toca la mano por encima de la muñeca, todos: enteros (cuentan 1) y trozos (cuentan ½)
+      const XC = FOTO_MANO ? MX + (72 / 28) * PXCM : MX + 2.5 * PXCM, MINIMO = FOTO_MANO ? 0.002 : 0.03;
       const CELDAS = (() => {
         const paso = 5 * PXCM, d = masc.getContext("2d").getImageData(0, 0, CW, CH).data, l = [];
         for (let y1 = MY; y1 - paso > -1; y1 -= paso) for (let x0 = XC - Math.ceil(XC / paso) * paso; x0 < CW; x0 += paso) {
@@ -1829,7 +1832,7 @@
           ops: [["10 cm", "Cuenta los cuadros desde la línea de la muñeca hasta la punta del dedo más largo: cada uno mide 5 cm."], ["20 cm", null], ["40 cm", "Demasiado: cuenta otra vez los cuadros, desde la muñeca hasta la punta del dedo corazón."]],
           bien: "¡Exacto! 4 cuadros de 5 cm: 4 × 5 = 20 cm de largo." },
         { reto: "¿Qué superficie de pared tapa la mano, más o menos?",
-          txt: "Cada cuadro mide 5 × 5 = 25 cm². Hay " + ENTEROS + " verdes, tapados enteros, y " + TROZOS + " amarillos, que cuentan como medio cuadro. Los trocitos sin color no se cuentan.",
+          txt: "Cada cuadro mide 5 × 5 = 25 cm². Hay " + ENTEROS + " verdes, tapados enteros, y " + TROZOS + " amarillos, tapados en parte: cuentan como medio cuadro, porque los trozos grandes y los pequeños se compensan más o menos.",
           ops: [["Unos 20 cm²", "20 es la longitud en centímetros. La superficie se mide en cm²: cuenta cuadros de 25 cm²."], ["Unos " + cm2(AREA_R) + " cm²", null], ["Unos " + cm2((ENTEROS + TROZOS) * 25) + " cm²", "Así cuentas cada trozo como un cuadro entero y te sale de más. Un trozo vale, más o menos, medio cuadro: " + ENTEROS + " + " + TROZOS + " : 2."]],
           bien: "¡Bien estimado! " + ENTEROS + " cuadros enteros + " + TROZOS + " trozos : 2 = " + fmt(ENTEROS + TROZOS / 2, (ENTEROS + TROZOS / 2) % 1 ? 1 : 0) + " cuadros; × 25 cm² = " + cm2(AREA_R) + " cm² (medida exacta del dibujo: unos " + Math.round(AREA) + " cm²)." },
         { reto: "Si quitamos lo que tapa la mano, ¿cuánta pared queda libre?",
@@ -1851,6 +1854,13 @@
           const paso = 5 * PXCM;
           for (let x = XC % paso; x < CW; x += paso) { cC.beginPath(); cC.moveTo(x, 0); cC.lineTo(x, CH); cC.stroke(); }
           for (let y = MY % paso; y < CH; y += paso) { cC.beginPath(); cC.moveTo(0, y); cC.lineTo(CW, y); cC.stroke(); }
+          // Línea de la muñeca: por debajo no se cuenta
+          cC.strokeStyle = "#3c1e0f"; cC.lineWidth = 3 * KP; cC.setLineDash([10 * KP, 6 * KP]); cC.beginPath(); cC.moveTo(MX - 11 * PXCM, MY); cC.lineTo(MX + 11 * PXCM, MY); cC.stroke(); cC.setLineDash([]);
+          // El valor de cada cuadro va escrito, para no depender solo del color
+          if (fase === "medir" && q >= 1 || fase === "hecho") {
+            cC.font = "bold " + 20 * KP + "px system-ui"; cC.textAlign = "center"; cC.textBaseline = "middle"; cC.lineWidth = 4 * KP; cC.lineJoin = "round"; cC.strokeStyle = "rgba(255,250,235,.95)"; cC.fillStyle = "#2a1408";
+            for (const c of CELDAS) { const t = c.entera ? "1" : "½", x = c.x0 + c.paso / 2, y = c.y0 + c.paso / 2; cC.strokeText(t, x, y); cC.fillText(t, x, y); }
+          }
         }
         tex.needsUpdate = true;
       }
@@ -1902,15 +1912,15 @@
       componer();
       return {
         nombre: "La mano en la pared", grupo: g, obra: true, marco: { ancho: 5.2, alto: 3.5, cy: 1.6 }, fondo: "cueva",
-        pistas: ["Haz pinza muy cerca del borde de la mano y muévete a su alrededor para soplar el pigmento.", "La longitud se cuenta en cuadros de 5 cm, de la muñeca a la punta del dedo corazón. La superficie se cuenta en cuadros enteros de 25 cm², juntando los trozos; la pared libre es la pared menos la mano."],
+        pistas: ["Haz pinza muy cerca del borde de la mano y muévete a su alrededor para soplar el pigmento.", "La longitud se cuenta en cuadros de 5 cm, de la muñeca a la punta del dedo corazón. La superficie se cuenta en cuadros enteros de 25 cm², y cada trozo cuenta como medio cuadro; la pared libre es la pared menos la mano."],
         contexto: { epoca: "Paleolítico superior · hace más de 37 000 años", titulo: "Una huella en la roca",
           texto: "<p>En las cuevas del norte de la península ibérica, grupos de cazadores y recolectores apoyaban la mano en la pared y soplaban pigmento a su alrededor, con la boca o con un tubo. Al retirarla quedaba su silueta en <strong>negativo</strong>. En la cueva de El Castillo (Cantabria) hay una con al menos 37 300 años.</p><p>No sabemos con seguridad por qué lo hacían: quizá como señal, para contar o como parte de un ritual. Lo que sí podemos hacer es medirlas, y algunos especialistas usan esas medidas para estimar si eran manos de personas adultas o de niños y niñas.</p><p class=\"reto\"><strong>Tu reto:</strong> deja la mano en negativo y mide su <strong>longitud</strong> (de la muñeca a la punta del dedo corazón) y la <strong>superficie</strong> que ocupa en la pared.</p>" },
         nota: "Manos en negativo: se apoyaba la mano en la roca y se soplaba pigmento alrededor. En El Castillo (Cantabria) hay una con más de 37 300 años.",
         entrar() {
           etiqueta("pared de la cueva", "", () => [-1.55, CY + 1.45]);
           const enPared = (px, py) => [(px / CW - 0.5) * W, CY + (0.5 - py / CH) * H, 0.1];
-          etiqueta("muñeca", "geo", () => (fase === "medir" && q === 0 ? enPared(MX - 9.5 * PXCM, MY - 1.2 * PXCM) : null)).el.classList.add("abajo");
-          etiqueta("punta del dedo corazón", "geo", () => (fase === "medir" && q === 0 ? enPared(MX + 8.5 * PXCM, MY - 19.2 * PXCM) : null));
+          etiqueta("muñeca", "geo", () => (fase === "medir" || fase === "hecho" ? enPared(MX - 12.5 * PXCM, MY - 1.2 * PXCM) : null)).el.classList.add("abajo");
+          etiqueta("punta del dedo corazón", "geo", () => (fase === "medir" && q === 0 ? enPared(MX + 12.5 * PXCM, MY - 19.6 * PXCM) : null));
           mostrarRetoP2();
           if (fase === "soplar") estado("Tu mano está apoyada en la pared. Cubre de pigmento todo su contorno.", "status-warn", "p2-ini");
           else if (fase === "medir") preguntar();
