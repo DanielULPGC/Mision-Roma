@@ -1,5 +1,5 @@
-07ab5692de2baefb101e38388e04f7ceeff56945cc514bba603f4c3b0082d173  ./LEEME.md
-07ab5692de2baefb101e38388e04f7ceeff56945cc514bba603f4c3b0082d173  ./README.md
+9ba121f6f0cd6197b4618f4ac273a3a1c17c39c945f61c66b58ff8c7f0823ba2  ./LEEME.md
+9ba121f6f0cd6197b4618f4ac273a3a1c17c39c945f61c66b58ff8c7f0823ba2  ./README.md
 971bd5cdf24cf770abee5fcd01bd7cef7ae186fe8a82517ccd1a30db5fe36c08  ./bienvenida.html
 9b3c6dc852c11cc8887ff5932f37a85a5afc66c6340d2d27d6d6a57baab7cec4  ./docs/alineacion-curricular.md
 41e2a1d0385572cc4dfd4a2b3bc3c047940aa07213efbd66b4513caf4db56de3  ./docs/matriz-evidencias.md
@@ -13,7 +13,7 @@
 cba23109c6f4e293c5568bce75b5ad64b1845c91836961a0b3bcd55011d7f622  ./licencias/MakeHuman-CC0.txt
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./licencias/MediaPipe-tasks-vision-Apache-2.0.txt
 852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d  ./licencias/three.js-MIT.txt
-f7e971dd85a60d1cebd674c1e9153fecfea654cad50b95f001ba1e4aec9eb73d  ./maquina-del-tiempo.html
+efc0902c5d900979c38a472bc1b20041eaa2d8ae0d77a4db82454ed4a45a07c3  ./maquina-del-tiempo.html
 502ecfa75c1186aa3a39c91bba79ccd584218f73464d8e1b286640ea4bfcb3fb  ./modelo/LEEME.txt
 315d304ef36c28b0f615462f4b457ac37cc196e3bdd530fa1dd7971351318bcd  ./modelo/acequiero.bin
 aeda19d77127ff70b99c26a830796a13804ef81c172269225530fe0c292864df  ./modelo/cantero.bin
