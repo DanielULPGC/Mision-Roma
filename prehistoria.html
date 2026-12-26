@@ -166,7 +166,7 @@
       .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
       .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
       .obra #ficha #estado,.obra #ficha #pista,.obra #idea{font-size:.92rem}
-      .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
+      .obra #alternativos{max-height:168px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
     }
     @media (orientation: landscape) and (max-height: 520px){
       /* Móvil apaisado o página ampliada: primero la instrucción y después las métricas; los controles, compactos */
@@ -237,7 +237,7 @@
     <div class="tarjeta">
       <p class="antetitulo">Prehistoria</p>
       <h2 id="t-inicio">Las primeras manos</h2>
-      <p>Durante más de dos millones y medio de años, mucho antes de que existiera la escritura, distintas especies humanas —y después la nuestra— aprendieron a transformar el mundo con sus manos: tallaron la piedra, pintaron en las cuevas, modelaron el barro y levantaron enormes monumentos.</p>
+      <p>Durante unos 3,3 millones de años, mucho antes de que existiera la escritura, distintas especies humanas —y después la nuestra— aprendieron a transformar el mundo con sus manos: tallaron la piedra, pintaron en las cuevas, modelaron el barro y levantaron enormes monumentos.</p>
       <p>Recorrerás cinco momentos, del más antiguo al más reciente: tallar un bifaz, dejar una mano en la pared de una cueva, modelar una vasija, orientar un dolmen y, por último, diseñar una pintadera canaria.</p>
       <p>Con la cámara, junta el <strong>pulgar y el índice</strong> (haz pinza) sobre lo que quieras mover y desplaza la mano.</p>
       <div class="botones">
@@ -2009,6 +2009,7 @@
           else if (fase === "medir") preguntar();
           refrescar();
         },
+        agarres() { if (fase !== "soplar") return []; const en = ([px, py]) => [(px / CW - 0.5) * W, CY + (0.5 - py / CH) * H, 0.1]; return [halo.find((h) => h[0] === HX0), halo.find((h) => h[1] === HY0), halo.find((h) => h[0] === HX1)].map(en); },
         alternativos() { construirAlternativos(); },
         down(x, y) {
           if (fase === "soplar") { const uv = uvDe(x, y); if (!uv) return false; soplando = true; soplar(uv.x, uv.y); return true; }
@@ -2197,7 +2198,7 @@
         if (fase === "pregunta-cap") ponerReto("¿Qué capacidad tiene la vasija, más o menos?", respuestasP3, responderCap); else ponerReto(RETO3[fase], []);
       }
       const matAguaV = new THREE.MeshStandardMaterial({ color: 0x3b82c4, transparent: true, opacity: 0.75, roughness: 0.12, side: THREE.DoubleSide, depthWrite: false });
-      let litros = 0, capR = 0, vertidos = 0, modo = "verter", aguaV = null, respuestasP3 = [];
+      let litros = 0, capR = 0, vertidos = 0; const usos = { verter: {}, sacar: {} }; let modo = "verter", aguaV = null, respuestasP3 = [];
       function alturaPara(vol) {
         const pts = perfilActual; let v = 0;
         for (let i = 1; i < pts.length; i++) {
@@ -2226,15 +2227,17 @@
       }
       function usarJarra(l) {
         if (fase !== "medir") return;
+        const modoUso = modo;
         if (modo === "verter") { litros += l; vertidos++; }
         else if (litros >= l) { litros -= l; vertidos++; }
         else { estado("En la vasija no hay tanta agua para sacar con esa jarra.", "status-warn", "p3-sacar-no-" + litros); return; }
-        dibujarAgua();
+        usos[modoUso][l] = (usos[modoUso][l] || 0) + 1; dibujarAgua();
         const txt = (n) => fmt(n, n % 1 ? 1 : 0).replace(",0", "") + " L";
         if (litros === capR) {
           fase = "pregunta-cap"; jarras.forEach((j) => (j.visible = false)); cartel.visible = false;
-          const opciones = [[txt(capR), null], [vertidos + " L", "Has usado " + vertidos + " jarras, pero no todas tienen 1 L. Suma los litros de cada una."], [txt(capR * 2), "Demasiado: la vasija está llena con el agua que has vertido. Suma lo que has echado."]];
-          if (vertidos === capR) opciones[1] = [txt(capR + 1.5), "Más de lo que has echado: suma solo el agua que hay dentro."];
+          const echado = Object.entries(usos.verter).reduce((s, [j, k]) => s + j * k, 0), opciones = [[txt(capR), null]];
+          for (const [v, msj] of [[echado, "Eso es toda el agua que has echado. Resta la que has sacado."], [vertidos, "Has usado " + vertidos + " jarras, pero no todas tienen 1 L. Suma los litros de cada una."], [capR + 1.5, "Más de lo que hay dentro. Vuelve a sumar los litros de cada jarra."], [capR - 2, "Menos de lo que hay dentro. Vuelve a sumar los litros de cada jarra."]])
+            if (opciones.length < 3 && !opciones.some((o) => o[0] === txt(v))) opciones.push([txt(v), msj]);
           respuestasP3 = barajar(opciones);
           mostrarRetoP3();
           estado("¡Llena justo hasta el borde! Suma los litros que has vertido y resta los que has sacado.", "status-ok", "p3-pregunta");
@@ -2286,7 +2289,9 @@
       }
       function refrescar(pts) {
         if (actual !== 2) return;
-        if (fase === "medir" || fase === "pregunta-cap" || (fase === "hecho" && capR)) { metricas([(fase === "hecho" ? "Capacidad de la vasija: " : "Agua en la vasija: ") + fmt(litros, 1) + " L", "Jarras usadas: " + vertidos, "Las jarras " + (modo === "verter" ? "vierten agua" : "sacan agua"), "Jarras: 2 L · 1 L · 0,5 L"]); }
+        const cuenta = (m) => Object.entries(usos[m]).sort((a, b) => b[0] - a[0]).map(([l, k]) => k + " de " + fmt(+l, l % 1 ? 1 : 0).replace(",0", "") + " L").join(" + ");
+        if (fase === "pregunta-cap") metricas(["Has echado: " + cuenta("verter"), "Has sacado: " + (cuenta("sacar") || "nada"), "Capacidad: ¡calcúlala tú!"]);
+        else if (fase === "medir" || (fase === "hecho" && capR)) { metricas([(fase === "hecho" ? "Capacidad de la vasija: " : "Agua en la vasija: ") + fmt(litros, 1) + " L", "Jarras usadas: " + vertidos, "Las jarras " + (modo === "verter" ? "vierten agua" : "sacan agua"), "Jarras: 2 L · 1 L · 0,5 L"]); }
         else metricas([fase === "modelar" ? "Anillo " + (sel + 1) + ": " + Math.round(rr[sel] * CM * 2) + " cm de ancho" : "Forma: lista", "Parecido con el modelo: " + Math.round(parecido() * 100) + " %", "Altura: " + Math.round((HS[NA - 1]) * CM) + " cm", "Conchas impresas: " + sellos + " de 8"]);
         ctrlSel && ctrlSel.poner(sel + 1); ctrlAnch && ctrlAnch.poner(Math.round(rr[sel] * CM * 2));
       }
@@ -2489,7 +2494,7 @@
         rectangular: { nombre: "rectangular", ejes: "2", orden: 2, punzon: "circular", real: "7 × 3 cm", area: "21 cm² (7 · 3)" },
         rombica: { nombre: "rómbica", ejes: "2", orden: 2, punzon: "circular", real: "diagonales de 6 y 4 cm", area: "12 cm² (6 · 4 : 2)" }
       };
-      let forma = "circular", ordenCirc = 6, tecnica = "punzon", marcas = 0, impresiones = 0, hecho = false, trazo = null, ultimo = null;
+      let ensayo = false, forma = "circular", ordenCirc = 6, tecnica = "punzon", marcas = 0, impresiones = 0, hecho = false, trazo = null, ultimo = null;
       const orden = () => FORMAS[forma].orden || ordenCirc;
       const C = T / 2, PR = 15 * K5;                                         // radio del punzón (≈ 2-3 mm en un campo de 5 cm)
       // Contorno del campo en coordenadas del lienzo (y hacia abajo)
@@ -2599,13 +2604,16 @@
       }
       // Cada marca se repite girando alrededor del centro (simetría de rotación de orden n)
       function rotar(x, y, k, n) { const [cx, cy] = centro(), a = (k / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c, a]; }
+      const quitarEnsayo = () => { if (ensayo) { ensayo = false; incisiones.length = 0; marcas = 0; } };
       function marcaPunzon(x, y, repetir = true) {
+        quitarEnsayo();
         if (!dentro(x, y)) return false;
         const n = repetir ? orden() : 1, [cx, cy] = centro(), giro0 = forma === "triangular" || forma === "cuadrada" ? 0 : Math.atan2(y - cy, x - cx);
         for (let k = 0; k < n; k++) { const [a, b, ang] = rotar(x, y, k, n); if (dentro(a, b)) { huellas.push([a, b, giro0 + (forma === "circular" || forma === "rectangular" ? ang : 0)]); marcas++; } }
         return true;
       }
       function marcaLinea(x0, y0, x1, y1) {
+        quitarEnsayo();
         if (!dentro(x0, y0) || !dentro(x1, y1)) return false;
         const n = orden();
         for (let k = 0; k < n; k++) { const a = rotar(x0, y0, k, n), b = rotar(x1, y1, k, n); incisiones.push([a[0], a[1], b[0], b[1]]); }
@@ -2613,18 +2621,19 @@
         return true;
       }
       function marcaExcision(x, y) {
+        quitarEnsayo();
         trazarCampo(cP, PR * 3.2); if (!cP.isPointInPath(x, y)) return false;
         const n = orden(), [cx, cy] = centro(), radial = Math.atan2(y - cy, x - cx) + Math.PI / 2;
         for (let k = 0; k < n; k++) { const [a, b, ang] = rotar(x, y, k, n); excisiones.push([a, b, forma === "circular" ? radial + ang : forma === "triangular" || forma === "cuadrada" ? 0 : ang]); marcas += 3; }
         return true;
       }
-      function limpiarPapel() { TX.pintarFondo(cI, "pergamino", T, T); texI.needsUpdate = true; impresiones = 0; refrescar(); }
+      function limpiarPapel() { TX.pintarFondo(cI, "pergamino", T, T); texI.needsUpdate = true; impresiones = 0; tira.visible = false; nT = -1; refrescar(); }
       // «Borrar» deja la pintadera y el papel como al principio
-      function borrar() { huellas.length = 0; incisiones.length = 0; excisiones.length = 0; marcas = 0; componer(); limpiarPapel(); estado("Pintadera y papel borrados. Puedes empezar un diseño nuevo.", "status-warn", "p5-borrado-" + Date.now()); }
+      function borrar() { ensayo = false; huellas.length = 0; incisiones.length = 0; excisiones.length = 0; marcas = 0; componer(); limpiarPapel(); estado("Pintadera y papel borrados. Puedes empezar un diseño nuevo.", "status-warn", "p5-borrado-" + Date.now()); }
       function cambiarForma(f) {
         forma = f; construirPieza(); borrar();
         const F = FORMAS[f];
-        estado("Pintadera " + F.nombre + ": simetría de rotación de orden " + orden() + " (giro de " + Math.round(360 / orden()) + "°) y " + F.ejes + " ejes de simetría.", "status-warn", "p5-forma-" + f);
+        estado("Pintadera " + F.nombre + ": sin decorar, su campo tiene " + F.ejes + " ejes de simetría. Lo que dibujes se repetirá " + orden() + " veces, girando " + Math.round(360 / orden()) + "° cada vez.", "status-warn", "p5-forma-" + f);
       }
       function cambiarOrden(n) {
         if (forma !== "circular") { estado("En una pintadera " + FORMAS[forma].nombre + " el orden lo fija la forma: " + orden() + ". Elige la circular para cambiarlo.", "status-warn", "p5-orden-fijo-" + forma); return; }
@@ -2638,8 +2647,16 @@
       }
       function lineaIncisa() { const [cx, cy] = centro(), a = -Math.PI / 2 + Math.PI / orden(), r0 = 0.18 * C, r1 = (forma === "rectangular" ? 0.32 : 0.62) * C; marcaLinea(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); componer(); refrescar(); }
       // Esquemas pautados, inspirados en piezas del catálogo (fig. 5.1): las hileras de impresiones siguen el contorno del campo
+      // v3.27 · Motivo de ensayo: una figura sin simetría, inventada para la actividad, con la que se ve bien el reflejo
+      function motivoEnsayo() {
+        borrar(); ensayo = true;
+        const [cx, cy] = centro(), s = 0.3 * C;
+        for (const [x0, y0, x1, y1] of [[-0.6, -1, -0.6, 1], [-0.6, -1, 0.7, -1], [-0.6, 0, 0.3, 0]]) incisiones.push([cx + x0 * s, cy + y0 * s, cx + x1 * s, cy + y1 * s]);
+        marcas = 12; componer(); refrescar();
+        estado("Motivo de ensayo: es inventado, no copia ninguna pintadera. Fíjate hacia qué lado mira antes y después de estampar.", "status-warn", "p5-ensayo");
+      }
       function esquema() {
-        huellas.length = 0; incisiones.length = 0; excisiones.length = 0; marcas = 0;
+        ensayo = false; huellas.length = 0; incisiones.length = 0; excisiones.length = 0; marcas = 0;
         const [cx, cy] = centro(), paso = PR * 2.6;
         const hilera = (pts) => { for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / paso)); for (let j = 0; j < m; j++) marcaPunzon(a[0] + ((b[0] - a[0]) * j) / m, a[1] + ((b[1] - a[1]) * j) / m, false); } };
         if (forma === "circular") {
@@ -2670,6 +2687,7 @@
         cT.restore(); cT.globalCompositeOperation = "source-over";
         const L = Math.round((T * 2 * RS) / 2.1), x = clamp(u * T, L / 2, T - L / 2), y = clamp((1 - v) * T, L / 2, T - L / 2);
         cI.globalAlpha = 0.85; cI.drawImage(tinta, x - L / 2, y - L / 2, L, L); cI.globalAlpha = 1; texI.needsUpdate = true;
+        nT = -1;                                     // v3.27 · la tira se vuelve a dibujar con el último sello
         impresiones++; refrescar();
         if (!hecho) { hecho = true; if (innerWidth < 700 || innerHeight < 500) mostrarAlternativo(false); mostrarRetoP5(); compararIdea("Lo que sobresale", "deja color lo que sobresale."); completar(4, "¡Impresión hecha! Fíjate: el dibujo sale al revés, como en un espejo (simetría axial), y en negativo: lo hundido no toca la superficie y queda sin color."); }
       }
@@ -2684,7 +2702,7 @@
       let retoP5 = "";
       function mostrarRetoP5() {
         if (actual !== 4) return;
-        const t = hecho ? "Un solo sello repite el mismo dibujo tantas veces como se quiera. Aún se investiga para qué lo usaban." : marcas < 12 ? "Decora la pintadera: haz pinza sobre el barro y arrastra." : "Estampa tu pintadera: haz pinza sobre la lámina.";
+        const t = hecho ? "Un solo sello repite el mismo dibujo tantas veces como se quiera. Aún se investiga para qué lo usaban." : marcas < 12 ? "Decora la pintadera: haz pinza sobre el barro y arrastra." : "Estampa tu pintadera: haz pinza sobre el papel.";
         if (!hecho && marcas >= 12 && !IDEAS[4]) {
           if (retoP5 !== "idea") {
             retoP5 = "idea";
@@ -2700,15 +2718,15 @@
         if (actual !== 4) return;
         const F = FORMAS[forma], n = orden();
         mostrarRetoP5();
-        metricas(["Forma: " + F.nombre, "Ejes de simetría: " + F.ejes, "Orden " + n + ": 360° : " + n + " = " + fmt(360 / n, 0) + "°", "Campo real: " + F.real, "Área: " + F.area, "Técnica: " + (tecnica === "punzon" ? "punzón" : tecnica === "excision" ? "excisión" : "incisión"), "Marcas: " + marcas + " · impresiones: " + impresiones]);
+        metricas(["Forma: " + F.nombre, "Ejes del campo sin decorar: " + F.ejes, ensayo ? "Dibujo de ensayo: no se repite" : "Orden " + n + ": 360° : " + n + " = " + fmt(360 / n, 0) + "°", "Campo real: " + F.real, "Área: " + F.area, "Técnica: " + (tecnica === "punzon" ? "punzón" : tecnica === "excision" ? "excisión" : "incisión"), "Marcas: " + marcas + " · impresiones: " + impresiones]);
       }
       construirPieza(); componer();
       return {
         controlesSiempre: true,   // forma, técnica, orden y esquemas están en el menú: visible también con la cámara
         contexto: { epoca: "Sociedad indígena de Gran Canaria · antes de la conquista (siglo XV)", titulo: "Sellos de barro",
-          texto: "<p>Las islas Canarias se poblaron mucho más tarde que la península: los estudios recientes sitúan un poblamiento estable hacia los siglos II y III d. C., aunque la fecha sigue en debate. Las sociedades indígenas vivieron en las islas hasta la conquista castellana del siglo XV.</p><p>En Gran Canaria se han encontrado <strong>pintaderas</strong>: pequeñas piezas de barro cocido con dibujos geométricos y, a menudo, un mango perforado. El Museo Canario conserva más de doscientas. No se sabe con certeza para qué servían: quizá para pintar la piel, para marcar objetos o como signo de identidad.</p><p class=\"reto\"><strong>Tu reto:</strong> elige la forma de tu pintadera, decórala con las técnicas de la época (en el menú de abajo) y estámpala en el papel. Observa qué le pasa al dibujo al imprimirlo.</p>" },
+          texto: "<p>Las islas Canarias se poblaron mucho más tarde que la península: los estudios recientes sitúan la llegada de sus primeros pobladores, desde el norte de África, entre los siglos I y III d. C., aunque la fecha sigue en debate. Las sociedades indígenas vivieron en las islas hasta la conquista castellana del siglo XV.</p><p>En Gran Canaria se han encontrado <strong>pintaderas</strong>: pequeñas piezas de barro cocido con dibujos geométricos y, a menudo, un mango perforado. El Museo Canario conserva más de doscientas. No se sabe con certeza para qué servían: quizá para pintar la piel, para marcar objetos o como signo de identidad.</p><p class=\"reto\"><strong>Tu reto:</strong> elige la forma de tu pintadera, decórala con las técnicas de la época (en el menú de abajo) y estámpala en el papel. Observa qué le pasa al dibujo al imprimirlo.</p>" },
         nombre: "La pintadera canaria", grupo: g, obra: true, marco: { ancho: 5.8, alto: 3.0, cy: 1.45 }, fondo: "canarias",
-        pistas: ["Haz pinza sobre el campo de la pintadera y arrastra: el punzón deja hileras de impresiones que se repiten al girar.", "Cuando hayas decorado bastante, haz pinza sobre la lámina de barro para estampar. Fíjate en cómo sale el dibujo: ¿igual o al revés?"],
+        pistas: ["Haz pinza sobre el campo de la pintadera y arrastra: el punzón deja hileras de impresiones que se repiten al girar.", "Cuando hayas decorado bastante, haz pinza sobre el papel para estampar. Fíjate en cómo sale el dibujo: ¿igual o al revés?"],
         agarres() { return marcas >= 12 && !IDEAS[4] ? [] : [marcas < 12 ? [XS, CY, 0.3] : [XI, CY, 0.1]]; },
         nota: "Pintaderas: matrices de barro cocido de Gran Canaria. De las 183 matrices simples de El Museo Canario, 77 son rectangulares, 34 cuadradas, 29 circulares y 29 triangulares.",
         entrar() {
@@ -2724,7 +2742,7 @@
         alternativos() {
           filaBotones([["Circular", () => cambiarForma("circular")], ["Cuadrada", () => cambiarForma("cuadrada")], ["Triangular", () => cambiarForma("triangular")], ["Rectangular", () => cambiarForma("rectangular")], ["Rómbica", () => cambiarForma("rombica")], ["Orden 4", () => cambiarOrden(4)], ["Orden 6", () => cambiarOrden(6)], ["Orden 8", () => cambiarOrden(8)]]);
           filaBotones([["Técnica: punzón", () => { tecnica = "punzon"; refrescar(); }], ["Técnica: incisión", () => { tecnica = "incision"; refrescar(); }], ["Técnica: excisión", () => { tecnica = "excision"; refrescar(); estado("Excisión: se vacía una figura con una punta en lengua de carpa. La figura acompaña a la forma del campo.", "status-warn", "p5-excision"); }], ["Ver el dorso y el apéndice", () => { giroObjetivo = GIRO_DORSO; estado("El dorso lleva el apéndice, un mango que facilita sujetar la pintadera; en el catálogo, 98 de los 124 apéndices completos están perforados.", "status-warn", "p5-dorso"); }], ["Ver el campo", () => { giroObjetivo = GIRO_CAMPO; }]]);
-          filaBotones([["Un anillo de impresiones", anillo], ["Una línea incisa", lineaIncisa], ["Una figura excisa", () => { const [cx, cy] = centro(), a = -Math.PI / 2 + Math.PI / orden(), r = (forma === "rectangular" || forma === "rombica" ? 0.3 : 0.55) * C; marcaExcision(cx + Math.cos(a) * r, cy + Math.sin(a) * r); componer(); refrescar(); }], ["Esquema del museo", esquema], ["Borrar pintadera e impresión", borrar], ["Limpiar solo el papel", limpiarPapel], ["Estampar", () => estampar(0.5, 0.5)]]);
+          filaBotones([["Un anillo de impresiones", anillo], ["Una línea incisa", lineaIncisa], ["Una figura excisa", () => { const [cx, cy] = centro(), a = -Math.PI / 2 + Math.PI / orden(), r = (forma === "rectangular" || forma === "rombica" ? 0.3 : 0.55) * C; marcaExcision(cx + Math.cos(a) * r, cy + Math.sin(a) * r); componer(); refrescar(); }], ["Esquema del museo", esquema], ["Motivo de ensayo", motivoEnsayo], ["Borrar pintadera e impresión", borrar], ["Limpiar solo el papel", limpiarPapel], ["Estampar", () => estampar(0.5, 0.5)]]);
         },
         down(x, y) {
           const s = uv(campo, x, y);
@@ -2748,7 +2766,7 @@
         },
         up() { trazo = null; },
         tick(dt) {
-          if (hecho) { tf += dt; estamparTira(MOV_REDUCIDO ? 3 : clamp(Math.floor((tf - 1.5) / 0.8), 0, 3)); }
+          if (hecho) { tf += dt; if (impresiones) estamparTira(MOV_REDUCIDO ? 3 : clamp(Math.floor((tf - 1.5) / 0.8), 0, 3)); }
           if (pieza.userData.espera > 0) { pieza.userData.espera -= dt; return; }
           const d = giroObjetivo - pieza.rotation.y; if (Math.abs(d) > 0.002) pieza.rotation.y += d * Math.min(1, dt * (MOV_REDUCIDO ? 20 : 3));
         }
@@ -3131,8 +3149,8 @@
        <h3>Al estampar</h3><p>El sello deja la imagen al revés, como en un espejo. Además, si se usa tinte, lo hundido no toca la superficie y queda sin color; sobre barro tierno, lo hundido sale en relieve.</p>
        <h3>¿Para qué servían?</h3><p>No lo sabemos con seguridad. Se ha propuesto que servían para pintar la piel, como marcas de propiedad (por ejemplo, en graneros), como amuletos o como señales de identidad. La mayoría se ha encontrado en casas y cuevas de habitación, por toda la isla. Cuando nadie lo dejó escrito, los arqueólogos proponen hipótesis y las ponen a prueba.</p>
        <h3>Geometría en las paredes</h3><p>En la Cueva Pintada de Gáldar, la población indígena de Gran Canaria decoró una cámara con motivos exclusivamente geométricos, en rojo y blanco sobre fondo negro.</p>
-       <h3>¿Prehistoria en Canarias?</h3><p>Las primeras personas llegaron a las islas desde el norte de África. Las dataciones más fiables sitúan el poblamiento estable en los primeros siglos de nuestra era (hacia los siglos II-III), hace unos 1800 años; la fecha exacta todavía se discute. Sus descendientes vivieron sin metales hasta la conquista castellana del siglo XV. Por eso algunos libros hablan de «Prehistoria de Canarias», aunque muchos especialistas prefieren decir «época prehispánica» o «indígena». Las edades de la historia son una manera de ordenar el tiempo y no encajan igual en todos los lugares.</p>
-       <p class="fuente">Cruz de Mercadal, M.ª C., Delgado Darias, T. y Velasco Vázquez, J. (2013). <em>Pintaderas de El Museo Canario</em>. El Museo Canario. ISBN 978-84-695-6874-3 · Turespaña, ficha «Cueva Pintada» · Velasco-Vázquez et al. (2021), <em>Complutum</em>, 32(1), 167-189, doi:10.5209/cmpl.76453 · Velasco Vázquez et al. (2020), <em>Anuario de Estudios Atlánticos</em>, 66, 1-24, doi:10.36980/10530.9904. Las medidas de la actividad son ejemplos dentro del tamaño mediano del catálogo; los esquemas están inspirados en piezas reales, no las copian.</p>`
+       <h3>¿Prehistoria en Canarias?</h3><p>Las primeras personas llegaron a las islas desde el norte de África. Los estudios recientes sitúan su llegada entre los siglos I y III de nuestra era, hace entre 1700 y 2000 años; la fecha exacta todavía se discute. Sus descendientes vivieron sin metales hasta la conquista castellana del siglo XV. Por eso algunos libros hablan de «Prehistoria de Canarias», aunque muchos especialistas prefieren decir «época prehispánica» o «indígena». Las edades de la historia son una manera de ordenar el tiempo y no encajan igual en todos los lugares.</p>
+       <p class="fuente">Cruz de Mercadal, M.ª C., Delgado Darias, T. y Velasco Vázquez, J. (2013). <em>Pintaderas de El Museo Canario</em>. El Museo Canario. ISBN 978-84-695-6874-3 · Turespaña, ficha «Cueva Pintada» · Velasco-Vázquez et al. (2021), <em>Complutum</em>, 32(1), 167-189, doi:10.5209/cmpl.76453 · Velasco Vázquez et al. (2020), <em>Anuario de Estudios Atlánticos</em>, 66, 1-24, doi:10.36980/10530.9904 · Santana et al. (2024), <em>PNAS</em>, 121(28), e2302924121, doi:10.1073/pnas.2302924121. Las medidas de la actividad son ejemplos dentro del tamaño mediano del catálogo; los esquemas están inspirados en piezas reales, no las copian.</p>`
     ];
     let focoPrevio = null;
     // v3.14: el panel se abre por el principio (antes el foco iba al botón final y, en pantallas pequeñas, el texto empezaba por el final)

@@ -1890,10 +1890,10 @@
       const cruces = new THREE.Group(); cruces.visible = false; g.add(cruces);
       const matCruz = vidriado(0xb45309);
       for (const [x, y] of [[0, 1.55], [0, 2.4 + 0.85], [0, 0.7 - 0.85], [-1.7, 1.55], [1.7, 1.55]]) { const a = caja(0.42, 0.13, 0.05, matCruz), b = caja(0.13, 0.42, 0.05, matCruz); a.position.set(x, y, 0.02); b.position.set(x, y, 0.02); cruces.add(a, b); }
-      let sel = 0, arrastre = null, hechas = 0, hecho = false, ctrlP = null, ctrlG = null, faseM4 = "girar", qM4 = 0, respM4 = [];
+      let sel = 0, arrastre = null, hechas = 0, hecho = false, ctrlP = null, ctrlG = null, faseM4 = "girar", qM4 = 0, kM4 = 0, respM4 = [];
       function mostrarRetoM4() {
         if (actual !== 3) return;
-        if (faseM4 === "preguntas") ponerReto("¿Cuántos grados has girado el cuadrado " + (qM4 + 1) + " y qué tipo de ángulo es ese giro?", respM4, responderM4);
+        if (faseM4 === "preguntas") ponerReto(qM4 === 0 ? "¿Cuántos grados has girado el cuadrado " + (kM4 + 1) + "?" : "El cuadrado " + (kM4 + 1) + " ha girado " + giroDe(kM4) + "°. ¿Qué tipo de ángulo es ese giro?", respM4, responderM4);
         else ponerReto(faseM4 === "girar" ? "Forma cuatro estrellas de ocho puntas: haz pinza sobre cada cuadrado azul y gira la mano como una llave." : "El mismo dibujo se repite sin huecos ni final: así se cubrieron los zócalos de la Alhambra.", []);
       }
       // v3.22 · Final: el módulo se repite a los lados y hacia arriba
@@ -1915,17 +1915,23 @@
       const tipoAng = (a) => (a < 90 ? "agudo" : a === 90 ? "recto" : a < 180 ? "obtuso" : "llano");
       // Giro realizado por el cuadrado k: diferencia más corta entre su giro final y el inicial
       const giroDe = (k) => { let d = Math.abs(((piezas[k].userData.ang - INI[k]) % 360 + 360) % 360); if (d > 180) d = 360 - d; return Math.round(d); };
+      // v3.27 · Dos preguntas sobre un solo cuadrado, el que más ha girado: primero los grados y después el tipo de ángulo
       function preguntarM4() {
-        const G = giroDe(qM4), T = tipoAng(G), otroT = G < 90 ? "obtuso" : "agudo", alt = G < 90 ? 90 - G === G ? G + 30 : 90 - G : 180 - G === G ? G - 30 : 180 - G;
-        respM4 = barajar([[G + "° · " + T, null], [G + "° · " + otroT, "Los grados están bien, pero un giro de " + G + "° es " + T + ": compáralo con el ángulo recto (90°)."], [alt + "° · " + tipoAng(alt), "Fíjate en el giro inicial del cuadrado " + (qM4 + 1) + " (" + INI[qM4] + "°) y en el final (" + fmt(piezas[qM4].userData.ang, 0) + "°): la diferencia es lo que lo has girado."]]);
+        const G = giroDe(kM4), fin = Math.round(piezas[kM4].userData.ang), T = tipoAng(G);
+        if (qM4 === 0) {
+          respM4 = barajar([[G + "°", null], [fin + "°", "Eso es lo que marca ahora. Réstale el giro que ya tenía al empezar."], [INI[kM4] + "°", "Eso es lo que marcaba al empezar. Compáralo con lo que marca ahora."]]);
+          estado("Cuadrado " + (kM4 + 1) + ": empezó girado " + INI[kM4] + "° y ahora está a " + fin + "°.", "status-ok", "m4-q0");
+        } else {
+          respM4 = [["Agudo", "agudo"], ["Recto", "recto"], ["Obtuso", "obtuso"]].map(([o, tipo]) => [o, tipo === T ? null : "Compara " + G + "° con el ángulo recto, que mide 90°."]);
+          estado("¡Bien calculado! Has girado el cuadrado " + G + "°.", "status-ok", "m4-q1");
+        }
         mostrarRetoM4();
-        estado("Cuadrado " + (qM4 + 1) + ": empezó girado " + INI[qM4] + "° y ahora está a " + fmt(piezas[qM4].userData.ang, 0) + "°.", "status-ok", "m4-q" + qM4);
       }
       function responderM4(i) {
         if (faseM4 !== "preguntas" || !respM4[i]) return;
         const mal = respM4[i][1];
         if (mal) { estado(mal, "status-error", "m4-mal-" + qM4 + "-" + i); return; }
-        if (qM4 < 3) { qM4++; elegir(qM4); preguntarM4(); return; }
+        if (qM4 === 0) { qM4 = 1; preguntarM4(); return; }
         faseM4 = "hecho"; hecho = true; mostrarRetoM4(); cruces.visible = true;
         completar(3, "¡Las cuatro estrellas de ocho puntas están completas y entre ellas aparecen cruces: un teselado que podría repetirse sin fin! Cada estrella son dos cuadrados iguales, uno girado 45° respecto al otro.");
       }
@@ -1939,7 +1945,7 @@
         const m = ((a % 90) + 90) % 90; if (Math.abs(m - 45) <= 5) a = a - m + 45;
         piezas[i].userData.ang = Math.round(a * 10) / 10; piezas[i].rotation.z = THREE.MathUtils.degToRad(piezas[i].userData.ang);
         hechas = piezas.filter((p) => correcta(p.userData.ang)).length;
-        if (hechas === 4 && faseM4 === "girar") { faseM4 = "preguntas"; qM4 = 0; elegir(0); preguntarM4(); }
+        if (hechas === 4 && faseM4 === "girar") { faseM4 = "preguntas"; qM4 = 0; kM4 = CENT.map((_, k) => k).reduce((a, b) => (giroDe(b) > giroDe(a) ? b : a)); elegir(kM4); preguntarM4(); }
         else if (faseM4 === "girar") estado(correcta(piezas[i].userData.ang) ? "¡Estrella " + (i + 1) + " completa! El cuadrado azul está girado 45°. Estrellas: " + hechas + " de 4." : "Gira el cuadrado azul hasta formar una estrella de ocho puntas con el verde.", correcta(piezas[i].userData.ang) ? "status-ok" : "status-warn", "m4-" + i + "-" + correcta(piezas[i].userData.ang) + "-" + hechas);
         refrescar();
       }
@@ -1952,10 +1958,10 @@
       elegir(0);
       return {
         nombre: "La lacería de la Alhambra", grupo: g, obra: true, marco: MARCO_M4, fondo: "alhambra",
-        pistas: ["Haz pinza sobre un cuadrado azul y gira la mano como si giraras una llave. La estrella sale cuando el azul queda girado 45° (o 135°) respecto al verde.", "Para las preguntas: el giro que has hecho es la diferencia entre el giro final y el inicial de cada cuadrado (lo ves en el panel). Menos de 90° es agudo; 90°, recto; entre 90° y 180°, obtuso."],
+        pistas: ["Haz pinza sobre un cuadrado azul y gira la mano como si giraras una llave. La estrella sale cuando el azul queda girado 45° (o 135°) respecto al verde.", "Para las preguntas: el giro que has hecho es la diferencia entre el giro final y el inicial del cuadrado (los ves en el panel). Menos de 90° es agudo; 90°, recto; entre 90° y 180°, obtuso."],
         agarres() { return faseM4 === "girar" ? CENT.filter((c, i) => !correcta(piezas[i].userData.ang)).map(([x, y]) => [x + 0.32, y + 0.32, 0.1]) : []; },
         contexto: { epoca: "Reino nazarí de Granada · siglos XIII-XV", titulo: "Estrellas que se repiten",
-          texto: "<p>En la <strong>Alhambra</strong> de Granada, los alicatados (mosaicos de piezas de cerámica vidriada) cubren las paredes con <strong>lacerías</strong>: dibujos de líneas que se entrelazan y forman estrellas que se repiten sin fin.</p><p>Muchas de esas estrellas se construyen con <strong>giros</strong>. Por ejemplo, dos cuadrados iguales, uno girado 45° respecto al otro, forman una estrella de ocho puntas (360° : 8 = 45°).</p><p class=\"reto\"><strong>Tu reto:</strong> gira cada cuadrado azul hasta formar las cuatro estrellas de ocho puntas. Cada cuadrado empieza con un giro distinto: al final tendrás que decir cuántos grados has girado cada uno y qué tipo de ángulo es ese giro.</p>" },
+          texto: "<p>En la <strong>Alhambra</strong> de Granada, los alicatados (mosaicos de piezas de cerámica vidriada) cubren las paredes con <strong>lacerías</strong>: dibujos de líneas que se entrelazan y forman estrellas que se repiten sin fin.</p><p>Muchas de esas estrellas se construyen con <strong>giros</strong>. Por ejemplo, dos cuadrados iguales, uno girado 45° respecto al otro, forman una estrella de ocho puntas (360° : 8 = 45°).</p><p class=\"reto\"><strong>Tu reto:</strong> gira cada cuadrado azul hasta formar las cuatro estrellas de ocho puntas. Cada cuadrado empieza con un giro distinto: al final tendrás que decir cuántos grados has girado uno de ellos y qué tipo de ángulo es ese giro.</p>" },
         nota: "Patrón simplificado inspirado en los alicatados nazaríes: dos cuadrados iguales, uno girado 45°, forman una estrella de ocho puntas.",
         entrar() {
           CENT.forEach(([x, y], i) => etiqueta(String(i + 1), "geo", () => (hecho ? null : [x - 0.62, y + 0.55, 0.2])));
@@ -2085,7 +2091,7 @@
         else {
           fase = "distancia";
           const km = Math.round(distKm / 100) * 100;
-          respM5 = barajar([["Casi " + N_PASOS * 500 + " km (unos " + km + ")", null], [N_PASOS + " km", "Has contado los pasos, pero cada paso no es 1 km: ¿cuántos kilómetros mide la barra de escala?"], ["Unos 500 km", "500 km es un solo paso del compás. ¿Cuántos pasos has dado?"]]);
+          respM5 = barajar([["Unos " + km + " km", null], ["Unos " + N_PASOS + " km", "Has contado los pasos, pero cada paso no es 1 km: ¿cuántos kilómetros mide la barra de escala?"], ["Unos 500 km", "500 km es un solo paso del compás. ¿Cuántos pasos has dado?"]]);
           mostrarRetoM5();
           estado("Con el paso " + pasos + " el compás llega a Lanzarote… y se pasa un poco. Cada paso mide 500 km, como la barra de escala.", "status-ok", "m5-dist");
         }
@@ -2144,6 +2150,7 @@
           else if (fase === "medir") estado("Cuenta los pasos desde Mallorca hasta Lanzarote.", "status-warn", "m5-medir-ini");
           poner(rumbo);
         },
+        agarres() { const t = THREE.MathUtils.degToRad(rumbo); return fase === "rumbo" ? [[pMallorca.x + Math.sin(t) * 0.6, pMallorca.y + Math.cos(t) * 0.6, 0.1]] : fase === "medir" ? [[puntas.position.x, puntas.position.y, 0.16]] : []; },
         alternativos() { construirAltM5(); },
         down(x, y) {
           if (fase === "medir") { if (rayo(x, y).intersectObject(mapa, false)[0]) darPaso(); return false; }

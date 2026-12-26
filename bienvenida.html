@@ -709,8 +709,8 @@
     const CAPS = [
       { edad: "Prehistoria", fecha: "Hasta la aparición de la escritura, hacia el 3000 a. C.", titulo: "Las primeras manos", url: "prehistoria.html", etapas: ["Tallar un bifaz", "La mano en la pared", "Modelar una vasija", "Orientar el dolmen", "La pintadera canaria"], clave: "lasManos.prehistoria.progreso", color: "#9b2d20",
         manos: "Tallarás un bifaz, soplarás pigmento en una cueva, modelarás una vasija, orientarás un dolmen y decorarás una pintadera canaria.",
-        pregunta: "Si estampas una pintadera sobre barro blando, ¿cómo sale el dibujo?", opciones: ["Igual que en la pintadera", "Al revés, como en un espejo", "No se ve nada"], buena: 1,
-        respuesta: "Sale al revés, como en un espejo, y lo que estaba hundido en la pintadera queda en relieve." },
+        pregunta: "Si manchas una pintadera con pintura y la estampas en un papel, ¿cómo sale el dibujo?", opciones: ["Igual que en la pintadera", "Al revés, como en un espejo", "No se ve nada"], buena: 1,
+        respuesta: "Sale al revés, como en un espejo, y lo que estaba hundido en la pintadera queda sin color." },
       { edad: "Edad Antigua", fecha: "Desde la escritura hasta el 476 d. C.", titulo: "Misión Roma · El acueducto", url: "index.html#roma", etapas: ["Leer el terreno", "Nivelar el canal", "Construir el pilar", "Cómo lo hacían los romanos", "El agua en Canarias"], clave: "misionRoma.v3.progreso", color: "#7a3b12",
         manos: "Leerás el terreno, nivelarás un canal, levantarás un pilar, medirás con un corobate romano y repartirás el agua en Canarias.",
         pregunta: "¿Cuánto bajaba el canal de un acueducto romano?", opciones: ["Mucho, como un tobogán", "Muy poco: casi no se nota", "Nada: iba plano"], buena: 1,
@@ -825,7 +825,7 @@
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.26", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.27", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
           return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean),
