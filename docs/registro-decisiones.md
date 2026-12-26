@@ -136,3 +136,7 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.30 | Soltar solo si la separación dura 90 ms o es clara, y conservar 450 ms la mano que se pierde | Una sola imagen dudosa soltaba la pieza | Contar fotogramas, que depende de la velocidad del equipo |
 | 3.30 | Reconocer cada mano por su posición | Si el detector cambiaba la etiqueta izquierda/derecha, se soltaba la pieza | Confiar en la etiqueta |
 | 3.30 | Si la pinza falla por poco, probar el punto de 120 ms antes y el anillo azul más cercano | Al juntar los dedos el punto se desplaza («efecto Heisenberg»: Wolf et al., 2020, https://doi.org/10.1145/3313831.3376876) | Agrandar todos los objetos |
+| 3.29 | Inicio, pasaporte, línea del tiempo y paneles con el papel, la tinta y el granate de las etapas | Dos lenguajes visuales en un mismo recurso obligaban a reaprender dónde está cada cosa | Oscurecer las etapas |
+| 3.29 | Recuadro ampliado de Canarias en el portulano y mapa más ancho por el Atlántico | A la escala del mapa las islas miden pocos píxeles; ampliarlas en su sitio falsearía la distancia y el rumbo | Agrandar las islas sobre el mapa |
+| 3.29 | Contornos actuales de las islas, declarados como tales | La carta de 1339 solo dibuja Lanzarote, Lobos y Fuerteventura (Quartapelle, 2023) | Imitar el trazo de Dulcert |
+| 3.29 | Dar las medidas en cada enunciado de las velas | «La misma base y la misma altura» admite dos lecturas | Mantener la fórmula y aclararla en la pista |

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Nuevos horizontes · Las manos que construyeron la historia</title>
+  <meta name="author" content="Daniel Becerra Romero, Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez">
   <!--
     Nuevos horizontes · Edad Moderna · capítulo del proyecto «Las manos que construyeron la historia»
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
@@ -187,6 +188,24 @@
       .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
+    /* v3.29 · La portada, la presentación y los paneles comparten el lenguaje visual de las etapas: papel, tinta y granate */
+    :root{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    #inicio,.panel{background:rgba(43,33,26,.6)}
+    body:has(#inicio:not([hidden])) :is(#hud,#controles){visibility:hidden}   /* aún no hay etapa: solo la presentación */
+    #portada{background:linear-gradient(#cfe3ec 0%,#e9dfcc 62%,#b89c78 100%)}
+    .tarjeta{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .tarjeta h2{font-family:var(--serif);font-size:1.45rem;line-height:1.2;color:var(--granate)}
+    .tarjeta h3{font-family:var(--serif);font-size:1.12rem;color:var(--granate)}
+    .tarjeta .antetitulo{color:#7c4a1e}
+    #cuerpo-contexto .reto{background:var(--papel-2);border-left-color:#7c4a1e}
+    .tarjeta :is(.privacidad,.fuente),#portada .fuente{opacity:1;color:#55463a;font-size:.8rem}
+    .tarjeta a,#portada .fuente a,.enlace-pasaporte{color:var(--granate)}
+    .tarjeta button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .tarjeta button.principal{background:var(--granate);color:var(--papel);border-color:var(--granate)}
+    .tarjeta :is(button,input,a):focus-visible{outline:3px solid #0369a1;outline-offset:2px}
+    .tarjeta .opcion input{accent-color:var(--granate)}
+    #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
+    #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
   </style>
 </head>
 <body>
@@ -284,7 +303,7 @@
       <h2 id="t-final">¡Capítulo completado!</h2>
       <p>Tus manos han recorrido la Edad Moderna:</p>
       <ol>
-        <li><strong>Velas:</strong> comprobaste que un triángulo es la mitad del rectángulo de la misma base y altura.</li>
+        <li><strong>Velas:</strong> comprobaste que un triángulo es la mitad del rectángulo que tiene su base y su altura.</li>
         <li><strong>Perspectiva:</strong> encontraste el punto de fuga en la línea del horizonte.</li>
         <li><strong>Ciudadela:</strong> repartiste 360° en cinco giros de 72° y calculaste el ángulo de 108°.</li>
         <li><strong>Meridiano:</strong> con una base y dos ángulos, mediste una distancia sin recorrerla.</li>
@@ -1484,7 +1503,7 @@
       const PREG_N1 = [
         { txt: "La vela triangular (latina) medía 8 m de base y 7 m de altura. ¿Cuál era su área?",
           ops: [["28 m²", null], ["56 m²", "56 m² sería el rectángulo. El triángulo es la mitad: base × altura : 2."], ["15 m²", "15 es la suma 8 + 7. El área se calcula multiplicando: base × altura : 2."]], bien: "¡Bien! 8 × 7 : 2 = 28 m²." },
-        { txt: "La vela rectangular («redonda») tiene la misma base y la misma altura. ¿Cuál es su área?",
+        { txt: "La vela rectangular («redonda») mide también 8 m de base y 7 m de altura. ¿Cuál es su área?",
           ops: [["56 m²", null], ["28 m²", "28 m² era la triangular. El rectángulo no se divide entre 2: base × altura."], ["30 m²", "30 m es el perímetro (8 + 7 + 8 + 7). El área es base × altura."]], bien: "¡Bien! 8 × 7 = 56 m²." },
         { txt: "¿Cuántas veces es mayor la vela rectangular que la triangular?",
           ops: [["2 veces", null], ["3 veces", "Demasiado. Compara: 28 m² y 56 m². ¿Cuántas veces cabe 28 en 56?"], ["La mitad", "Al revés: la vela rectangular tiene más tela, no menos."]], bien: "" }
@@ -1521,7 +1540,7 @@
         if (op[1]) { estado(op[1], "status-error", "n1-mal-" + qN1 + "-" + i); return; }
         if (qN1 < 2) { const bien = PREG_N1[qN1].bien; qN1++; mostrarRetoN1(); estado(bien, "status-ok", "n1-q" + qN1); return; }
         hecho = true; fase = "hecho"; mostrarRetoN1(); refrescar();
-        completar(0, "¡Correcto! 56 : 28 = 2: la vela rectangular tiene el doble de tela, porque el triángulo es la mitad del rectángulo con la misma base y altura. Con más tela, la vela redonda aprovecha mejor el viento que sopla por detrás.");
+        completar(0, "¡Correcto! 56 : 28 = 2: la vela rectangular tiene el doble de tela, porque el triángulo es la mitad del rectángulo que tiene su base y su altura. Con más tela, la vela redonda aprovecha mejor el viento que sopla por detrás.");
       }
       function construirAltN1() {
         ctrl = filaRango("Esquina de la vela (%)", 0, 100, 5, Math.round((t / B) * 100), (v) => { if (fase === "vela") poner((v / 100) * B); }, (v) => v + " por ciento del camino", () => fase === "vela");
@@ -1553,7 +1572,7 @@
       construir();
       return {
         nombre: "Las velas de la carabela", grupo: g, obra: true, marco: { ancho: 5.5, alto: 4.35, cx: 0.05, cy: 1.8 }, fondo: "gomera",
-        pistas: ["Haz pinza sobre la esfera naranja, en la esquina de la vela, y lleva la mano a la derecha hasta el final de la verga.", "Área del triángulo: base × altura : 2. Área del rectángulo: base × altura. Con la misma base y la misma altura, ¿cuántas veces cabe una en la otra?"],
+        pistas: ["Haz pinza sobre la esfera naranja, en la esquina de la vela, y lleva la mano a la derecha hasta el final de la verga.", "Área del triángulo: base × altura : 2. Área del rectángulo: base × altura. Las dos velas miden 8 m de base y 7 m de altura: ¿cuántas veces cabe la triangular en la rectangular?"],
         contexto: { epoca: "Edad Moderna · agosto de 1492", titulo: "Velas para cruzar el océano",
           texto: "<p>En agosto de 1492, la flota de Cristóbal Colón se detuvo en Gran Canaria y La Gomera antes de cruzar el Atlántico. Allí se reparó la Pinta y una de las carabelas cambió sus velas <strong>latinas</strong>, triangulares, por velas <strong>redondas</strong>.</p><p>Los marinos llamaban «redondas» a las velas <strong>cuadradas o rectangulares</strong> que cuelgan de una verga horizontal, aunque no tengan forma de círculo. Con más tela, aprovechaban mejor el viento que sopla por detrás, como el que empujaba a las carabelas hacia el oeste.</p><p class=\"reto\"><strong>Tu reto:</strong> convierte la vela triangular en rectangular. Después calcula el área de cada vela y compara cuántas veces es mayor la rectangular.</p>" },
         agarres() { return fase === "vela" ? [[asa.position.x, asa.position.y, 0.4]] : []; },
@@ -2609,7 +2628,7 @@
     const INFO = [
       `<h3>Canarias, escala hacia el Atlántico</h3><p>En agosto de 1492, la flota de Cristóbal Colón se detuvo en Gran Canaria y en La Gomera antes de cruzar el océano. Allí se reparó el timón de la Pinta y una de las carabelas cambió sus velas: de <strong>latinas</strong> (triangulares) a <strong>redondas</strong> (cuadradas o rectangulares).</p>
        <h3>¿Por qué cambiar las velas?</h3><p>Las velas latinas permiten navegar con viento de costado. Para cruzar el océano con los vientos alisios, que soplan casi siempre desde el nordeste, convenían velas redondas, que reciben el viento por detrás.</p>
-       <h3>Las cuentas de la tela</h3><p>Un triángulo es la mitad de un rectángulo con la misma base y la misma altura: área del triángulo = base × altura : 2; área del rectángulo = base × altura.</p>
+       <h3>Las cuentas de la tela</h3><p>Un triángulo es la mitad del rectángulo que tiene su base y su altura: área del triángulo = base × altura : 2; área del rectángulo = base × altura.</p>
        <h3>¿Quién reparaba los barcos?</h3><p>Los <strong>carpinteros de ribera</strong> construían y arreglaban los barcos, también en Canarias. Los <strong>calafates</strong> cerraban las costuras entre las tablas: metían estopa, con hierros y un mazo, y las cubrían con pez o brea para que no entrara el agua. El calafate de la escena lleva el mazo y tiene al lado el cubo de brea. Está dibujado a la misma escala que el barco: así puedes imaginar su tamaño.</p>
        <p class="fuente">Lobo Cabrera, M. (1985), «Construcciones y reparaciones navales en Canarias en los siglos XVI y XVII», <em>Anuario de Estudios Atlánticos</em>, 31, 345-375 · Chaín-Navarro, C., Sánchez-Baena, J. J. y Hoces-García, A. (2023), «Técnica, cultura y patrimonio marítimo», <em>Arbor</em>, 199(807), a695, https://doi.org/10.3989/arbor.2023.807009 · Fernández Duro, C. (1892-1893), «La vida en las carabelas de Colón», <em>El Centenario</em>, III (el bonete rojo). El resto de la ropa es una recreación.</p>
        <p class="fuente">Diario del primer viaje, en el resumen de Bartolomé de las Casas (texto en Early Modern Spain, King's College London). Las ediciones no coinciden en qué carabela cambió las velas: unas dicen la Niña y otras la Pinta. Las medidas de la vela de la actividad son inventadas.</p>`,
