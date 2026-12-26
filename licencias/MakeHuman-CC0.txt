@@ -1,7 +1,11 @@
 modelo/medidor.bin, modelo/cantero.bin, modelo/nivelador.bin y modelo/acequiero.bin
 Figuras del medidor, el cantero, el nivelador y el acequiero (Misión Roma, etapas 2, 3, 4 y 5).
 modelo/mano.webp
-Mano derecha abierta (Prehistoria, etapa 2).
+Mano derecha abierta (Prehistoria, etapa 2, y bienvenida).
+modelo/maestro.bin y modelo/obrera.bin
+Figuras del maestro de obra y de la obrera (Edad Media, etapas 2 y 3).
+modelo/mano-astrolabio.webp
+Mano que sostiene el astrolabio por la argolla (Edad Media, etapa 1).
 
 Obras propias del proyecto, hechas en Blender. El cuerpo (malla, formas, esqueleto y color de la piel) deriva de los
 recursos de MakeHuman (http://www.makehumancommunity.org), publicados en septiembre de 2020 con la dedicación al

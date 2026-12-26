@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.17.2 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.18 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,14 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.18 (26-12-2026): pantalla de obra en Edad Media
+
+- **Mismo diseño que Misión Roma y Prehistoria en las cinco etapas.** Reto fijo, respuestas grandes junto a la pregunta y un «cuaderno de taller» con los datos.
+- **Manos y personas del oficio.** Una mano sostiene el astrolabio por la argolla (etapa 1), un maestro de obra lleva el compás y la vara (etapa 2) y una obrera transporta mortero (etapa 3). Sus fuentes están en «Saber más» y en `docs/matriz-evidencias.md`; la ropa es una recreación. La lacería y el portulano están ampliados, así que no llevan figuras.
+- **El compás de puntas se ve (etapa 5).** Toma la medida en la barra de escala y avanza por el rumbo.
+- **Un fallo corregido (etapa 1).** Al seguir arrastrando después de medir, el cuaderno cambiaba la altura del sol.
+- **Comprobado** en Chromium sin interfaz: las cinco etapas completas en cinco tamaños de pantalla y sus arrastres con el ratón; axe, sin infracciones en dos tamaños. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.17.2 (26-12-2026): la cuadrícula de la mano en la cueva
 
@@ -236,6 +244,10 @@ Cambios en la etapa 5 de la Edad Contemporánea («Hierro, luz y viento»), tras
 
 **Fuentes del capítulo:**
 - History of Science Museum (Universidad de Oxford), Astrolabe Catalogue, inv. 55331 (al-Sahli, Toledo, 1068)
+- Chaucer, G. (1391), *Treatise on the Astrolabe*, parte II, §2
+- Wu, N. (2000), «Hugues Libergier and His Instruments», *Nexus Network Journal*, 2(4)
+- Redondo de Fuenmayor, M. (2021), *Mirabilia Journal*, 32, 282-328
+- Iparraguirre Martínez, J. (2023), «Mujeres en la construcción», *Base de datos digital de iconografía medieval*, UCM
 - UNESCO: «Burgos Cathedral» (1984), Caminos de Santiago (1993), «Alhambra, Generalife and Albayzín, Granada» (1984)
 - Díez Jorge, M. E. (2007), *Archivo Español de Arte*, 80(317), 25-43
 - Quartapelle, A. (2017), *Revista de Historia Canaria*, 199, 11-37
