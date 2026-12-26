@@ -127,6 +127,45 @@
     .enlace-pasaporte{color:var(--ocre);font-weight:700}
     [hidden]{display:none!important}
     @media (prefers-reduced-motion: reduce){ #video{transition:none} }
+    /* v3.15 y v3.16 · Pantalla de obra (la misma de Misión Roma): lenguaje visual del pasaporte. El reto y las respuestas van abajo, juntos;
+       los datos, en un «cuaderno de obra» al lado de la escena. Se activa con la clase «obra» en <body>. */
+    #ficha{flex:0 0 min(100%,1000px);margin:0 max(0px,(100% - 1000px)/2)}
+    .obra{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    .obra #hud{left:0;right:0;top:0;max-width:none;border:0;border-radius:0;background:var(--granate);color:var(--papel);
+      padding:max(8px,env(safe-area-inset-top)) 14px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+    .obra #hud .cabecera{display:contents} .obra #hud .lema,.obra #nota{display:none}
+    .obra #hud h1{font-family:var(--serif);font-size:1.2rem;margin:0;order:0}
+    .obra #etapas{order:1;margin:0 0 0 auto} .obra #etapas li{flex:0 1 auto} .obra #btn-sonido{order:2} .obra #btn-linea{order:3} .obra #camara{order:4;margin:0}
+    .obra #etapas button{padding:7px 10px}
+    .obra #hud button{background:transparent;color:var(--papel);border-color:rgba(246,239,225,.55)}
+    .obra #hud #etapas button[aria-current="step"]{background:var(--papel);color:var(--granate)}
+    .obra #metricas{position:absolute;left:14px;top:calc(100% + 14px);width:270px;display:block;background:var(--papel);color:var(--tinta);
+      border:1px solid #b79a6b;border-radius:6px;padding:10px 14px;font-size:1rem;font-weight:500;line-height:1.7;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .obra #metricas::before{content:"Cuaderno de taller";display:block;font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--granate)}
+    .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
+      display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
+    .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
+    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
+    .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
+    .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
+    .obra #ficha #estado,.obra #ficha #pista{margin:0;font-size:1rem;font-weight:600;line-height:1.35}
+    .obra #ficha .status-warn{color:var(--tinta);font-weight:500} .obra #ficha .status-ok{color:#14532d} .obra #ficha .status-error{color:#991b1b}
+    .obra #ficha #pista{background:#dcebf2;color:var(--tinta);border-left-color:#075985;font-weight:500;padding:6px 10px}
+    .obra #controles>button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .obra #controles>button[aria-pressed="true"]{background:var(--papel-2);box-shadow:inset 0 0 0 2px var(--granate)} .obra #controles>button.principal{background:var(--granate);color:var(--papel)}
+    .obra #alternativos{width:auto;background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;padding:6px 10px} .obra #alternativos button{background:#d9d2c3;color:var(--tinta);border-color:#6b6254}
+    .obra :is(#ficha,#controles) button:focus-visible{outline-color:#0369a1}
+    .obra .etq{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b} .obra .etq.geo{background:var(--papel-2)}
+    @media (max-width: 899px){
+      .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
+      .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
+      .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
+      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
+    }
     @media (orientation: landscape) and (max-height: 520px){
       /* Móvil apaisado o página ampliada: primero la instrucción y después las métricas; los controles, compactos */
       #hud{right:auto;width:320px;padding:5px 9px;display:flex;flex-direction:column}
@@ -139,6 +178,12 @@
       #controles button{padding:5px 7px;font-size:.72rem}
       #alternativos{padding:4px 8px;gap:3px;max-height:33vh;overflow-y:auto} #alternativos .fila{gap:4px;font-size:.76rem} #alternativos .fila label{min-width:0}
       #alternativos input[type=range]{height:24px}
+      /* v3.15 · pantalla de obra en apaisado bajo: dos columnas, como las demás etapas */
+      .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
+      .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
+      .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
 </head>
@@ -174,6 +219,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -538,7 +584,7 @@
         granito: () => { const n = fbm(11, 8, 5), m = fbm(29, 32, 3), az = prng(5); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = 150 + (k - 0.5) * 70 + (s - 0.5) * 40 + (p > 0.985 ? -70 : p < 0.02 ? 45 : 0); return [g + 6, g + 2, g - 6, 0.35 + k * 0.4 + (s - 0.5) * 0.3]; }; },
         caliza: () => { const n = fbm(41, 4, 6), m = fbm(7, 24, 3); return (u, v) => { const k = n(u, v), s = m(u, v); return [205 + (k - 0.5) * 40, 196 + (k - 0.5) * 38, 172 + (k - 0.5) * 30 - s * 10, 0.4 + k * 0.45 + s * 0.15]; }; },
         tierra: () => { const n = fbm(3, 6, 6), m = fbm(17, 40, 2), az = prng(9); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = (k - 0.5) * 60; let c = [128 + g, 102 + g * 0.9, 72 + g * 0.7]; if (p > 0.993) c = [175, 165, 150]; return [c[0] - s * 18, c[1] - s * 16, c[2] - s * 12, k * 0.7 + s * 0.3 + (p > 0.993 ? 0.3 : 0)]; }; },
-        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 22 + n(u, v) * 7) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(120, 160, w) - k * 25, mezcla(78, 104, w) - k * 18, mezcla(42, 58, w) - k * 12, w * 0.6 + k * 0.4]; }; },
+        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 16 + n(u, v) * 2.2) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(130, 152, w) - k * 25, mezcla(85, 99, w) - k * 18, mezcla(46, 55, w) - k * 12, w * 0.6 + k * 0.4]; }; },
         barro: () => { const n = fbm(13, 6, 5), az = prng(21); return (u, v) => { const k = n(u, v), p = az(); return [168 + (k - 0.5) * 50, 110 + (k - 0.5) * 36, 72 + (k - 0.5) * 26, 0.5 + (k - 0.5) * 0.6 - (p > 0.99 ? 0.35 : 0)]; }; },
         silex: () => { const n = fbm(31, 3, 6), m = fbm(77, 10, 3); return (u, v) => { const k = n(u, v), s = m(u, v), b = Math.abs(Math.sin((k * 9 + s * 2) * Math.PI)); return [118 + b * 38 + (s - 0.5) * 30, 112 + b * 34 + (s - 0.5) * 26, 100 + b * 28 + (s - 0.5) * 20, b * 0.6 + s * 0.4]; }; },
         laton: () => { const n = fbm(5, 64, 2), m = fbm(91, 4, 4); return (u, v) => { const k = n(u * 0.05, v), s = m(u, v); return [196 + (k - 0.5) * 40 - s * 30, 152 + (k - 0.5) * 30 - s * 26, 70 + (k - 0.5) * 18 - s * 14, k * 0.5 + s * 0.2]; }; },
@@ -1138,6 +1184,29 @@
     const ficticio = new THREE.Object3D();
     function situarGota(malla, i, x, y, z = 0) { ficticio.position.set(x, y, z); ficticio.updateMatrix(); malla.setMatrixAt(i, ficticio.matrix); }
 
+    // v3.18 · Personas de cada oficio (como en Misión Roma). Modelos propios hechos en Blender sobre una base anatómica de MakeHuman (CC0): una sola malla
+    // con color por vértice (modelo/*.bin). Se descargan al entrar en su etapa; si falla la descarga, la etapa funciona igual sin ellas.
+    // Fuentes de la ropa y las herramientas, en docs/matriz-evidencias.md
+    function figura(archivo, grupo, x, z, y = 0) {
+      const f = { lista: false, malla: null, cargar() {
+        if (f.pedida) return;
+        f.pedida = true;
+        fetch("./modelo/" + archivo + ".bin").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((b) => {
+          const d = new DataView(b);
+          if (d.getUint32(0, false) !== 0x43414e54) throw new Error("formato desconocido");   // «CANT»
+          const nv = d.getUint32(4, true), nt = d.getUint32(8, true), lim = Array.from({ length: 6 }, (_, i) => d.getFloat32(12 + i * 4, true));
+          const q = new Uint16Array(b, 36, nv * 3), ind = new Uint16Array(b, 36 + nv * 6, nt * 3), c8 = new Uint8Array(b, 36 + nv * 6 + nt * 6, nv * 3);
+          const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), lineal = Array.from({ length: 256 }, (_, i) => (i / 255) < 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4);
+          for (let i = 0; i < nv * 3; i++) { const e = i % 3; pos[i] = lim[e] + q[i] / 65535 * (lim[e + 3] - lim[e]); col[i] = lineal[c8[i]]; }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.computeVertexNormals();
+          f.malla = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
+          f.malla.position.set(x, y, z); f.malla.rotation.y = -0.12; grupo.add(f.malla); f.lista = true;
+        }).catch((e) => console.warn("No se ha podido cargar la figura " + archivo + ":", e.message));
+      } };
+      return f;
+    }
+
     // =====================================================================
     // 2. ENCUADRE, PROYECCIÓN Y ETIQUETAS
     // =====================================================================
@@ -1173,7 +1242,7 @@
       const hud = hudEl.getBoundingClientRect(), ctr = $("controles").getBoundingClientRect();
       const z = lateral
         ? { x0: Math.max(hud.right, ctr.right) + 8, x1: W - 8, y0: 8, y1: H - 8 }
-        : { x0: 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
+        : { x0: obra() && W >= 900 ? metricasDiv.getBoundingClientRect().right + 12 : 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
       const libreW = Math.max(z.x1 - z.x0, W * 0.3), libreH = Math.max(z.y1 - z.y0, H * 0.25);
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const mv = marcoVisible();
@@ -1254,7 +1323,7 @@
     }
 
     // Controles alternativos (DUA)
-    function filaRango(etq, min, max, paso, valor, alCambiar, texto) {
+    function filaRango(etq, min, max, paso, valor, alCambiar, texto, activa) {
       const id = "alt-" + Math.random().toString(36).slice(2, 8);
       const fila = document.createElement("div"); fila.className = "fila";
       const l = document.createElement("label"); l.htmlFor = id; l.textContent = etq;
@@ -1263,6 +1332,7 @@
       r.addEventListener("input", () => { alCambiar(parseFloat(r.value)); sinc(); });
       sinc();
       fila.append(l, r); alternativos.appendChild(fila);
+      if (activa) { filasPorFase.push({ fila, activa }); fila.hidden = !activa(); }
       return { poner(v) { r.value = v; sinc(); } };
     }
     // v3.14: una fila puede depender de la fase («activa»): las respuestas solo aparecen cuando se hace la pregunta
@@ -1283,27 +1353,49 @@
     // equivalente, a la primera respuesta de la pregunta nueva o, si la etapa ha terminado, a «Siguiente etapa».
     const focoAlt = { el: null, i: -1, n: 0 };
     let focoMovido = false;
-    const controlesAlt = () => [...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
+    const respuestas = $("respuestas"), enAlt = (el) => alternativos.contains(el) || respuestas.contains(el);
+    const controlesAlt = () => [...respuestas.querySelectorAll("button"), ...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
     document.addEventListener("focusin", (e) => {
-      if (!alternativos.contains(e.target)) { focoAlt.el = null; return; }
+      if (!enAlt(e.target)) { focoAlt.el = null; return; }
       const l = controlesAlt(); focoAlt.el = e.target; focoAlt.i = l.indexOf(e.target); focoAlt.n = l.length;
     });
-    document.addEventListener("pointerdown", (e) => { if (!alternativos.contains(e.target)) focoAlt.el = null; }, true);
+    document.addEventListener("pointerdown", (e) => { if (!enAlt(e.target)) focoAlt.el = null; }, true);
     // Si se mantiene pulsada la tecla, no se activa sin querer el control que acaba de recibir el foco
     document.addEventListener("keydown", (e) => { if (focoMovido && e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); }, true);
     document.addEventListener("keyup", () => (focoMovido = false), true);
     function recuperarFoco() {
       const { el, i, n } = focoAlt;
-      if (!el || (el.isConnected && el.offsetParent) || alternativos.hidden) return;
+      if (!el || (el.isConnected && el.offsetParent) || (alternativos.hidden && !obra())) return;
       focoAlt.el = null;
       if (hayDialogo()) return;
       const l = controlesAlt(), sig = $("btn-siguiente"), acabada = categoriaPrevia.startsWith("completa-");
       let d = l.length === n && !acabada ? l[i] : null;
       if (!d && acabada) d = sig.disabled ? $("btn-saber") : sig;
-      if (!d) { const filas = [...alternativos.querySelectorAll(".fila")].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
+      if (!d) { const filas = [...alternativos.querySelectorAll(".fila"), respuestas].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
       focoMovido = true; d.focus({ preventScroll: true });
     }
     new MutationObserver(recuperarFoco).observe(alternativos, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(recuperarFoco).observe(respuestas, { childList: true });
+
+    // v3.15 y v3.16 · Pantalla de obra: el reto queda siempre a la vista y los avisos aparecen debajo, sin sustituirlo.
+    // Las respuestas son botones grandes que valen para la pinza, el dedo, el ratón y el teclado: no hay tablillas en la escena.
+    function obra() { return document.body.classList.contains("obra"); }
+    function montarObra(v) {
+      if (v === obra()) return;
+      document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
+      if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
+    }
+    function ponerReto(texto, opciones, alResponder) {
+      $("pista").hidden = true;   // la pista era de la pregunta anterior
+      actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
+      porModo($("reto"), texto);
+      $("ficha").classList.toggle("sin-respuestas", !opciones.length);
+      respuestas.replaceChildren(...opciones.map(([t, mal], i) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+        b.addEventListener("click", () => { if (mal) { b.classList.add("descartada"); b.setAttribute("aria-label", t + ", ya probada"); } alResponder(i); });
+        return b;
+      }));
+    }
 
     // =====================================================================
     // 3. ETAPA 1 · EL ASTROLABIO (al-Andalus, s. XI) — medir ángulos; complementarios
@@ -1338,15 +1430,35 @@
       const matAli = TX.mat("laton", { color: 0x8a6428, rugosidad: 0.38, metal: 0.85, relieve: 1 });
       const regla = caja(2 * R * 0.96, 0.09, 0.03, matAli); alidada.add(regla);
       for (const x of [-0.75, 0.75]) { const p = caja(0.05, 0.22, 0.05, matAli); p.position.set(x, 0, 0.03); alidada.add(p); }
-      const sol = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      const sol = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfff1b8 }));
       const DS = 2.35; sol.position.set(CX + Math.cos(SOL * Math.PI / 180) * DS, CY + Math.sin(SOL * Math.PI / 180) * DS, 0); g.add(sol);
       const rayo3 = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.08), new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0, depthWrite: false }));
       g.add(rayo3);
       const OPC = barajar([["40°", 40], ["50°", 50], ["90°", 90]]);
-      const tablillas = OPC.map((o, i) => { const t = caja(0.9, 0.45, 0.08, M.madera); t.position.set(2.35, CY + 0.75 - i * 0.75, 0.05); t.visible = false; t.userData.v = o[1]; t.userData.tablilla = { width: 0.9, height: 0.45 }; g.add(t); return t; });
+      // v3.18 · La mano que sostiene el astrolabio, con la argolla en el pulgar (Chaucer, «Treatise on the Astrolabe», II, 2).
+      // Figura propia hecha en Blender sobre MakeHuman (CC0): 40 píxeles por cm; el pulgar pasa por el punto (1280, 445) de la imagen.
+      const YP = CY + R + 0.5, AM = 1360 / 400, HM = 840 / 400;
+      const asa = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 14, 40), borde.material); asa.position.set(CX, YP - 0.1, 0.02); asa.rotation.y = 1.25; asa.visible = false; g.add(asa);
+      let manoPedida = false;
+      function cargarMano() {
+        if (manoPedida) return; manoPedida = true;
+        new THREE.TextureLoader().load("./modelo/mano-astrolabio.webp", (t) => {
+          nitida(t); t.colorSpace = THREE.SRGBColorSpace;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(AM, HM), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.02, toneMapped: false }));
+          m.position.set(CX - (1280 - 680) / 400, YP - (420 - 445) / 400, 0.14); m.renderOrder = 2; g.add(m); asa.visible = true;
+        }, undefined, () => console.warn("No se ha podido cargar la mano del astrolabio."));
+      }
+      // Resplandor del sol
+      const cr = document.createElement("canvas"); cr.width = cr.height = 256; { const c = cr.getContext("2d"), q = c.createRadialGradient(128, 128, 20, 128, 128, 128); q.addColorStop(0, "rgba(255,244,200,.95)"); q.addColorStop(0.3, "rgba(255,226,130,.45)"); q.addColorStop(1, "rgba(255,226,130,0)"); c.fillStyle = q; c.fillRect(0, 0, 256, 256); }
+      const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cr), transparent: true, depthWrite: false })); halo.position.copy(sol.position); halo.position.z = -0.21; g.add(halo);
+      function mostrarRetoM1() {
+        if (actual !== 0) return;
+        if (fase === "pregunta") ponerReto("El sol está a 50° de altura. ¿Cuántos grados le faltan para llegar a 90°?", OPC.map((o) => [o[0], o[1] === 40 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        else ponerReto(fase === "medir" ? "Mide la altura del sol: haz pinza sobre el astrolabio y gira la mano hasta que la luz pase por los dos agujeros." : "50° y 40° son ángulos complementarios: suman 90°.", []);
+      }
       let ang = 15, fase = "medir", arrastre = false, hecho = false, ctrl = null, luz = 0;
       function poner(v) {
-        ang = clamp(Math.round(v * 2) / 2, 0, 90);
+        ang = fase === "medir" ? clamp(Math.round(v * 2) / 2, 0, 90) : SOL;      // una vez medida, la altura no cambia aunque siga el arrastre
         if (Math.abs(ang - SOL) <= 2) ang = SOL;
         alidada.rotation.z = THREE.MathUtils.degToRad(ang);
         ctrl && ctrl.poner(ang);
@@ -1354,41 +1466,40 @@
         refrescar();
         if (fase !== "medir") return;
         if (ang === SOL) {
-          fase = "pregunta"; tablillas.forEach((t) => (t.visible = true));
-          estado("¡La luz pasa por los dos agujeros de la alidada! El sol está a 50° de altura. ¿Cuántos grados le faltan para llegar a 90°? Haz pinza sobre una tablilla.", "status-ok", "m1-preg");
+          fase = "pregunta"; mostrarRetoM1();
+          estado("¡La luz pasa por los dos agujeros de la alidada! Has medido la altura del sol.", "status-ok", "m1-preg");
         } else estado("La alidada marca " + fmt(ang, ang % 1 ? 1 : 0) + "°. " + (ang < SOL ? "Súbela" : "Bájala") + " hasta que la luz del sol pase por sus dos agujeros.", "status-warn", "m1-" + ang);
       }
       function responder(v) {
         if (hecho || fase !== "pregunta") return;
-        if (v === 40) { hecho = true; fase = "hecho"; completar(0, "¡Correcto! 50° + 40° = 90°: son ángulos complementarios. Esos 40° son, aproximadamente, la latitud de Toledo."); }
+        if (v === 40) { hecho = true; fase = "hecho"; mostrarRetoM1(); completar(0, "¡Correcto! 50° + 40° = 90°: son ángulos complementarios. Esos 40° son, aproximadamente, la latitud de Toledo."); }
         else estado("No es " + v + "°. Piensa: 50° + ¿cuánto? = 90°.", "status-error", "m1-mal-" + v);
         refrescar();
       }
       function refrescar() {
         if (actual !== 0) return;
-        metricas(["Altura medida: " + fmt(ang, ang % 1 ? 1 : 0) + "°", "Ángulo recto: 90°", "Lugar: Toledo", "Fecha: equinoccio, a mediodía"]);
+        metricas(["Altura medida: " + fmt(ang, ang % 1 ? 1 : 0) + "°", "Ángulo recto: 90°", "Lugar: Toledo", "Equinoccio, a mediodía"]);
       }
       poner(ang);
       return {
         contexto: { epoca: "Al-Andalus · siglo XI", titulo: "Medir el cielo",
           texto: "<p>En al-Andalus, en ciudades como Toledo y Córdoba, había sabios que estudiaban el cielo. Usaban el <strong>astrolabio</strong>, un instrumento de latón para medir la altura del sol y de las estrellas, saber la hora o calcular la latitud. En Oxford se conserva un astrolabio hecho en Toledo en 1068.</p><p>Para medir, se cuelga el astrolabio de su argolla y se gira la <strong>alidada</strong>, una regla con dos agujeros, hasta que la luz del sol pasa por los dos. Entonces se lee el ángulo en la escala del borde.</p><p class=\"reto\"><strong>Tu reto:</strong> gira la alidada hasta que la luz del sol pase por sus agujeros, lee la altura del sol y calcula cuántos grados le faltan para llegar a 90°.</p>" },
-        nombre: "Medir con el astrolabio", grupo: g, marco: { ancho: 6.0, alto: 3.6, cy: 1.55 }, fondo: "ciudad",
+        nombre: "Medir con el astrolabio", grupo: g, obra: true, marco: { ancho: 4.6, alto: 3.75, cx: -0.1, cy: 1.65 }, fondo: "ciudad",
         pistas: ["Haz pinza sobre el astrolabio y gira la muñeca: la alidada, la regla que gira, gira los mismos grados que tu mano. Si no llegas, suelta y vuelve a hacer pinza.", "Cuando la luz pase por los dos agujeros, lee los grados. Para llegar a 90°, ¿cuánto falta?"],
         agarres() { return fase === "medir" ? [[CX, CY, 0.2]] : []; },
         nota: "Simplificación: altura del sol a mediodía en un equinoccio, en Toledo. El astrolabio de la actividad es un modelo inspirado en los andalusíes.",
         entrar() {
-          etiqueta("sol", "", () => [sol.position.x - 0.5, sol.position.y + 0.1]);
+          etiqueta("sol", "", () => [sol.position.x + 0.45, sol.position.y + 0.1]);
           etiqueta("alidada", "geo", () => { const t = THREE.MathUtils.degToRad(ang); return [CX - Math.cos(t) * 0.9, CY - Math.sin(t) * 0.9 - 0.15, 0.2]; });
-          OPC.forEach((o, i) => etiqueta(o[0], "geo", () => (fase !== "medir" ? [2.35, CY + 0.75 - i * 0.75 + 0.4, 0.1] : null)));
-          if (fase === "medir") estado("Haz pinza sobre el astrolabio y gira la mano para mover la alidada, la regla que gira, hasta apuntar al sol.", "status-warn", "m1-ini");
+          cargarMano(); mostrarRetoM1();
+          if (fase === "medir") estado("La alidada es la regla que gira: apúntala hacia el sol.", "status-warn", "m1-ini");
           poner(ang);
         },
         alternativos() {
-          ctrl = filaRango("Alidada (°)", 0, 90, 0.5, ang, poner, (v) => v + " grados de altura");
-          filaBotones(OPC.map((o) => ["Le faltan " + o[0], () => responder(o[1])]), () => fase === "pregunta");
+          ctrl = filaRango("Alidada (°)", 0, 90, 0.5, ang, poner, (v) => v + " grados de altura", () => fase === "medir");
         },
         down(x, y) {
-          if (fase === "pregunta") { const h = rayo(x, y).intersectObjects(tablillas, false)[0]; if (h) responder(h.object.userData.v); return false; }
+          if (fase !== "medir") return false;
           const p = enPlano(x, y); if (!p || Math.hypot(p.x - CX, p.y - CY) > R + 0.3) return false;
           arrastre = true; poner(THREE.MathUtils.radToDeg(Math.atan2(p.y - CY, Math.abs(p.x - CX)))); return true;
         },
@@ -1443,6 +1554,9 @@
           d.position.set(c.x + Math.cos(a) * (r + 0.13), c.y + Math.sin(a) * (r + 0.13), 0); d.rotation.z = a; trazos.add(d);
         }
       }
+      const maestro = figura("maestro", g, 2.12, 0.25);
+      const RETO2 = { romanico: "Románico: traza media circunferencia de A a B. ¿En qué punto de la línea clavarías el compás?", gotico: "Gótico: traza el arco apuntado. Clava el compás en A y en B, con la abertura de toda la luz.", hecho: "A, B y la clave forman un triángulo equilátero." };
+      function mostrarRetoM2() { if (actual === 1) ponerReto(RETO2[fase], []); }
       function animar(c, r, a0, a1, alAcabar) { dibujando = { c, r, a0, a1, t: 0, t0: performance.now(), alAcabar }; compas.visible = true; }
       function clavar(px) {
         if (dibujando || hecho) return;
@@ -1453,10 +1567,10 @@
           while (trazos.children.length) trazos.remove(trazos.children[0]);
           animar(c, r, Math.PI, 0, () => {
             if (cx === 0) {
-              dovelas(c, r, Math.PI, 0, 9); fase = "gotico";
-              estado("¡Arco de medio punto! El centro está en el punto medio y el radio es la mitad de la luz. Ahora el gótico: clava el compás en A con la abertura de toda la luz.", "status-ok", "m2-gotico");
+              dovelas(c, r, Math.PI, 0, 9); fase = "gotico"; mostrarRetoM2();
+              estado("¡Arco de medio punto! El centro está en el punto medio y el radio es la mitad de la luz.", "status-ok", "m2-gotico");
             } else {
-              estado("Lo has clavado a " + fmt(cx - A.x, 2).replace(",00", "") + " m de A y el arco cae a " + fmt(Math.abs(fin - B.x), 2) + " m del apoyo B. El centro tiene que estar a la misma distancia de A que de B. Mide la luz con la regla: ¿dónde está su mitad?", "status-error", "m2-mal-" + intentos);
+              estado("Centro a " + fmt(cx - A.x, 2).replace(",00", "") + " m de A: el arco cae a " + fmt(Math.abs(fin - B.x), 2) + " m de B. Busca con la regla un punto a la misma distancia de A que de B.", "status-error", "m2-mal-" + intentos);
             }
             refrescar();
           });
@@ -1470,7 +1584,7 @@
           animar(c, r, lado === "A" ? 0 : Math.PI, lado === "A" ? Math.PI / 3 : (2 * Math.PI) / 3, () => {
             if (lado === "A") gotA = true; else gotB = true;
             if (gotA && gotB) {
-              hecho = true; fase = "hecho";
+              hecho = true; fase = "hecho"; mostrarRetoM2();
               dovelas(A, 2, 0, Math.PI / 3, 6); dovelas(B, 2, Math.PI, (2 * Math.PI) / 3, 6);
               const tri = linea([[A.x, A.y, 0.29], [0, Y + Math.sqrt(3), 0.29], [B.x, B.y, 0.29], [A.x, A.y, 0.29]], M.cota.clone()); tri.material.depthTest = false; tri.renderOrder = 6; trazos.add(tri);
               completar(1, "¡Arco apuntado! Los dos arcos se cortan en la clave. A, B y la clave forman un triángulo equilátero: sus tres lados miden 2 m.");
@@ -1481,11 +1595,11 @@
       }
       function refrescar() {
         if (actual !== 1) return;
-        metricas(["Luz (de A a B): 2 m", fase === "romanico" ? "Arco: medio punto (románico)" : "Arco: apuntado (gótico)", "Altura medio punto: 1 m", "Altura apuntado: " + (hecho ? fmt(Math.sqrt(3), 2) + " m" : "—")]);
+        metricas(["Luz (de A a B): 2 m", fase === "romanico" ? "Arco de medio punto" : "Arco apuntado", "Alto del medio punto: 1 m", "Alto del apuntado: " + (hecho ? fmt(Math.sqrt(3), 2) + " m" : "—")]);
         ctrl && ctrl.poner(xSel);
       }
       return {
-        nombre: "Del medio punto al arco apuntado", grupo: g, marco: { ancho: 5.0, alto: 3.4, cy: 1.65 }, fondo: "obra",
+        nombre: "Del medio punto al arco apuntado", grupo: g, obra: true, marco: { ancho: 4.5, alto: 3.55, cx: 0.45, cy: 1.6 }, fondo: "obra",
         pistas: ["Románico: el arco de medio punto es media circunferencia, y su centro está a la misma distancia de A que de B. Usa la regla: la luz mide 2 m. Al acercar la mano verás a cuántos metros de A estás.", "Gótico: clava el compás primero en un apoyo y luego en el otro, con la abertura de toda la luz. Los dos arcos se cortan en lo alto."],
         contexto: { epoca: "Románico (siglos XI-XII) y gótico (siglos XII-XV)", titulo: "Del arco redondo al arco en punta",
           texto: "<p>Las iglesias <strong>románicas</strong> usaban el arco de <strong>medio punto</strong>: media circunferencia apoyada en dos pilares. Para trazarlo, el maestro de obra clavaba el compás en el centro, a la misma distancia de los dos apoyos.</p><p>Las catedrales <strong>góticas</strong>, como la de Burgos, usaron el arco <strong>apuntado</strong>: dos arcos que se cortan en lo alto. Con él se podía construir más alto y abrir grandes ventanales.</p><p class=\"reto\"><strong>Tu reto:</strong> encuentra dónde clavar el compás para trazar un arco de medio punto de A a B (usa la regla para medir la luz y busca su mitad). Después traza el arco apuntado clavando el compás en los dos apoyos.</p>" },
@@ -1497,12 +1611,13 @@
           etiqueta("regla: 0 a 2 m", "", () => [0, Y - 0.42, 0.35]).el.classList.add("abajo");
           etiqueta("0", "", () => [A.x, Y - 0.36, 0.35]).el.classList.add("abajo"); etiqueta("1 m", "", () => [0, Y - 0.3, 0.35]); etiqueta("2 m", "", () => [B.x, Y - 0.36, 0.35]).el.classList.add("abajo");
           const eMira = etiqueta("", "agua", () => { if (xMira === null || fase !== "romanico" || dibujando) return null; eMira.texto = "a " + fmt(xMira - A.x, 2) + " m de A"; return [xMira, Y + 0.42, 0.35]; });
-          if (fase === "romanico") estado("Románico: el arco de medio punto es media circunferencia que va de A a B. Haz pinza en el punto de la línea A-B donde clavarías el compás. Usa la regla para medir.", "status-warn", "m2-ini");
+          if (fase === "romanico") estado("Haz pinza en ese punto de la línea A-B. Usa la regla para medir.", "status-warn", "m2-ini");
+          maestro.cargar(); mostrarRetoM2();
           refrescar();
         },
         alternativos() {
-          ctrl = filaRango("Dónde clavas el compás", -1.5, 1.5, 0.05, xSel, (v) => (xSel = v), (v) => (v === 0 ? "en el punto medio" : fmt(Math.abs(v), 2) + " metros a la " + (v < 0 ? "izquierda" : "derecha") + " del centro"));
-          filaBotones([["Trazar con el compás", () => clavar(xSel)]]);
+          ctrl = filaRango("Dónde clavas el compás", -1.5, 1.5, 0.05, xSel, (v) => (xSel = v), (v) => (v === 0 ? "en el punto medio" : fmt(Math.abs(v), 2) + " metros a la " + (v < 0 ? "izquierda" : "derecha") + " del centro"), () => fase !== "hecho");
+          filaBotones([["Trazar con el compás", () => clavar(xSel)]], () => fase !== "hecho");
         },
         down(x, y) { const p = enPlano(x, y); if (p && Math.abs(p.y - Y) < 0.35 && Math.abs(p.x) < 1.7) clavar(p.x); return false; },
         // Al acercar la mano a la línea A-B aparece una mira con la distancia a A
@@ -1546,6 +1661,9 @@
       const matCompas3 = new THREE.LineBasicMaterial({ color: 0x38bdf8, depthTest: false });
       let lineaAbr = null;
       const puntaAbr = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8, depthTest: false })); puntaAbr.renderOrder = 8; g.add(puntaAbr);
+      const obrera = figura("obrera", g, 2.15, 0.35);
+      const RETO3 = { abrir: "Abre el compás tanto como el radio: haz pinza en su punta azul y llévala hasta la circunferencia.", compas: "Da la vuelta a la circunferencia con esa abertura: haz pinza en el último punto para marcar el siguiente.", color: "Pon vidrio de color al rosetón: haz pinza en cada pétalo.", hecho: "El radio cabe seis veces en la circunferencia." };
+      function mostrarRetoM3() { if (actual === 2) ponerReto(RETO3[fase], []); }
       function ponerAbertura(v) {
         abertura = clamp(v, 0.2, 1.6); if (Math.abs(abertura - r) <= 0.05) abertura = r;
         if (lineaAbr) { g.remove(lineaAbr); liberar(lineaAbr); }
@@ -1554,8 +1672,8 @@
         ctrlAbr && ctrlAbr.poner(abertura);
         if (actual !== 2 || fase !== "abrir") return;
         if (abertura === r) {
-          fase = "compas"; g.remove(lineaAbr); liberar(lineaAbr); lineaAbr = null; puntaAbr.visible = false;
-          estado("¡El compás está abierto exactamente como el radio: " + fmt(r, 1) + " m! Ahora clávalo en el punto azul de la circunferencia: marcará el siguiente punto a la misma distancia.", "status-ok", "m3-abierto");
+          fase = "compas"; g.remove(lineaAbr); liberar(lineaAbr); lineaAbr = null; puntaAbr.visible = false; mostrarRetoM3();
+          estado("¡El compás está abierto exactamente como el radio: " + fmt(r, 1) + " m! Empieza en el punto azul.", "status-ok", "m3-abierto");
         } else estado("El compás está abierto " + fmt(abertura, 2) + " m. " + (abertura < r ? "Ábrelo más" : "Ciérralo un poco") + ": su punta tiene que llegar justo a la circunferencia.", "status-warn", "m3-abr-" + Math.round(abertura * 20));
         refrescar();
       }
@@ -1576,7 +1694,7 @@
       function terminarPaso() {
         const { p0, p1 } = anim; anim = null; pasos++;
         const l = linea([[p0.x, p0.y, 0.07], [p1.x, p1.y, 0.07]], matLin); l.renderOrder = 6; trazos.add(l);
-        if (pasos < 6) { marca(p1); estado("Punto " + (pasos + 1) + ". El compás conserva la abertura del radio: haz pinza en el último punto para marcar el siguiente.", "status-warn", "m3-p" + pasos); }
+        if (pasos < 6) { marca(p1); estado("Punto " + (pasos + 1) + ". El compás conserva la abertura del radio.", "status-warn", "m3-p" + pasos); }
         else {
           fase = "color";
           for (let i = 0; i < 6; i++) {
@@ -1584,7 +1702,8 @@
             m.position.z = 0.03; m.userData.i = i; trazos.add(m); petalos.push(m);
             const borde = linea(lente(i).map((p) => [p.x, p.y, 0.06]).concat([[lente(i)[0].x, lente(i)[0].y, 0.06]]), matLin); borde.renderOrder = 6; trazos.add(borde);
           }
-          estado("¡El radio cabe exactamente 6 veces en la circunferencia: has trazado un hexágono regular y una flor de seis pétalos! Haz pinza en cada pétalo para ponerle vidrio de color.", "status-ok", "m3-color");
+          mostrarRetoM3();
+          estado("¡El radio cabe exactamente 6 veces en la circunferencia: has trazado un hexágono regular y una flor de seis pétalos!", "status-ok", "m3-color");
         }
         refrescar();
       }
@@ -1592,30 +1711,31 @@
         if (fase !== "color" && fase !== "hecho") return;
         colores[i] = (colores[i] + 1) % VIDRIO.length; petalos[i].material.color.setHex(VIDRIO[colores[i]]); petalos[i].material.emissive.setHex(VIDRIO[colores[i]]).multiplyScalar(0.55);
         const alterna = colores.every((c, k) => c >= 0 && c === colores[(k + 2) % 6]) && colores[0] !== colores[1];
-        if (!hecho && colores.every((c) => c >= 0)) { hecho = true; fase = "hecho"; completar(2, "¡Rosetón terminado!" + (alterna ? " Has alternado dos colores: ahora la simetría es de orden 3." : " Prueba a alternar dos colores: la simetría pasará de orden 6 a orden 3.")); }
+        if (!hecho && colores.every((c) => c >= 0)) { hecho = true; fase = "hecho"; mostrarRetoM3(); completar(2, "¡Rosetón terminado!" + (alterna ? " Has alternado dos colores: ahora la simetría es de orden 3." : " Prueba a alternar dos colores: la simetría pasará de orden 6 a orden 3.")); }
         else if (hecho) estado(alterna ? "Dos colores alternos: simetría de orden 3 (giros de 120°)." : colores.every((c) => c === colores[0]) ? "Un solo color: simetría de orden 6 (giros de 60°)." : "Prueba a alternar dos colores para obtener simetría de orden 3.", "status-ok", "m3-sim-" + colores.join(""));
         refrescar();
       }
       function refrescar() {
         if (actual !== 2) return;
-        metricas(fase === "abrir" ? ["Radio de la circunferencia: " + fmt(r, 1) + " m", "Abertura del compás: " + fmt(abertura, 2) + " m", "Clavado en: el centro", "Objetivo: abertura = radio"] : ["Radio: " + fmt(r, 1) + " m", "Puntos marcados: " + Math.min(pasos + 1, 6) + " de 6", "Lado del hexágono = radio", "Pétalos con vidrio: " + colores.filter((c) => c >= 0).length + " de 6"]);
+        metricas(fase === "abrir" ? ["Radio: " + fmt(r, 1) + " m", "Abertura del compás: " + fmt(abertura, 2) + " m", "Clavado en: el centro", "Objetivo: abertura = radio"] : ["Radio: " + fmt(r, 1) + " m", "Puntos marcados: " + Math.min(pasos + 1, 6) + " de 6", "Lado del hexágono = radio", "Pétalos con vidrio: " + colores.filter((c) => c >= 0).length + " de 6"]);
       }
       return {
         contexto: { epoca: "Gótico · siglos XIII-XV", titulo: "Una flor de luz",
           texto: "<p>Los <strong>rosetones</strong> son grandes ventanas circulares de las catedrales góticas, con vidrieras de colores que se iluminan con el sol. Sus dibujos se basan en figuras geométricas trazadas con regla y compás.</p><p>Hay un truco muy antiguo: si abres el compás exactamente como el <strong>radio</strong> de una circunferencia, puedes ir marcando puntos sobre ella, uno detrás de otro, y caben justo seis. Uniéndolos sale un hexágono regular y, con arcos, una flor de seis pétalos.</p><p class=\"reto\"><strong>Tu reto:</strong> abre el compás como el radio, marca los seis puntos de la circunferencia y pon vidrio de color en cada pétalo.</p>" },
-        nombre: "Trazar el rosetón", grupo: g, marco: { ancho: 3.6, alto: 3.2, cy: 1.55 }, fondo: "nave",
+        nombre: "Trazar el rosetón", grupo: g, obra: true, marco: { ancho: 4.4, alto: 3.45, cx: 0.45, cy: 1.47 }, fondo: "nave",
         pistas: ["Primero abre el compás: haz pinza en su punta azul (en el centro del rosetón) y llévala hasta la línea de la circunferencia. Después haz pinza sobre el punto azul de la circunferencia para marcar puntos.", "Repite en cada punto nuevo hasta dar la vuelta. Después, haz pinza en cada pétalo para ponerle vidrio de color."],
         agarres() { return fase === "abrir" ? [[puntaAbr.position.x, puntaAbr.position.y, 0.1]] : fase === "compas" ? [[V[pasos % 6].x, V[pasos % 6].y, 0.1]] : []; },
         nota: "Con el compás abierto como el radio se marcan 6 puntos sobre la circunferencia. El rosetón de la actividad es un modelo.",
         entrar() {
           etiqueta("centro", "", () => [C.x, C.y - 0.12]).el.classList.add("abajo");
-          if (fase === "abrir") { ponerAbertura(abertura); estado("Primero abre el compás: está clavado en el centro. Haz pinza en su punta azul y llévala hasta la circunferencia, para que la abertura sea igual al radio.", "status-warn", "m3-abrir"); }
-          else if (fase === "compas") estado("Haz pinza sobre el punto azul: el compás, abierto como el radio, marcará el siguiente punto de la circunferencia.", "status-warn", "m3-ini");
-          refrescar();
+          if (fase === "abrir") { ponerAbertura(abertura); estado("El compás está clavado en el centro del rosetón.", "status-warn", "m3-abrir"); }
+          else if (fase === "compas") estado("El compás está abierto como el radio: marca el siguiente punto.", "status-warn", "m3-ini");
+          obrera.cargar(); mostrarRetoM3(); refrescar();
         },
         alternativos() {
-          ctrlAbr = filaRango("Abertura del compás (m)", 0.2, 1.6, 0.05, abertura, (v) => { if (fase === "abrir") ponerAbertura(v); }, (v) => fmt(v, 2) + " metros");
-          filaBotones([["Marcar el siguiente punto", paso], ["Colorear el siguiente pétalo", () => { const i = colores.findIndex((c) => c < 0); colorear(i < 0 ? 0 : i); }]]);
+          ctrlAbr = filaRango("Abertura del compás (m)", 0.2, 1.6, 0.05, abertura, (v) => { if (fase === "abrir") ponerAbertura(v); }, (v) => fmt(v, 2) + " metros", () => fase === "abrir");
+          filaBotones([["Marcar el siguiente punto", paso]], () => fase === "compas");
+          filaBotones([["Colorear el siguiente pétalo", () => { const i = colores.findIndex((c) => c < 0); colorear(i < 0 ? 0 : i); }]], () => fase === "color" || fase === "hecho");
         },
         down(x, y) {
           if (fase === "abrir") { const p = enPlano(x, y); if (!p || Math.hypot(p.x - puntaAbr.position.x, p.y - puntaAbr.position.y) > 0.35) return false; arrAbr = true; return true; }
@@ -1659,29 +1779,31 @@
       const matCruz = vidriado(0xb45309);
       for (const [x, y] of [[0, 1.55], [0, 2.4 + 0.85], [0, 0.7 - 0.85], [-1.7, 1.55], [1.7, 1.55]]) { const a = caja(0.42, 0.13, 0.05, matCruz), b = caja(0.13, 0.42, 0.05, matCruz); a.position.set(x, y, 0.02); b.position.set(x, y, 0.02); cruces.add(a, b); }
       let sel = 0, arrastre = null, hechas = 0, hecho = false, ctrlP = null, ctrlG = null, faseM4 = "girar", qM4 = 0, respM4 = [];
-      const tabsM4 = tablillasP(g, 3, 2.6, 2.4, 0.62, 1.4, 0.2);
+      function mostrarRetoM4() {
+        if (actual !== 3) return;
+        if (faseM4 === "preguntas") ponerReto("¿Cuántos grados has girado el cuadrado " + (qM4 + 1) + " y qué tipo de ángulo es ese giro?", respM4, responderM4);
+        else ponerReto(faseM4 === "girar" ? "Forma cuatro estrellas de ocho puntas: haz pinza sobre cada cuadrado azul y gira la mano como una llave." : "Estrellas y cruces encajan sin huecos: es un teselado.", []);
+      }
       const tipoAng = (a) => (a < 90 ? "agudo" : a === 90 ? "recto" : a < 180 ? "obtuso" : "llano");
       // Giro realizado por el cuadrado k: diferencia más corta entre su giro final y el inicial
       const giroDe = (k) => { let d = Math.abs(((piezas[k].userData.ang - INI[k]) % 360 + 360) % 360); if (d > 180) d = 360 - d; return Math.round(d); };
       function preguntarM4() {
         const G = giroDe(qM4), T = tipoAng(G), otroT = G < 90 ? "obtuso" : "agudo", alt = G < 90 ? 90 - G === G ? G + 30 : 90 - G : 180 - G === G ? G - 30 : 180 - G;
         respM4 = barajar([[G + "° · " + T, null], [G + "° · " + otroT, "Los grados están bien, pero un giro de " + G + "° es " + T + ": compáralo con el ángulo recto (90°)."], [alt + "° · " + tipoAng(alt), "Fíjate en el giro inicial del cuadrado " + (qM4 + 1) + " (" + INI[qM4] + "°) y en el final (" + fmt(piezas[qM4].userData.ang, 0) + "°): la diferencia es lo que lo has girado."]]);
-        tabsM4.poner(respM4); reAltM4();
-        estado("Cuadrado " + (qM4 + 1) + ": empezó girado " + INI[qM4] + "° y ahora está a " + fmt(piezas[qM4].userData.ang, 0) + "°. ¿Cuántos grados lo has girado y qué tipo de ángulo es ese giro? Haz pinza sobre una tablilla.", "status-ok", "m4-q" + qM4);
+        mostrarRetoM4();
+        estado("Cuadrado " + (qM4 + 1) + ": empezó girado " + INI[qM4] + "° y ahora está a " + fmt(piezas[qM4].userData.ang, 0) + "°.", "status-ok", "m4-q" + qM4);
       }
       function responderM4(i) {
         if (faseM4 !== "preguntas" || !respM4[i]) return;
         const mal = respM4[i][1];
         if (mal) { estado(mal, "status-error", "m4-mal-" + qM4 + "-" + i); return; }
-        if (qM4 < 3) { qM4++; preguntarM4(); return; }
-        faseM4 = "hecho"; hecho = true; tabsM4.ocultar(); reAltM4(); cruces.visible = true;
+        if (qM4 < 3) { qM4++; elegir(qM4); preguntarM4(); return; }
+        faseM4 = "hecho"; hecho = true; mostrarRetoM4(); cruces.visible = true;
         completar(3, "¡Las cuatro estrellas de ocho puntas están completas y entre ellas aparecen cruces: un teselado que podría repetirse sin fin! Cada estrella son dos cuadrados iguales, uno girado 45° respecto al otro.");
       }
-      function reAltM4() { if (actual !== 3) return; alternativos.replaceChildren(); construirAltM4(); }
       function construirAltM4() {
-        ctrlP = filaRango("Pieza", 1, 4, 1, sel + 1, (v) => elegir(v - 1), (v) => "pieza " + v);
-        ctrlG = filaRango("Giro (°)", 0, 179, 1, Math.round(piezas[sel] ? piezas[sel].userData.ang % 180 : 0), (v) => { if (faseM4 === "girar") girar(sel, v); }, (v) => v + " grados");
-        if (faseM4 === "preguntas") filaBotones(respM4.map((o, i) => [o[0], () => responderM4(i)]));
+        ctrlP = filaRango("Pieza", 1, 4, 1, sel + 1, (v) => elegir(v - 1), (v) => "pieza " + v, () => faseM4 === "girar");
+        ctrlG = filaRango("Giro (°)", 0, 179, 1, Math.round(piezas[sel] ? piezas[sel].userData.ang % 180 : 0), (v) => { if (faseM4 === "girar") girar(sel, v); }, (v) => v + " grados", () => faseM4 === "girar");
       }
       const correcta = (a) => Math.abs(((a % 90) + 90) % 90 - 45) < 0.01;
       function girar(i, a) {
@@ -1689,19 +1811,19 @@
         const m = ((a % 90) + 90) % 90; if (Math.abs(m - 45) <= 5) a = a - m + 45;
         piezas[i].userData.ang = Math.round(a * 10) / 10; piezas[i].rotation.z = THREE.MathUtils.degToRad(piezas[i].userData.ang);
         hechas = piezas.filter((p) => correcta(p.userData.ang)).length;
-        if (hechas === 4 && faseM4 === "girar") { faseM4 = "preguntas"; qM4 = 0; preguntarM4(); }
+        if (hechas === 4 && faseM4 === "girar") { faseM4 = "preguntas"; qM4 = 0; elegir(0); preguntarM4(); }
         else if (faseM4 === "girar") estado(correcta(piezas[i].userData.ang) ? "¡Estrella " + (i + 1) + " completa! El cuadrado azul está girado 45°. Estrellas: " + hechas + " de 4." : "Gira el cuadrado azul hasta formar una estrella de ocho puntas con el verde.", correcta(piezas[i].userData.ang) ? "status-ok" : "status-warn", "m4-" + i + "-" + correcta(piezas[i].userData.ang) + "-" + hechas);
         refrescar();
       }
       function elegir(i) { sel = i; piezas.forEach((p, k) => (p.material = k === i ? matSel : matSuelto)); refrescar(); }
       function refrescar() {
         if (actual !== 3) return;
-        metricas(["Estrellas completas: " + hechas + " de 4", "Pieza " + (sel + 1) + ": empezó a " + INI[sel] + "° · ahora a " + fmt(piezas[sel].userData.ang, 0) + "°", "Estrella de 8 puntas: 360° : 8 = 45°", "Giro de los verdes: 0°"]);
+        metricas(["Estrellas completas: " + hechas + " de 4", "Cuadrado " + (sel + 1) + ": empezó a " + INI[sel] + "°", "Ahora está a " + fmt(piezas[sel].userData.ang, 0) + "°", "Estrella: 360° : 8 = 45°"]);
         ctrlP && ctrlP.poner(sel + 1); ctrlG && ctrlG.poner(Math.round(((piezas[sel].userData.ang % 180) + 180) % 180));
       }
       elegir(0);
       return {
-        nombre: "La lacería de la Alhambra", grupo: g, marco: { ancho: 6.6, alto: 3.8, cy: 1.55 }, fondo: "alhambra",
+        nombre: "La lacería de la Alhambra", grupo: g, obra: true, marco: { ancho: 3.9, alto: 3.8, cy: 1.55 }, fondo: "alhambra",
         pistas: ["Haz pinza sobre un cuadrado azul y gira la mano como si giraras una llave. La estrella sale cuando el azul queda girado 45° (o 135°) respecto al verde.", "Para las preguntas: el giro que has hecho es la diferencia entre el giro final y el inicial de cada cuadrado (lo ves en el panel). Menos de 90° es agudo; 90°, recto; entre 90° y 180°, obtuso."],
         agarres() { return faseM4 === "girar" ? CENT.filter((c, i) => !correcta(piezas[i].userData.ang)).map(([x, y]) => [x + 0.32, y + 0.32, 0.1]) : []; },
         contexto: { epoca: "Reino nazarí de Granada · siglos XIII-XV", titulo: "Estrellas que se repiten",
@@ -1709,14 +1831,13 @@
         nota: "Patrón simplificado inspirado en los alicatados nazaríes: dos cuadrados iguales, uno girado 45°, forman una estrella de ocho puntas.",
         entrar() {
           CENT.forEach(([x, y], i) => etiqueta(String(i + 1), "geo", () => [x - 0.62, y + 0.55, 0.2]));
-          tabsM4.etiquetas();
-          if (faseM4 === "girar") estado("Haz pinza sobre un cuadrado azul y gira la mano como si giraras una llave, hasta formar una estrella de ocho puntas con el verde. Fíjate en cuántos grados lo giras: luego te lo preguntaremos.", "status-warn", "m4-ini");
+          mostrarRetoM4();
+          if (faseM4 === "girar") estado("Fíjate en cuántos grados giras cada cuadrado: luego te lo preguntaremos.", "status-warn", "m4-ini");
           else if (faseM4 === "preguntas") preguntarM4();
           refrescar();
         },
         alternativos() { construirAltM4(); },
         down(x, y) {
-          if (faseM4 === "preguntas") { const i = tabsM4.tocar(x, y); if (i !== null) responderM4(i); return false; }
           if (faseM4 !== "girar") return false;
           const p = enPlano(x, y); if (!p) return false;
           let mejor = -1, dm = 1e9; CENT.forEach(([cx, cy], i) => { const d = Math.hypot(p.x - cx, p.y - cy); if (d < dm) { dm = d; mejor = i; } });
@@ -1795,7 +1916,20 @@
       const tramos = new THREE.Group(); g.add(tramos);
       const matTramo = [new THREE.MeshBasicMaterial({ color: 0x1c1917, depthTest: false }), new THREE.MeshBasicMaterial({ color: 0xf8e7c0, depthTest: false })];
       let pasos = 0;
-      const tabsM5 = tablillasP(g, 3, -1.45, Y0 + Hm - 0.5, 0.6, 1.25, 0.12);
+      // Compás de puntas: empieza sobre la barra de escala, para tomar su medida, y después «camina» por el rumbo
+      const matPuntas = TX.mat("laton", { color: 0x8a6428, rugosidad: 0.35, metal: 0.85, relieve: 0.5 }), puntas = new THREE.Group(); puntas.visible = false; g.add(puntas);
+      for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.006, Math.hypot(PASO_U / 2, 0.8), 12), matPuntas); b.position.set((s * PASO_U) / 4, 0.4, 0); b.rotation.z = s * Math.atan2(PASO_U / 2, 0.8); puntas.add(b); }
+      { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 24), matPuntas); b.rotation.x = Math.PI / 2; b.position.y = 0.8; puntas.add(b); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.16, 12), matPuntas); c.position.y = 0.92; puntas.add(c); }
+      function situarPuntas() {                         // paso 0: sobre la barra de escala
+        puntas.visible = fase !== "rumbo";
+        if (!pasos) { puntas.position.set(W / 2 - (40 * K5m) / CWp * W - PASO_U / 2, Y0 + (28 * K5m) / CHp * Hm, 0.16); puntas.rotation.z = 0; return; }
+        const d = pLanza.clone().sub(pMallorca).normalize(); puntas.position.copy(pMallorca).addScaledVector(d, (pasos - 0.5) * PASO_U); puntas.position.z = 0.16; puntas.rotation.z = Math.atan2(-d.y, -d.x);
+      }
+      function mostrarRetoM5() {
+        if (actual !== 4) return;
+        if (fase === "distancia") ponerReto("¿Cuántos kilómetros hay, más o menos, de Mallorca a Lanzarote?", respM5, responder);
+        else ponerReto({ rumbo: "Encuentra el rumbo de Mallorca a Lanzarote: haz pinza sobre el mapa y gira la regla.", medir: "Mide la distancia: haz pinza sobre el mapa para dar pasos de 500 km con el compás de puntas.", hecho: "Con la carta, la regla y el compás se conocen el rumbo y la distancia." }[fase], []);
+      }
       let respM5 = [];
       function darPaso() {
         if (fase !== "medir" || pasos >= N_PASOS) return;
@@ -1803,28 +1937,28 @@
         const t = new THREE.Mesh(new THREE.PlaneGeometry(PASO_U, 0.05), matTramo[pasos % 2]); t.renderOrder = 8;
         t.position.copy(a).addScaledVector(d, PASO_U / 2); t.position.z = 0.07; t.rotation.z = Math.atan2(d.y, d.x); tramos.add(t);
         const punta = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: 0x7c2d12, depthTest: false })); punta.renderOrder = 9; punta.position.copy(a).addScaledVector(d, PASO_U); punta.position.z = 0.08; tramos.add(punta);
-        pasos++;
+        pasos++; situarPuntas();
         if (pasos < N_PASOS) estado("Paso " + pasos + ": " + pasos * 500 + " km. Todavía no llegas a Lanzarote: da otro paso.", "status-warn", "m5-paso" + pasos);
         else {
           fase = "distancia";
           const km = Math.round(distKm / 100) * 100;
           respM5 = barajar([["Casi " + N_PASOS * 500 + " km (unos " + km + ")", null], [N_PASOS + " km", "Has contado los pasos, pero cada paso no es 1 km: ¿cuántos kilómetros mide la barra de escala?"], ["Unos 500 km", "500 km es un solo paso del compás. ¿Cuántos pasos has dado?"]]);
-          tabsM5.poner(respM5); reAltM5();
-          estado("Con el paso " + pasos + " el compás llega a Lanzarote… y se pasa un poco. Cada paso mide 500 km, como la barra de escala. ¿Cuántos kilómetros hay, más o menos, de Mallorca a Lanzarote? Haz pinza sobre una tablilla.", "status-ok", "m5-dist");
+          mostrarRetoM5();
+          estado("Con el paso " + pasos + " el compás llega a Lanzarote… y se pasa un poco. Cada paso mide 500 km, como la barra de escala.", "status-ok", "m5-dist");
         }
         refrescar();
       }
-      function reAltM5() { if (actual !== 4) return; alternativos.replaceChildren(); construirAltM5(); }
       function construirAltM5() {
-        ctrl = filaRango("Rumbo (°)", 0, 359, 1, rumbo, (v) => { if (fase === "rumbo") poner(v); }, (v) => v + " grados, hacia el " + viento(v));
-        if (fase === "medir") filaBotones([["Dar un paso con el compás (500 km)", darPaso]]);
-        if (fase === "distancia") filaBotones(respM5.map((o, i) => [o[0], () => responder(i)]));
+        ctrl = filaRango("Rumbo (°)", 0, 359, 1, rumbo, (v) => { if (fase === "rumbo") poner(v); }, (v) => v + " grados, hacia el " + viento(v), () => fase === "rumbo");
+        filaBotones([["Dar un paso con el compás (500 km)", darPaso]], () => fase === "medir");
       }
       let rumbo = 120, fase = "rumbo", arrastre = false, hecho = false, ctrl = null;
       const VIENTOS = ["norte", "nornordeste", "nordeste", "estenordeste", "este", "estesudeste", "sudeste", "sudsudeste", "sur", "sudsudoeste", "sudoeste", "oestesudoeste", "oeste", "oestenoroeste", "noroeste", "nornoroeste"];
       const viento = (a) => VIENTOS[Math.round(a / 22.5) % 16];
       function ponerRegla() {
-        const t = THREE.MathUtils.degToRad(rumbo), L2 = 3.2;
+        const t = THREE.MathUtils.degToRad(rumbo), dx = Math.sin(t), dy = Math.cos(t);
+        // La regla llega hasta el borde del mapa
+        const L2 = Math.max(0.3, Math.min(3.2, dx > 0 ? (W / 2 - pMallorca.x) / dx : dx < 0 ? (W / 2 + pMallorca.x) / -dx : 9, dy > 0 ? (Y0 + Hm - pMallorca.y) / dy : dy < 0 ? (pMallorca.y - Y0) / -dy : 9));
         regla.scale.x = L2; regla.rotation.z = Math.PI / 2 - t;
         regla.position.set(pMallorca.x + Math.sin(t) * L2 / 2, pMallorca.y + Math.cos(t) * L2 / 2, 0.06);
       }
@@ -1836,25 +1970,25 @@
         refrescar();
         if (fase !== "rumbo") return;
         if (rumbo === Math.round(rumboReal)) {
-          fase = "medir"; reAltM5();
-          estado("¡Rumbo encontrado: " + rumbo + "°, hacia el " + viento(rumbo) + "! Ahora mide la distancia como los marinos: el compás de puntas está abierto como la barra de escala (500 km). Haz pinza sobre el mapa para dar un paso desde Mallorca hacia Lanzarote, y repite.", "status-ok", "m5-medir");
+          fase = "medir"; situarPuntas(); mostrarRetoM5();
+          estado("¡Rumbo encontrado: " + rumbo + "°, hacia el " + viento(rumbo) + "! El compás de puntas ya está abierto como la barra de escala: 500 km.", "status-ok", "m5-medir");
         } else estado("La regla marca " + rumbo + "° (" + viento(rumbo) + "). Gírala hasta que pase por Lanzarote.", "status-warn", "m5-" + rumbo);
       }
       function responder(i) {
         if (hecho || fase !== "distancia" || !respM5[i]) return;
         const mal = respM5[i][1];
         if (mal) { estado(mal, "status-error", "m5-mal-" + i); return; }
-        hecho = true; fase = "hecho"; tabsM5.ocultar(); reAltM5();
+        hecho = true; fase = "hecho"; mostrarRetoM5();
         completar(4, "¡Bien calculado! " + N_PASOS + " pasos de 500 km son " + N_PASOS * 500 + " km, pero el último se pasa un poco: hay unos " + Math.round(distKm / 100) * 100 + " km. Así estimaban las distancias los marinos con la carta y el compás.");
         abrirPanel("panel-final");
       }
       function refrescar() {
         if (actual !== 4) return;
-        metricas(["Rumbo de la regla: " + rumbo + "°", "Viento: " + viento(rumbo), "Rosa de 16 vientos: 360° : 16 = 22,5°", "Compás de puntas: " + pasos + " paso" + (pasos === 1 ? "" : "s") + " de 500 km"]);
+        metricas(["Rumbo de la regla: " + rumbo + "°", "Viento: " + viento(rumbo), "16 vientos: 360° : 16 = 22,5°", "Pasos de 500 km: " + pasos]);
       }
       poner(rumbo);
       return {
-        nombre: "El portulano y Canarias", grupo: g, marco: { ancho: 4.7, alto: Hm + 0.3, cy: Y0 + Hm / 2 }, fondo: "puerto",
+        nombre: "El portulano y Canarias", grupo: g, obra: true, marco: { ancho: 4.7, alto: Hm + 0.3, cy: Y0 + Hm / 2 }, fondo: "puerto",
         pistas: ["Haz pinza sobre el mapa y mueve la mano: la regla gira desde Mallorca. Haz que pase por Lanzarote.", "Para la distancia, da pasos con el compás de puntas (haz pinza sobre el mapa): cada paso mide 500 km. Cuenta los pasos hasta Lanzarote y multiplica."],
         contexto: { epoca: "Baja Edad Media · siglo XIV", titulo: "El camino hacia Canarias",
           texto: "<p>En el siglo XIV, marinos mallorquines, genoveses y portugueses navegaron hasta Canarias. Para orientarse usaban <strong>cartas portulanas</strong>: mapas dibujados en pergamino, cruzados por líneas de <strong>rumbo</strong> que salen de rosas de los vientos. En la carta del mallorquín Angelino Dulcert (1339) ya aparece la isla de Lanzarote.</p><p>Para navegar, el piloto buscaba la línea de rumbo que unía el puerto de salida con el de llegada. Para saber la distancia, abría un <strong>compás de puntas</strong> como la barra de escala de la carta y lo iba «caminando» sobre el mapa, paso a paso.</p><p class=\"reto\"><strong>Tu reto:</strong> gira la regla desde Mallorca hasta que pase por Lanzarote para encontrar el rumbo. Después mide la distancia dando pasos con el compás de puntas: cada paso mide 500 km.</p>" },
@@ -1863,14 +1997,13 @@
           etiqueta("Mallorca", "", () => [pMallorca.x + 0.05, pMallorca.y + 0.22, 0.1]);
           etiqueta("Lanzarote", "agua", () => [pLanza.x + 0.2, pLanza.y + 0.24, 0.1]);
           etiqueta("Islas Canarias", "", () => [pLanza.x - 0.45, pLanza.y - 0.32, 0.1]).el.classList.add("abajo");
-          tabsM5.etiquetas();
-          if (fase === "rumbo") estado("Queremos navegar de Mallorca a Lanzarote. Haz pinza sobre el mapa y mueve la mano: la regla gira desde Mallorca. Haz que pase por Lanzarote para encontrar el rumbo.", "status-warn", "m5-ini");
-          else if (fase === "medir") estado("Haz pinza sobre el mapa para dar pasos de 500 km con el compás de puntas, desde Mallorca hacia Lanzarote.", "status-warn", "m5-medir-ini");
+          mostrarRetoM5(); situarPuntas();
+          if (fase === "rumbo") estado("La regla gira desde Mallorca: tiene que pasar por Lanzarote.", "status-warn", "m5-ini");
+          else if (fase === "medir") estado("Cuenta los pasos desde Mallorca hasta Lanzarote.", "status-warn", "m5-medir-ini");
           poner(rumbo);
         },
         alternativos() { construirAltM5(); },
         down(x, y) {
-          if (fase === "distancia") { const i = tabsM5.tocar(x, y); if (i !== null) responder(i); return false; }
           if (fase === "medir") { if (rayo(x, y).intersectObject(mapa, false)[0]) darPaso(); return false; }
           if (fase !== "rumbo") return false;
           const p = enPlano(x, y); if (!p || !rayo(x, y).intersectObject(mapa, false)[0]) return false;
@@ -1948,6 +2081,7 @@
       actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
+      montarObra(!!etapa.obra);
       limpiarEtiquetas();
       alternativos.replaceChildren();
       etapa.alternativos();
@@ -2232,17 +2366,20 @@
 
     const INFO = [
       `<h3>El astrolabio</h3><p>Es un instrumento para medir la altura del sol o de las estrellas sobre el horizonte. En su parte de atrás tiene una regla que gira, la <strong>alidada</strong>, con dos agujeros: cuando la luz del sol pasa por los dos, se lee la altura en grados.</p>
+       <h3>La mano que mide</h3><p>El astrolabio se cuelga de una argolla y su propio peso lo mantiene derecho. En 1391, el escritor inglés Geoffrey Chaucer explicaba cómo hacerlo: con la argolla en el pulgar derecho, se gira la regla hasta que la luz del sol pasa por los dos agujeros.</p>
        <h3>Al-Andalus</h3><p>En el siglo XI, Toledo era un gran centro de ciencia. Allí Ibrahim ibn Said al-Sahli construyó astrolabios de latón; uno de ellos, fechado en 1068, se conserva en el Museo de Historia de la Ciencia de Oxford.</p>
        <h3>Ángulos complementarios</h3><p>Dos ángulos son complementarios si suman 90°. En un equinoccio, a mediodía, la altura del sol y la latitud del lugar son complementarias: por ejemplo, 30° y 60° lo son, porque 30° + 60° = 90°. Así se podía saber, más o menos, a qué latitud se estaba.</p>
-       <p class="fuente">History of Science Museum (Universidad de Oxford), Astrolabe Catalogue, inv. 55331: Ibrahim ibn Said al-Sahli, Toledo, 1068 · Museo Galileo, biografía de al-Sahli. El astrolabio de la actividad es un modelo simplificado.</p>`,
+       <p class="fuente">History of Science Museum (Universidad de Oxford), Astrolabe Catalogue, inv. 55331: Ibrahim ibn Said al-Sahli, Toledo, 1068 · Museo Galileo, biografía de al-Sahli · Chaucer, G. (1391), <em>Treatise on the Astrolabe</em>, parte II, §2: es un texto inglés tres siglos posterior al astrolabio de Toledo. El astrolabio de la actividad es un modelo simplificado; la manga y su color son una recreación.</p>`,
       `<h3>Románico: el arco de medio punto</h3><p>Es media circunferencia: el compás se clava en el punto medio entre los dos apoyos y se abre la mitad de la luz. Lo usaron las iglesias románicas, como muchas del Camino de Santiago, Patrimonio Mundial desde 1993.</p>
        <h3>Gótico: el arco apuntado</h3><p>Se traza con dos arcos de compás. En el arco «equilátero», el compás se clava en cada apoyo con una abertura igual a toda la luz; los dos arcos se cortan en la clave y forman un triángulo equilátero. Con la misma luz, el arco apuntado es más alto: 1,73 m frente a 1 m.</p>
+       <h3>¿Quién dirigía la obra?</h3><p>El <strong>maestro de obra</strong> trazaba los arcos y daba las medidas. En la catedral de Reims se conserva la lápida de uno de ellos, Hugues Libergier, que murió en 1263: aparece con una vara de medir, una escuadra y un compás. El maestro de la escena lleva dos de esos instrumentos, el compás y la vara.</p>
        <h3>Patrimonio</h3><p>La catedral de Burgos, comenzada en 1221, es una de las grandes obras góticas de la península y Patrimonio Mundial desde 1984.</p>
-       <p class="fuente">UNESCO, «Burgos Cathedral» (1984) y Caminos de Santiago (1993) · Turespaña, «Historia de la catedral de Burgos». Los arcos de la actividad son modelos (luz de 2 m).</p>`,
+       <p class="fuente">UNESCO, «Burgos Cathedral» (1984) y Caminos de Santiago (1993) · Turespaña, «Historia de la catedral de Burgos». Wu, N. (2000), «Hugues Libergier and His Instruments», <em>Nexus Network Journal</em>, 2(4). Los arcos de la actividad son modelos (luz de 2 m) y la ropa del maestro es una recreación.</p>`,
       `<h3>El compás y el hexágono</h3><p>Con el compás abierto como el radio, la circunferencia se puede marcar en seis puntos iguales: el radio cabe exactamente seis veces. Al unir los puntos sale un hexágono regular, cuyo lado mide lo mismo que el radio.</p>
        <h3>Rosetones</h3><p>Los rosetones de las catedrales góticas son grandes ventanas circulares con vidrieras de colores. Sus dibujos se repiten al girar: tienen simetría de rotación.</p>
        <h3>Simetría y color</h3><p>Si los seis pétalos son iguales, el dibujo se repite cada 60° (orden 6). Si alternas dos colores, solo se repite cada 120° (orden 3).</p>
-       <p class="fuente">Construcción geométrica clásica del hexágono regular inscrito en una circunferencia. El rosetón de la actividad es un modelo.</p>`,
+       <h3>También había mujeres en las obras</h3><p>Documentos e imágenes de la Edad Media muestran a mujeres que llevaban materiales y preparaban el <strong>mortero</strong>, la mezcla que une las piedras. Casi siempre cobraban menos que los hombres. En un capitel de la catedral de Pamplona, que representa la torre de Babel, y en una pintura de la catedral vieja de Salamanca aparecen mujeres trabajando en la construcción. La obrera de la escena lleva un barreño de mortero en la cabeza.</p>
+       <p class="fuente">Iparraguirre Martínez, J. (2023), «Mujeres en la construcción», <em>Base de datos digital de iconografía medieval</em>, Universidad Complutense de Madrid · Redondo de Fuenmayor, M. (2021), «Construyendo la ciudad: el rol femenino en la edilicia bajomedieval», <em>Mirabilia Journal</em>, 32, 282-328 · Construcción geométrica clásica del hexágono regular inscrito en una circunferencia. El rosetón de la actividad es un modelo y la ropa de la obrera, una recreación.</p>`,
       `<h3>Los alicatados nazaríes</h3><p>En la Alhambra de Granada se cortaban piezas de cerámica vidriada de colores y se encajaban formando dibujos geométricos. Esta técnica, el alicatado, alcanzó su esplendor en el siglo XIV.</p>
        <h3>Estrellas de ocho puntas</h3><p>Entre sus motivos hay estrellas de ocho puntas. Una manera sencilla de obtener una es superponer dos cuadrados iguales, uno girado 45°. Como 360° : 8 = 45°, la estrella vuelve a coincidir consigo misma cada vez que gira 45°.</p>
        <h3>Teselados</h3><p>Un teselado cubre una superficie con piezas que encajan sin huecos ni solapamientos y que se puede repetir sin fin.</p>
