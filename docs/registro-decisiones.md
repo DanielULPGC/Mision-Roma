@@ -78,4 +78,4 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.15 | «Haz pinza» solo con la cámara; «pulsa» y «arrastra» en los demás modos | La instrucción debe describir la acción real | Escribir cada texto dos veces |
 | 3.15 | Diseño nuevo solo en Roma E3, como piloto | Valorarlo con el alumnado antes de extenderlo | Rediseñar las 25 etapas a la vez |
 | 3.15 | En el piloto, respuestas en botones junto a la pregunta, sin tablillas en la escena | Pregunta y respuestas juntas, legibles en el móvil; la construcción sigue haciéndose con las manos | Mantener las dos formas a la vez (duplicadas) |
-| 3.15 | Figura de 1,65 m junto al pilar, rotulada «para comparar» | Da escala; la estatura es supuesta | Presentarla como estatura romana media, sin fuente |
+| 3.15 | Cantero modelado en volumen, con las manos, la maza y el cincel bien visibles, de 1,65 m | Da escala y muestra las manos que construyen; estatura, ropa y herramientas con fuente | Silueta plana sin manos (primera versión); modelo descargado de terceros (peso y licencia) |

@@ -42,6 +42,10 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 | Elemento | Afirmación | Fuente | Certeza |
 |---|---|---|---|
 | Corobate | Descripción del instrumento | Vitruvio, *De architectura*, VIII, 5 | Documentado (fuente primaria) |
+| Cantero (etapa 3) | Estatura de 1,65 m: media masculina de época romana en Italia central, 164,4 cm (n = 153; fórmula de Pearson) | Giannecchini y Moggi-Cecchi (2008), *American Journal of Physical Anthropology*, 135, 284-292, https://doi.org/10.1002/ajpa.20742 | Documentado; varía según la zona: 168,7 cm en Milán (n = 65), https://doi.org/10.1038/s41598-023-28406-5 |
+| Cantero (etapa 3) | Maza de madera y cincel de metal, herramientas básicas del cantero | Relieve romano del siglo II d. C., Metropolitan Museum of Art, n.º 23.160.81, https://metmuseum.org/art/collection/search/251414 | Documentado |
+| Cantero (etapa 3) | Túnica corta de color pardo | Croom, A. (2010), *Roman Clothing and Fashion*, Amberley, cap. 3 (túnicas cortas de trabajadores; pardos y ocres en pinturas de Pompeya) | Documentado en general; no reproduce a una persona ni un relieve concretos |
+| Cantero (etapa 3) | Cinturón, calzado, peinado, rasgos y postura | — | Modelo didáctico |
 | Pendiente de los canales | Las cifras varían entre los manuscritos | Lewis (1999), *Papers of the British School at Rome*, 67, 145-172, https://doi.org/10.1017/S0068246200004530 | Interpretado |
 | Pendiente del 0,3 % | Valor de ejemplo | — | Modelo didáctico |
 | Acueducto de Segovia | Patrimonio Mundial | UNESCO (1985), n.º 311 | Documentado |
