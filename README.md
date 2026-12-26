@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.18 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.19 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,15 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.19 (26-12-2026): pantalla de obra en Edad Moderna
+
+- **Mismo diseño que los capítulos anteriores en las cinco etapas.** Reto fijo, respuestas grandes junto a la pregunta y un «cuaderno de cálculo» con los datos. Las cuentas y las respuestas no cambian.
+- **Manos y personas del oficio.** Un calafate da la escala del barco (etapa 1), la mano de un pintor sigue al punto de fuga (etapa 2) y un trabajador lleva la caña al ingenio (etapa 5). Las fuentes están en «Saber más» y en `docs/matriz-evidencias.md`; los rasgos y parte de la ropa son una recreación. La ciudadela se ve desde arriba y el mapa está ampliado, así que no llevan figuras.
+- **Personas dentro del cuadro (etapa 2).** Al encontrar el punto de fuga aparecen cuatro personas en la plaza, cerca y lejos: sus ojos quedan en la línea del horizonte.
+- **El compás de puntas se ve (etapa 4)**, como en el portulano de la Edad Media.
+- **La rueda hidráulica se distingue de la dentada (etapa 5).** Antes la rueda dentada la tapaba, y la base del molino no llegaba al suelo.
+- **Comprobado** en Chromium sin interfaz: las cinco etapas completas en cinco tamaños de pantalla y sus arrastres con el ratón; axe, sin infracciones en dos tamaños. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.18 (26-12-2026): pantalla de obra en Edad Media
 

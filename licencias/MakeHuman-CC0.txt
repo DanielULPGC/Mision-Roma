@@ -6,6 +6,10 @@ modelo/maestro.bin y modelo/obrera.bin
 Figuras del maestro de obra y de la obrera (Edad Media, etapas 2 y 3).
 modelo/mano-astrolabio.webp
 Mano que sostiene el astrolabio por la argolla (Edad Media, etapa 1).
+modelo/calafate.bin y modelo/canero.bin
+Figuras del calafate y del trabajador del ingenio (Edad Moderna, etapas 1 y 5).
+modelo/mano-pincel.webp y modelo/personas-perspectiva.webp
+Mano del pintor y personas del cuadro (Edad Moderna, etapa 2).
 
 Obras propias del proyecto, hechas en Blender. El cuerpo (malla, formas, esqueleto y color de la piel) deriva de los
 recursos de MakeHuman (http://www.makehumancommunity.org), publicados en septiembre de 2020 con la dedicación al

@@ -127,6 +127,45 @@
     .enlace-pasaporte{color:var(--ocre);font-weight:700}
     [hidden]{display:none!important}
     @media (prefers-reduced-motion: reduce){ #video{transition:none} }
+    /* v3.15 y v3.16 · Pantalla de obra (la misma de Misión Roma): lenguaje visual del pasaporte. El reto y las respuestas van abajo, juntos;
+       los datos, en un «cuaderno de obra» al lado de la escena. Se activa con la clase «obra» en <body>. */
+    #ficha{flex:0 0 min(100%,1000px);margin:0 max(0px,(100% - 1000px)/2)}
+    .obra{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    .obra #hud{left:0;right:0;top:0;max-width:none;border:0;border-radius:0;background:var(--granate);color:var(--papel);
+      padding:max(8px,env(safe-area-inset-top)) 14px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+    .obra #hud .cabecera{display:contents} .obra #hud .lema,.obra #nota{display:none}
+    .obra #hud h1{font-family:var(--serif);font-size:1.2rem;margin:0;order:0}
+    .obra #etapas{order:1;margin:0 0 0 auto} .obra #etapas li{flex:0 1 auto} .obra #btn-sonido{order:2} .obra #btn-linea{order:3} .obra #camara{order:4;margin:0}
+    .obra #etapas button{padding:7px 10px}
+    .obra #hud button{background:transparent;color:var(--papel);border-color:rgba(246,239,225,.55)}
+    .obra #hud #etapas button[aria-current="step"]{background:var(--papel);color:var(--granate)}
+    .obra #metricas{position:absolute;left:14px;top:calc(100% + 14px);width:270px;display:block;background:var(--papel);color:var(--tinta);
+      border:1px solid #b79a6b;border-radius:6px;padding:10px 14px;font-size:1rem;font-weight:500;line-height:1.7;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .obra #metricas::before{content:"Cuaderno de cálculo";display:block;font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--granate)}
+    .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
+      display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
+    .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
+    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
+    .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
+    .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
+    .obra #ficha #estado,.obra #ficha #pista{margin:0;font-size:1rem;font-weight:600;line-height:1.35}
+    .obra #ficha .status-warn{color:var(--tinta);font-weight:500} .obra #ficha .status-ok{color:#14532d} .obra #ficha .status-error{color:#991b1b}
+    .obra #ficha #pista{background:#dcebf2;color:var(--tinta);border-left-color:#075985;font-weight:500;padding:6px 10px}
+    .obra #controles>button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .obra #controles>button[aria-pressed="true"]{background:var(--papel-2);box-shadow:inset 0 0 0 2px var(--granate)} .obra #controles>button.principal{background:var(--granate);color:var(--papel)}
+    .obra #alternativos{width:auto;background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;padding:6px 10px} .obra #alternativos button{background:#d9d2c3;color:var(--tinta);border-color:#6b6254}
+    .obra :is(#ficha,#controles) button:focus-visible{outline-color:#0369a1}
+    .obra .etq{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b} .obra .etq.geo{background:var(--papel-2)}
+    @media (max-width: 899px){
+      .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
+      .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
+      .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
+      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
+    }
     @media (orientation: landscape) and (max-height: 520px){
       /* Móvil apaisado o página ampliada: primero la instrucción y después las métricas; los controles, compactos */
       #hud{right:auto;width:320px;padding:5px 9px;display:flex;flex-direction:column}
@@ -139,6 +178,12 @@
       #controles button{padding:5px 7px;font-size:.72rem}
       #alternativos{padding:4px 8px;gap:3px;max-height:33vh;overflow-y:auto} #alternativos .fila{gap:4px;font-size:.76rem} #alternativos .fila label{min-width:0}
       #alternativos input[type=range]{height:24px}
+      /* v3.15 · pantalla de obra en apaisado bajo: dos columnas, como las demás etapas */
+      .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
+      .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
+      .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
 </head>
@@ -174,6 +219,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -538,7 +584,7 @@
         granito: () => { const n = fbm(11, 8, 5), m = fbm(29, 32, 3), az = prng(5); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = 150 + (k - 0.5) * 70 + (s - 0.5) * 40 + (p > 0.985 ? -70 : p < 0.02 ? 45 : 0); return [g + 6, g + 2, g - 6, 0.35 + k * 0.4 + (s - 0.5) * 0.3]; }; },
         caliza: () => { const n = fbm(41, 4, 6), m = fbm(7, 24, 3); return (u, v) => { const k = n(u, v), s = m(u, v); return [205 + (k - 0.5) * 40, 196 + (k - 0.5) * 38, 172 + (k - 0.5) * 30 - s * 10, 0.4 + k * 0.45 + s * 0.15]; }; },
         tierra: () => { const n = fbm(3, 6, 6), m = fbm(17, 40, 2), az = prng(9); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = (k - 0.5) * 60; let c = [128 + g, 102 + g * 0.9, 72 + g * 0.7]; if (p > 0.993) c = [175, 165, 150]; return [c[0] - s * 18, c[1] - s * 16, c[2] - s * 12, k * 0.7 + s * 0.3 + (p > 0.993 ? 0.3 : 0)]; }; },
-        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 22 + n(u, v) * 7) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(120, 160, w) - k * 25, mezcla(78, 104, w) - k * 18, mezcla(42, 58, w) - k * 12, w * 0.6 + k * 0.4]; }; },
+        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 16 + n(u, v) * 2.2) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(130, 152, w) - k * 25, mezcla(85, 99, w) - k * 18, mezcla(46, 55, w) - k * 12, w * 0.6 + k * 0.4]; }; },
         barro: () => { const n = fbm(13, 6, 5), az = prng(21); return (u, v) => { const k = n(u, v), p = az(); return [168 + (k - 0.5) * 50, 110 + (k - 0.5) * 36, 72 + (k - 0.5) * 26, 0.5 + (k - 0.5) * 0.6 - (p > 0.99 ? 0.35 : 0)]; }; },
         silex: () => { const n = fbm(31, 3, 6), m = fbm(77, 10, 3); return (u, v) => { const k = n(u, v), s = m(u, v), b = Math.abs(Math.sin((k * 9 + s * 2) * Math.PI)); return [118 + b * 38 + (s - 0.5) * 30, 112 + b * 34 + (s - 0.5) * 26, 100 + b * 28 + (s - 0.5) * 20, b * 0.6 + s * 0.4]; }; },
         laton: () => { const n = fbm(5, 64, 2), m = fbm(91, 4, 4); return (u, v) => { const k = n(u * 0.05, v), s = m(u, v); return [196 + (k - 0.5) * 40 - s * 30, 152 + (k - 0.5) * 30 - s * 26, 70 + (k - 0.5) * 18 - s * 14, k * 0.5 + s * 0.2]; }; },
@@ -1138,6 +1184,29 @@
     const ficticio = new THREE.Object3D();
     function situarGota(malla, i, x, y, z = 0) { ficticio.position.set(x, y, z); ficticio.updateMatrix(); malla.setMatrixAt(i, ficticio.matrix); }
 
+    // v3.19 · Personas de cada oficio (como en Misión Roma). Modelos propios hechos en Blender sobre una base anatómica de MakeHuman (CC0): una sola malla
+    // con color por vértice (modelo/*.bin). Se descargan al entrar en su etapa; si falla la descarga, la etapa funciona igual sin ellas.
+    // Fuentes de la ropa y las herramientas, en docs/matriz-evidencias.md
+    function figura(archivo, grupo, x, z, y = 0, escala = 1) {
+      const f = { lista: false, malla: null, cargar() {
+        if (f.pedida) return;
+        f.pedida = true;
+        fetch("./modelo/" + archivo + ".bin").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((b) => {
+          const d = new DataView(b);
+          if (d.getUint32(0, false) !== 0x43414e54) throw new Error("formato desconocido");   // «CANT»
+          const nv = d.getUint32(4, true), nt = d.getUint32(8, true), lim = Array.from({ length: 6 }, (_, i) => d.getFloat32(12 + i * 4, true));
+          const q = new Uint16Array(b, 36, nv * 3), ind = new Uint16Array(b, 36 + nv * 6, nt * 3), c8 = new Uint8Array(b, 36 + nv * 6 + nt * 6, nv * 3);
+          const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), lineal = Array.from({ length: 256 }, (_, i) => (i / 255) < 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4);
+          for (let i = 0; i < nv * 3; i++) { const e = i % 3; pos[i] = lim[e] + q[i] / 65535 * (lim[e + 3] - lim[e]); col[i] = lineal[c8[i]]; }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.computeVertexNormals();
+          f.malla = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
+          f.malla.position.set(x, y, z); f.malla.scale.setScalar(escala); f.malla.rotation.y = -0.12; grupo.add(f.malla); f.lista = true;
+        }).catch((e) => console.warn("No se ha podido cargar la figura " + archivo + ":", e.message));
+      } };
+      return f;
+    }
+
     // =====================================================================
     // 2. ENCUADRE, PROYECCIÓN Y ETIQUETAS
     // =====================================================================
@@ -1173,7 +1242,7 @@
       const hud = hudEl.getBoundingClientRect(), ctr = $("controles").getBoundingClientRect();
       const z = lateral
         ? { x0: Math.max(hud.right, ctr.right) + 8, x1: W - 8, y0: 8, y1: H - 8 }
-        : { x0: 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
+        : { x0: obra() && W >= 900 ? metricasDiv.getBoundingClientRect().right + 12 : 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
       const libreW = Math.max(z.x1 - z.x0, W * 0.3), libreH = Math.max(z.y1 - z.y0, H * 0.25);
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const mv = marcoVisible();
@@ -1254,7 +1323,7 @@
     }
 
     // Controles alternativos (DUA)
-    function filaRango(etq, min, max, paso, valor, alCambiar, texto) {
+    function filaRango(etq, min, max, paso, valor, alCambiar, texto, activa) {
       const id = "alt-" + Math.random().toString(36).slice(2, 8);
       const fila = document.createElement("div"); fila.className = "fila";
       const l = document.createElement("label"); l.htmlFor = id; l.textContent = etq;
@@ -1263,6 +1332,7 @@
       r.addEventListener("input", () => { alCambiar(parseFloat(r.value)); sinc(); });
       sinc();
       fila.append(l, r); alternativos.appendChild(fila);
+      if (activa) { filasPorFase.push({ fila, activa }); fila.hidden = !activa(); }
       return { poner(v) { r.value = v; sinc(); } };
     }
     // v3.14: una fila puede depender de la fase («activa»): las respuestas solo aparecen cuando se hace la pregunta
@@ -1283,40 +1353,53 @@
     // equivalente, a la primera respuesta de la pregunta nueva o, si la etapa ha terminado, a «Siguiente etapa».
     const focoAlt = { el: null, i: -1, n: 0 };
     let focoMovido = false;
-    const controlesAlt = () => [...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
+    const respuestas = $("respuestas"), enAlt = (el) => alternativos.contains(el) || respuestas.contains(el);
+    const controlesAlt = () => [...respuestas.querySelectorAll("button"), ...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
     document.addEventListener("focusin", (e) => {
-      if (!alternativos.contains(e.target)) { focoAlt.el = null; return; }
+      if (!enAlt(e.target)) { focoAlt.el = null; return; }
       const l = controlesAlt(); focoAlt.el = e.target; focoAlt.i = l.indexOf(e.target); focoAlt.n = l.length;
     });
-    document.addEventListener("pointerdown", (e) => { if (!alternativos.contains(e.target)) focoAlt.el = null; }, true);
+    document.addEventListener("pointerdown", (e) => { if (!enAlt(e.target)) focoAlt.el = null; }, true);
     // Si se mantiene pulsada la tecla, no se activa sin querer el control que acaba de recibir el foco
     document.addEventListener("keydown", (e) => { if (focoMovido && e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); }, true);
     document.addEventListener("keyup", () => (focoMovido = false), true);
     function recuperarFoco() {
       const { el, i, n } = focoAlt;
-      if (!el || (el.isConnected && el.offsetParent) || alternativos.hidden) return;
+      if (!el || (el.isConnected && el.offsetParent) || (alternativos.hidden && !obra())) return;
       focoAlt.el = null;
       if (hayDialogo()) return;
       const l = controlesAlt(), sig = $("btn-siguiente"), acabada = categoriaPrevia.startsWith("completa-");
       let d = l.length === n && !acabada ? l[i] : null;
       if (!d && acabada) d = sig.disabled ? $("btn-saber") : sig;
-      if (!d) { const filas = [...alternativos.querySelectorAll(".fila")].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
+      if (!d) { const filas = [...alternativos.querySelectorAll(".fila"), respuestas].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
       focoMovido = true; d.focus({ preventScroll: true });
     }
     new MutationObserver(recuperarFoco).observe(alternativos, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(recuperarFoco).observe(respuestas, { childList: true });
+
+    // v3.15 y v3.16 · Pantalla de obra: el reto queda siempre a la vista y los avisos aparecen debajo, sin sustituirlo.
+    // Las respuestas son botones grandes que valen para la pinza, el dedo, el ratón y el teclado: no hay tablillas en la escena.
+    function obra() { return document.body.classList.contains("obra"); }
+    function montarObra(v) {
+      if (v === obra()) return;
+      document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
+      if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
+    }
+    function ponerReto(texto, opciones, alResponder) {
+      $("pista").hidden = true;   // la pista era de la pregunta anterior
+      actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
+      porModo($("reto"), texto);
+      $("ficha").classList.toggle("sin-respuestas", !opciones.length);
+      respuestas.replaceChildren(...opciones.map(([t, mal], i) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+        b.addEventListener("click", () => { if (mal) { b.classList.add("descartada"); b.setAttribute("aria-label", t + ", ya probada"); } alResponder(i); });
+        return b;
+      }));
+    }
 
     // =====================================================================
     // 3. ETAPA 1 · LAS VELAS DE LA CARABELA (Gran Canaria, 1492) — área del triángulo y del rectángulo
     // =====================================================================
-    // Tablillas de respuesta reutilizables
-    function crearPreguntas(g, OPC, x, y0, paso, w = 1.05) {
-      const t = OPC.map((o, i) => { const m = caja(w, 0.42, 0.06, M.madera); m.position.set(x, y0 - i * paso, 0.08); m.visible = false; m.userData.v = o[1]; m.userData.tablilla = { width: w, height: 0.42 }; g.add(m); return m; });
-      return {
-        mostrar(v) { t.forEach((m) => (m.visible = v)); },
-        tocar(px, py) { const h = rayo(px, py).intersectObjects(t.filter((m) => m.visible), false)[0]; return h ? h.object.userData.v : null; },
-        etiquetas(vis) { OPC.forEach((o, i) => etiqueta(o[0], "geo", () => (vis() ? [x, y0 - i * paso + 0.02, 0.16] : null))); }
-      };
-    }
     const N1 = (() => {
       const g = new THREE.Group();
       g.add(suelo(8));
@@ -1328,29 +1411,38 @@
         s.moveTo(-2.5, 1.05); s.lineTo(2.3, 1.05); s.quadraticCurveTo(2.25, 0.45, 1.6, 0.18); s.lineTo(-1.6, 0.18); s.quadraticCurveTo(-2.35, 0.3, -2.5, 1.05);
         const geo = new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 2, curveSegments: 24 });
         geo.translate(0, 0, -0.45);
-        const m = new THREE.Mesh(geo, TX.mat("madera", { color: 0x8a5a34, rugosidad: 0.8, relieve: 2, rep: 2 })); return m;
+        const m = new THREE.Mesh(geo, TX.mat("madera", { color: 0xe2b68a, rugosidad: 0.8, relieve: 0.8, rep: 0.35 })); return m;
       })();
-      const popa = caja(1.0, 0.45, 0.9, TX.mat("madera", { color: 0x7a4e2c, rugosidad: 0.8, relieve: 2 })); popa.position.set(-1.9, 1.28, 0);
-      const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.75, 16), TX.mat("madera", { color: 0x6e4a2a, rugosidad: 0.7 })); mastil.position.set(XM, 1.05 + 1.375, 0.2);
+      const popa = caja(1.0, 0.45, 0.9, TX.mat("madera", { color: 0xc99866, rugosidad: 0.8, relieve: 1 })); popa.position.set(-1.9, 1.28, 0);
+      const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.75, 16), TX.mat("madera", { color: 0xc08e5e, rugosidad: 0.7 })); mastil.position.set(XM, 1.05 + 1.375, 0.2);
       const calzos = [-1.2, 0.2, 1.4].map((x) => { const c = caja(0.35, 0.22, 1.2, M.madera); c.position.set(x, 0.11, 0); return c; });
       g.add(casco, popa, mastil, ...calzos);
+      // v3.19 · Costuras entre las tablas del casco: las que el calafate cerraba con estopa y brea
+      { const borde = new THREE.Shape(); borde.moveTo(2.3, 1.05); borde.quadraticCurveTo(2.25, 0.45, 1.6, 0.18); const der = borde.getPoints(40), bi = new THREE.Shape(); bi.moveTo(-1.6, 0.18); bi.quadraticCurveTo(-2.35, 0.3, -2.5, 1.05); const izq = bi.getPoints(40);
+        const enY = (l, y) => l.reduce((a, p) => (Math.abs(p.y - y) < Math.abs(a.y - y) ? p : a)).x, matCostura = new THREE.MeshStandardMaterial({ color: 0x3a2616, roughness: 0.95 });
+        for (const y of [0.31, 0.45, 0.59, 0.73, 0.87]) { const x0 = enY(izq, y) + 0.02, x1 = enY(der, y) - 0.02, m = caja(x1 - x0, 0.018, 0.012, matCostura); m.position.set((x0 + x1) / 2, y, 0.502); g.add(m); } }
       const verga = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, B + 0.3, 12), mastil.material); verga.rotation.z = Math.PI / 2; verga.position.set(XM, YT, 0.26); g.add(verga);
       // Vela: base fija y esquina superior móvil; t = 0 → triangular (latina), t = B → rectangular (redonda)
       const matVela = new THREE.MeshStandardMaterial({ color: 0xf1e7d0, roughness: 0.9, side: THREE.DoubleSide, bumpMap: TX.textura("pergamino").bump, bumpScale: 1.5 });
       let vela = null, t = 0, arrastre = null, fase = "vela", hecho = false, ctrl = null;
       const asa = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0xc2843a, depthTest: false })); asa.renderOrder = 6; g.add(asa);
-      const tabsN1 = tablillasP(g, 3, 3.0, 2.9, 0.62, 1.3);
       const PREG_N1 = [
-        { txt: "¡Vela cambiada! Antes de comparar, calcula: ¿cuál era el área de la vela triangular (latina)? Mide 8 m de base y 7 m de altura.",
+        { txt: "La vela triangular (latina) medía 8 m de base y 7 m de altura. ¿Cuál era su área?",
           ops: [["28 m²", null], ["56 m²", "56 m² sería el rectángulo. El triángulo es la mitad: base × altura : 2."], ["15 m²", "15 es la suma 8 + 7. El área se calcula multiplicando: base × altura : 2."]], bien: "¡Bien! 8 × 7 : 2 = 28 m²." },
-        { txt: "Ahora la vela rectangular (redonda), con la misma base y la misma altura: ¿qué área tiene?",
+        { txt: "La vela rectangular («redonda») tiene la misma base y la misma altura. ¿Cuál es su área?",
           ops: [["56 m²", null], ["28 m²", "28 m² era la triangular. El rectángulo no se divide entre 2: base × altura."], ["30 m²", "30 m es el perímetro (8 + 7 + 8 + 7). El área es base × altura."]], bien: "¡Bien! 8 × 7 = 56 m²." },
-        { txt: "¿Cuántas veces es mayor la vela rectangular comparada con la vela triangular?",
+        { txt: "¿Cuántas veces es mayor la vela rectangular que la triangular?",
           ops: [["2 veces", null], ["3 veces", "Demasiado. Compara: 28 m² y 56 m². ¿Cuántas veces cabe 28 en 56?"], ["La mitad", "Al revés: la vela rectangular tiene más tela, no menos."]], bien: "" }
       ];
       PREG_N1.forEach((q) => (q.ops = barajar(q.ops)));
       let qN1 = 0;
-      const area = () => ((B + t) / 2) * HV * SC * SC;
+      // v3.19 · Calafate con su mazo y el cubo de brea, a la misma escala que el barco: ayuda a ver su tamaño
+      const calafate = figura("calafate", g, 1.75, 0.72, 0, 1 / SC);
+      function mostrarRetoN1() {
+        if (actual !== 0) return;
+        if (fase === "pregunta") ponerReto(PREG_N1[qN1].txt, PREG_N1[qN1].ops, responder);
+        else ponerReto(fase === "vela" ? "Convierte la vela triangular en rectangular: haz pinza sobre la esquina naranja y llévala hasta el final de la verga." : "Con la misma base y la misma altura, el triángulo es la mitad del rectángulo.", []);
+      }
       function construir() {
         const x0 = XM - B / 2, s = new THREE.Shape();
         s.moveTo(x0, YB); s.lineTo(x0 + B, YB); s.lineTo(x0 + Math.max(t, 0.001), YT); s.lineTo(x0, YT); s.closePath();
@@ -1364,30 +1456,28 @@
         if (actual !== 0) return;
         refrescar();
         if (fase === "vela" && t === B) {
-          fase = "pregunta"; qN1 = 0; tabsN1.poner(PREG_N1[0].ops); reAltN1();
-          estado(PREG_N1[0].txt + " Haz pinza sobre una tablilla.", "status-ok", "n1-q0");
-        } else if (fase === "vela") estado(t === 0 ? "Esta es la vela latina, triangular. Haz pinza sobre la esquina naranja y llévala a la derecha, hasta el final de la verga, para convertirla en una vela «redonda»: así llamaban los marinos de la época a la vela cuadrada o rectangular." : "Sigue: la vela va ganando tela. Lleva la esquina hasta el final de la verga.", "status-warn", "n1-v-" + (t === 0));
+          fase = "pregunta"; qN1 = 0; mostrarRetoN1();
+          estado("¡Vela cambiada! Antes de comparar, calcula el área de cada vela.", "status-ok", "n1-q0");
+        } else if (fase === "vela") estado(t === 0 ? "Esta es la vela latina. Los marinos llamaban «redonda» a la vela rectangular." : "Sigue: la vela va ganando tela. Lleva la esquina hasta el final de la verga.", "status-warn", "n1-v-" + (t === 0));
       }
       function responder(i) {
         if (fase !== "pregunta" || hecho) return;
         const op = PREG_N1[qN1].ops[i]; if (!op) return;
         if (op[1]) { estado(op[1], "status-error", "n1-mal-" + qN1 + "-" + i); return; }
-        if (qN1 < 2) { const bien = PREG_N1[qN1].bien; qN1++; tabsN1.poner(PREG_N1[qN1].ops); reAltN1(); estado(bien + " " + PREG_N1[qN1].txt, "status-ok", "n1-q" + qN1); return; }
-        hecho = true; fase = "hecho"; tabsN1.ocultar(); reAltN1();
+        if (qN1 < 2) { const bien = PREG_N1[qN1].bien; qN1++; mostrarRetoN1(); estado(bien, "status-ok", "n1-q" + qN1); return; }
+        hecho = true; fase = "hecho"; mostrarRetoN1();
         completar(0, "¡Correcto! 56 : 28 = 2: la vela rectangular tiene el doble de tela, porque el triángulo es la mitad del rectángulo con la misma base y altura. Con más tela, la vela redonda aprovecha mejor el viento que sopla por detrás.");
       }
-      function reAltN1() { if (actual !== 0) return; alternativos.replaceChildren(); construirAltN1(); }
       function construirAltN1() {
-        ctrl = filaRango("Esquina de la vela (%)", 0, 100, 5, Math.round((t / B) * 100), (v) => { if (fase === "vela") poner((v / 100) * B); }, (v) => v + " por ciento del camino");
-        if (fase === "pregunta") filaBotones(PREG_N1[qN1].ops.map((o, i) => [o[0], () => responder(i)]));
+        ctrl = filaRango("Esquina de la vela (%)", 0, 100, 5, Math.round((t / B) * 100), (v) => { if (fase === "vela") poner((v / 100) * B); }, (v) => v + " por ciento del camino", () => fase === "vela");
       }
       function refrescar() {
         if (actual !== 0) return;
-        metricas(["Base de la vela: 8 m", "Altura de la vela: 7 m", "Forma: " + (t === 0 ? "triangular (latina)" : t === B ? "rectangular («redonda»)" : "cambiando…"), "Las áreas: ¡calcúlalas tú!"]);
+        metricas(["Base de la vela: 8 m", "Altura de la vela: 7 m", "Vela " + (t === 0 ? "triangular (latina)" : t === B ? "rectangular («redonda»)" : "cambiando…"), "Las áreas: ¡calcúlalas tú!"]);
       }
       construir();
       return {
-        nombre: "Las velas de la carabela", grupo: g, marco: { ancho: 7.2, alto: 4.2, cy: 1.9 }, fondo: "gomera",
+        nombre: "Las velas de la carabela", grupo: g, obra: true, marco: { ancho: 5.5, alto: 4.35, cx: 0.05, cy: 1.8 }, fondo: "gomera",
         pistas: ["Haz pinza sobre la esfera naranja, en la esquina de la vela, y lleva la mano a la derecha hasta el final de la verga.", "Área del triángulo: base × altura : 2. Área del rectángulo: base × altura. Con la misma base y la misma altura, ¿cuántas veces cabe una en la otra?"],
         contexto: { epoca: "Edad Moderna · agosto de 1492", titulo: "Velas para cruzar el océano",
           texto: "<p>En agosto de 1492, la flota de Cristóbal Colón se detuvo en Gran Canaria y La Gomera antes de cruzar el Atlántico. Allí se reparó la Pinta y una de las carabelas cambió sus velas <strong>latinas</strong>, triangulares, por velas <strong>redondas</strong>.</p><p>Los marinos llamaban «redondas» a las velas <strong>cuadradas o rectangulares</strong> que cuelgan de una verga horizontal, aunque no tengan forma de círculo. Con más tela, aprovechaban mejor el viento que sopla por detrás, como el que empujaba a las carabelas hacia el oeste.</p><p class=\"reto\"><strong>Tu reto:</strong> convierte la vela triangular en rectangular. Después calcula el área de cada vela y compara cuántas veces es mayor la rectangular.</p>" },
@@ -1395,14 +1485,12 @@
         nota: "Agosto de 1492: la flota de Colón se detuvo en Gran Canaria y La Gomera. Allí se reparó la Pinta y una carabela cambió sus velas latinas (triangulares) por redondas.",
         entrar() {
           etiqueta("vela", "", () => [XM - B / 2 - 0.35, (YB + YT) / 2, 0.4]);
+          etiqueta("calafate", "", () => (calafate.lista ? [2.3, 0.62, 0.72] : null));
           etiqueta("verga", "geo", () => [XM + B / 2 + 0.35, YT + 0.1, 0.4]);
-          tabsN1.etiquetas();
-          poner(t);
-          if (fase === "pregunta") estado(PREG_N1[qN1].txt + " Haz pinza sobre una tablilla.", "status-warn", "n1-q-ini");
+          calafate.cargar(); mostrarRetoN1(); poner(t);
         },
         alternativos() { construirAltN1(); },
         down(x, y) {
-          if (fase === "pregunta") { const i = tabsN1.tocar(x, y); if (i !== null) responder(i); return false; }
           if (fase !== "vela") return false;
           const p = enPlano(x, y); if (!p) return false;
           if (Math.hypot(p.x - asa.position.x, p.y - YT) > 0.5) return false;
@@ -1423,22 +1511,51 @@
       const W = 5.0, H = 3.3, CY = 1.75, CW = 1024, CH = Math.round(1024 * H / W);
       const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; const c = cv.getContext("2d");
       const tex = nitida(new THREE.CanvasTexture(cv));
-      const marcoCuadro = caja(W + 0.3, H + 0.3, 0.12, TX.mat("madera", { color: 0x6a4424, rugosidad: 0.6, relieve: 2 })); marcoCuadro.position.set(0, CY, -0.08);
+      const marcoCuadro = caja(W + 0.3, H + 0.3, 0.12, TX.mat("madera", { color: 0xb98652, rugosidad: 0.6, relieve: 1 })); marcoCuadro.position.set(0, CY, -0.08);
       const lienzoM = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); lienzoM.position.set(0, CY, 0);
       const caballete = [-1.6, 1.6].map((x) => { const p = caja(0.12, CY, 0.12, M.madera); p.position.set(x, CY / 2 - 0.2, -0.2); return p; });
       g.add(marcoCuadro, lienzoM, ...caballete);
       const HZ = 0.42 * CH, FX = 0.58 * CW, YB = CH * 0.97;           // horizonte y punto de fuga correcto
       const NB = 9, base = Array.from({ length: NB }, (_, i) => CW * (0.06 + (i * 0.88) / (NB - 1)));
       let pf = [CW * 0.3, CH * 0.25], fase = "fuga", hecho = false, arrastre = null, ctrlX = null, ctrlY = null;
-      const tabsN2 = tablillasP(g, 4, 3.3, 2.9, 0.58, 1.5);
       const PREG_N2 = [
-        { txt: "¿Por qué las baldosas del fondo se ven más pequeñas, si en la plaza todas miden lo mismo?",
+        { txt: "Todas las baldosas de la plaza miden lo mismo. ¿Por qué las del fondo se ven más pequeñas?",
           ops: [["Porque están más lejos", null], ["Porque son más pequeñas", "Todas las baldosas miden lo mismo. Fíjate en dónde están."], ["Porque están rotas", "No están rotas: todas son iguales. Fíjate en dónde están."]], bien: "¡Eso es! Las lejanas se ven más pequeñas: sus formas son semejantes." },
-        { txt: "En la plaza real, los bordes del suelo son paralelos. En el cuadro, en cambio, se juntan en el punto de fuga. ¿Cómo son esas líneas en el dibujo?",
+        { txt: "Los bordes de la plaza real son paralelos. En el cuadro se juntan en el punto de fuga. ¿Cómo son en el dibujo?",
           ops: [["Secantes: se cortan en un punto", null], ["Paralelas: nunca se cortan", "En la plaza real sí son paralelas, pero en el dibujo se juntan. ¿Se cortan o no?"], ["Perpendiculares", "No forman ángulos rectos entre ellas: se juntan poco a poco en un punto."], ["Tangentes", "Tangente es una recta que toca una curva en un solo punto. Aquí son rectas que se cortan."]], bien: "" }
       ];
       PREG_N2.forEach((q) => (q.ops = barajar(q.ops)));
       let qN2 = 0;
+      // v3.19 · Mano del pintor, que sigue al punto de fuga, y personas pintadas en la plaza. Imágenes propias hechas en Blender sobre MakeHuman (CC0).
+      // La mano: 28,57 píxeles por cm; la punta del pincel está en (190, 38,6) de una imagen de 1000 × 1000.
+      const LADO_MANO = 1.6, mano = new THREE.Group(); mano.rotation.z = THREE.MathUtils.degToRad(72); mano.visible = false; g.add(mano);
+      const gente = new Image(); let pedidas = false;
+      const PERSONAS = [[6.5, 0.50, 1], [5.2, 0.40, 0], [2.4, 0.86, 1], [0.7, 0.24, 0]];   // [distancia en baldosas, lugar en el borde inferior, figura]; de lejos a cerca
+      function cargarImagenes() {
+        if (pedidas) return; pedidas = true;
+        gente.onload = () => pintar(); gente.src = "./modelo/personas-perspectiva.webp";
+        new THREE.TextureLoader().load("./modelo/mano-pincel.webp", (t) => {
+          nitida(t); t.colorSpace = THREE.SRGBColorSpace;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(LADO_MANO, LADO_MANO), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
+          m.position.set((0.5 - 0.19) * LADO_MANO, (0.0386 - 0.5) * LADO_MANO, 0); m.renderOrder = 4; mano.add(m); situarMano();
+        }, undefined, () => console.warn("No se ha podido cargar la mano del pintor."));
+      }
+      function situarMano() { mano.visible = fase === "fuga"; mano.position.set(pf[0] / CW * W - W / 2, CY + H / 2 - pf[1] / CH * H, 0.12); }
+      // Los ojos de cada persona quedan en la línea del horizonte, esté cerca o lejos: todas miden lo mismo y pisan el mismo suelo llano
+      function pintarPersonas() {
+        if (!gente.complete || !gente.naturalWidth) return;
+        const an = gente.naturalWidth / 2, al = gente.naturalHeight, OJOS = [0.142, 0.154], PIES = 0.958;
+        for (const [z, u, k] of PERSONAS) {
+          const y = filaY(z), e = (y - HZ) / ((PIES - OJOS[k]) * al), x = enFila(CW * u, z);
+          c.fillStyle = "rgba(20,16,12,.28)"; c.beginPath(); c.ellipse(x + an * e * 0.12, y, an * e * 0.34, an * e * 0.055, 0, 0, Math.PI * 2); c.fill();
+          c.drawImage(gente, k * an, 0, an, al, x - an * e / 2, HZ - OJOS[k] * al * e, an * e, al * e);
+        }
+      }
+      function mostrarRetoN2() {
+        if (actual !== 1) return;
+        if (fase === "pregunta") ponerReto(PREG_N2[qN2].txt, PREG_N2[qN2].ops, responder);
+        else ponerReto(fase === "fuga" ? "Encuentra el punto de fuga: haz pinza sobre el punto naranja y llévalo a donde se juntan los dos bordes rojos." : "Las rectas paralelas que se alejan se juntan, en el cuadro, en el punto de fuga.", []);
+      }
       const D = 2.2;                                    // distancia del pintor al cuadro, en baldosas
       const filaY = (z) => HZ + (YB - HZ) * D / (D + z);
       const enFila = (xb, z) => FX + (xb - FX) * D / (D + z);
@@ -1464,17 +1581,18 @@
         }
         c.strokeStyle = "rgba(30,60,110,.7)"; c.lineWidth = 2; c.setLineDash([16, 10]); c.beginPath(); c.moveTo(0, HZ); c.lineTo(CW, HZ); c.stroke(); c.setLineDash([]);
         c.fillStyle = bien ? "#166534" : "#c2843a"; c.beginPath(); c.arc(bien ? FX : pf[0], bien ? HZ : pf[1], 14, 0, Math.PI * 2); c.fill();
-        tex.needsUpdate = true;
+        if (bien) pintarPersonas();
+        tex.needsUpdate = true; situarMano();
       }
       function poner(x, y) {
         pf = [clamp(x, 0, CW), clamp(y, 0, CH)];
         if (Math.hypot(pf[0] - FX, pf[1] - HZ) < 30) pf = [FX, HZ];
         ctrlX && ctrlX.poner(Math.round((pf[0] / CW) * 100)); ctrlY && ctrlY.poner(Math.round((1 - pf[1] / CH) * 100));
         if (fase === "fuga" && pf[0] === FX && pf[1] === HZ) {
-          fase = "pregunta"; qN2 = 0; tabsN2.poner(PREG_N2[0].ops); reAltN2();
-          estado("¡Punto de fuga encontrado! Todas las rectas que se alejan se juntan en un punto de la línea del horizonte. Ya no hace falta mover nada: responde con las tablillas. " + PREG_N2[0].txt, "status-ok", "n2-preg");
+          fase = "pregunta"; qN2 = 0; mostrarRetoN2();
+          estado("¡Punto de fuga encontrado! Está en la línea del horizonte, a la altura de los ojos.", "status-ok", "n2-preg");
         } else if (fase === "fuga") {
-          const lejos = Math.abs(pf[1] - HZ) > 30 ? "Primero, lleva el punto a la línea del horizonte (la línea azul discontinua)." : "Ya está en el horizonte. Ahora muévelo a izquierda o derecha hasta que las líneas grises sigan los bordes rojos.";
+          const lejos = Math.abs(pf[1] - HZ) > 30 ? "Primero, lleva el punto a la línea azul discontinua: es el horizonte." : "Ya está en el horizonte. Muévelo a izquierda o derecha hasta que las líneas grises sigan los bordes rojos.";
           estado(lejos, "status-warn", "n2-" + (Math.abs(pf[1] - HZ) > 30));
         }
         pintar(); refrescar();
@@ -1483,45 +1601,41 @@
         if (fase !== "pregunta" || hecho) return;
         const op = PREG_N2[qN2].ops[i]; if (!op) return;
         if (op[1]) { estado(op[1], "status-error", "n2-mal-" + qN2 + "-" + i); return; }
-        if (qN2 === 0) { qN2 = 1; tabsN2.poner(PREG_N2[1].ops); reAltN2(); estado(PREG_N2[0].bien + " " + PREG_N2[1].txt, "status-ok", "n2-q1"); return; }
-        hecho = true; fase = "hecho"; tabsN2.ocultar(); reAltN2();
+        if (qN2 === 0) { qN2 = 1; mostrarRetoN2(); estado(PREG_N2[0].bien, "status-ok", "n2-q1"); return; }
+        hecho = true; fase = "hecho"; mostrarRetoN2();
         completar(1, "¡Correcto! En la realidad los bordes de la plaza son paralelos, pero en el dibujo en perspectiva son rectas secantes que se cortan en el punto de fuga. Es el método que describió Leon Battista Alberti en 1435.");
       }
-      function reAltN2() { if (actual !== 1) return; alternativos.replaceChildren(); construirAltN2(); }
       function construirAltN2() {
-        ctrlX = filaRango("Punto de fuga: izquierda-derecha (%)", 0, 100, 1, Math.round((pf[0] / CW) * 100), (v) => { if (fase === "fuga") poner((v / 100) * CW, pf[1]); }, (v) => v + " por ciento");
-        ctrlY = filaRango("Punto de fuga: abajo-arriba (%)", 0, 100, 1, Math.round((1 - pf[1] / CH) * 100), (v) => { if (fase === "fuga") poner(pf[0], (1 - v / 100) * CH); }, (v) => v + " por ciento");
-        if (fase === "pregunta") filaBotones(PREG_N2[qN2].ops.map((o, i) => [o[0], () => responder(i)]));
+        ctrlX = filaRango("Punto de fuga: izquierda-derecha (%)", 0, 100, 1, Math.round((pf[0] / CW) * 100), (v) => { if (fase === "fuga") poner((v / 100) * CW, pf[1]); }, (v) => v + " por ciento", () => fase === "fuga");
+        ctrlY = filaRango("Punto de fuga: abajo-arriba (%)", 0, 100, 1, Math.round((1 - pf[1] / CH) * 100), (v) => { if (fase === "fuga") poner(pf[0], (1 - v / 100) * CH); }, (v) => v + " por ciento", () => fase === "fuga");
       }
       function refrescar() {
         if (actual !== 1) return;
         const w0 = enFila(base[1], 0) - enFila(base[0], 0), w8 = enFila(base[1], 8) - enFila(base[0], 8);
-        metricas(["Punto de fuga: " + (fase === "fuga" ? "buscando" : "encontrado"), "Línea del horizonte: a la altura de los ojos del pintor", fase === "fuga" ? "Rectas que se alejan: deben juntarse en un punto" : "Baldosa delante: " + fmt(w0 / w8, 1) + " veces más ancha que al fondo", "Rectas paralelas al cuadro: siguen horizontales"]);
+        metricas(["Punto de fuga: " + (fase === "fuga" ? "buscando…" : "encontrado"), "Horizonte: altura de los ojos", fase === "fuga" ? "Las rectas que se alejan se juntan" : "1.ª baldosa: " + fmt(w0 / w8, 1) + " veces la última"]);
       }
       pintar();
       function uvDe(x, y) { const h = rayo(x, y).intersectObject(lienzoM, false)[0]; return h && h.uv ? [h.uv.x * CW, (1 - h.uv.y) * CH] : null; }
       return {
-        nombre: "La perspectiva del Renacimiento", grupo: g, marco: { ancho: 8.8, alto: 3.8, cy: 1.75 }, fondo: "florencia",
+        nombre: "La perspectiva del Renacimiento", grupo: g, obra: true, marco: { ancho: 5.5, alto: 3.75, cy: 1.75 }, fondo: "florencia",
         // Pistas según la fase: mientras se busca el punto de fuga, cómo moverlo; después, cómo razonar las preguntas
         pistas() {
           if (fase === "fuga") return ["Haz pinza sobre el cuadro y mueve la mano: el punto naranja te sigue. Primero llévalo a la línea azul discontinua del horizonte.", "Después desplázalo a izquierda o derecha hasta que las líneas grises sigan los dos bordes rojos de la plaza."];
-          return ["Ya no hay que mover el punto: responde con las tablillas. Piensa en lo que pasa cuando algo se aleja de ti: ¿cambia de tamaño o solo lo parece?", "Dos rectas son secantes si se cortan en un punto, paralelas si nunca se cortan y perpendiculares si se cortan formando ángulos rectos."];
+          return ["Piensa en lo que pasa cuando algo se aleja de ti: ¿cambia de tamaño o solo lo parece?", "Dos rectas son secantes si se cortan en un punto, paralelas si nunca se cortan y perpendiculares si se cortan formando ángulos rectos."];
         },
         contexto: { epoca: "Renacimiento · siglo XV", titulo: "Pintar la profundidad",
           texto: "<p>En el Renacimiento, los pintores italianos buscaron cómo dibujar en una superficie plana lo que el ojo ve en tres dimensiones. <strong>Leon Battista Alberti</strong> explicó en 1435, en su tratado <em>De pictura</em>, un método: las líneas que en la realidad son paralelas y se alejan, en el cuadro se juntan en un punto, el <strong>punto de fuga</strong>, situado en la <strong>línea del horizonte</strong>, a la altura de los ojos.</p><p>Así, los objetos iguales se dibujan más pequeños cuanto más lejos están, y el cuadro parece tener profundidad.</p><p class=\"reto\"><strong>Tu reto:</strong> encuentra el punto de fuga del cuadro. Después explica por qué las baldosas lejanas parecen más pequeñas y cómo son las líneas que se juntan en el punto de fuga.</p>" },
         agarres() { return fase === "fuga" ? [[pf[0] / CW * W - W / 2, CY + H / 2 - pf[1] / CH * H, 0.1]] : []; },
         nota: "En el Renacimiento, los pintores aprendieron a dibujar la profundidad: las rectas que se alejan parecen juntarse en un punto de fuga situado en la línea del horizonte.",
         entrar() {
-          etiqueta("punto de fuga", "geo", () => { const x = (fase === "fuga" ? pf[0] : FX) / CW * W - W / 2, y = CY + H / 2 - (fase === "fuga" ? pf[1] : HZ) / CH * H; return [x, y + 0.22, 0.1]; });
+          etiqueta("punto de fuga", "geo", () => { const x = (fase === "fuga" ? pf[0] : FX) / CW * W - W / 2, y = CY + H / 2 - (fase === "fuga" ? pf[1] : HZ) / CH * H; return fase === "fuga" ? [x - 0.55, y + 0.12, 0.1] : [x, y + 0.22, 0.1]; });
           etiqueta("línea del horizonte", "", () => [-W / 2 + 0.75, CY + H / 2 - HZ / CH * H + 0.18, 0.1]);
-          tabsN2.etiquetas();
-          if (fase === "fuga") estado("Un pintor del Renacimiento empezó este cuadro: ya trazó los dos bordes rojos de la plaza. Haz pinza sobre el punto naranja y muévelo hasta donde se juntan esos bordes, en la línea azul del horizonte.", "status-warn", "n2-ini");
-          else if (fase === "pregunta") estado(PREG_N2[qN2].txt + " Haz pinza sobre una tablilla.", "status-warn", "n2-q-ini");
+          if (fase === "fuga") estado("Un pintor empezó este cuadro: ya trazó los dos bordes rojos de la plaza. ¿En qué punto se juntarían?", "status-warn", "n2-ini");
+          cargarImagenes(); mostrarRetoN2();
           refrescar();
         },
         alternativos() { construirAltN2(); },
         down(x, y) {
-          if (fase === "pregunta") { const i = tabsN2.tocar(x, y); if (i !== null) responder(i); return false; }
           if (fase !== "fuga") return false;
           const q = uvDe(x, y); if (!q) return false;
           arrastre = { q0: q, p0: pf.slice() }; return true;
@@ -1553,16 +1667,20 @@
       const muros = new THREE.Group(); g.add(muros);
       const guia = new THREE.Group(); g.add(guia);
       let fase = "colocar", arrastre = null, angFant = ANG0 + 72, hecho = false, ctrl = null;
-      const tabsN3 = tablillasP(g, 3, 3.3, 1.0, 0.62, 1.65, 0.3);
       const PREG_N3 = [
-        { txt: "Fíjate en el triángulo amarillo, dibujado desde el centro. Su punta más cercana al centro mide 72°, y los tres ángulos de un triángulo suman siempre 180°. ¿Cuánto miden juntos los otros dos ángulos, los que están en las esquinas del pentágono?",
+        { txt: "Mira el triángulo amarillo: su ángulo del centro mide 72°. ¿Cuánto suman los otros dos ángulos?",
           ops: [["108°", null], ["72°", "72° es el ángulo del centro. Calcula lo que falta hasta 180°: 180° − 72°."], ["252°", "No hay que sumar: los tres ángulos juntos son 180°. Resta: 180° − 72°."]],
-          bien: "¡Correcto! 180° − 72° = 108°: cada uno mide 54°. En cada esquina del pentágono se juntan dos triángulos: 54° + 54° = 108°, el ángulo interior del pentágono regular." },
-        { txt: "¿Qué tipo de ángulo es el ángulo central (72°) y qué tipo es el ángulo interior del pentágono (108°)?",
+          bien: "¡Correcto! 180° − 72° = 108°: 54° cada uno. En cada esquina se juntan dos: 54° + 54° = 108°, el ángulo interior." },
+        { txt: "¿Qué tipo de ángulo es el central (72°) y cuál es el interior del pentágono (108°)?",
           ops: [["72°: agudo · 108°: obtuso", null], ["Los dos son agudos", "Un ángulo agudo mide menos de 90°. ¿108° es menos de 90°?"], ["72°: recto · 108°: llano", "Recto es justo 90° y llano, 180°. Compara 72° y 108° con 90°."]], bien: "" }
       ];
       PREG_N3.forEach((q) => (q.ops = barajar(q.ops)));
       let qN3 = 0;
+      function mostrarRetoN3() {
+        if (actual !== 2) return;
+        if (fase === "pregunta") ponerReto(PREG_N3[qN3].txt, PREG_N3[qN3].ops, responder);
+        else ponerReto(fase === "colocar" ? "Reparte cinco baluartes por igual: haz pinza junto a la muralla, gira la mano y suelta." : "En un pentágono regular, los cinco ángulos centrales son iguales, y también los cinco interiores.", []);
+      }
       // Referencia visual del giro mientras se arrastra el baluarte: sector y grados desde el anterior
       const matSector = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
       let sector = null;
@@ -1581,7 +1699,7 @@
       function evaluar() {
         if (actual !== 2) return;
         const ult = puestos[puestos.length - 1], ant = puestos[puestos.length - 2];
-        if (puestos.length < 5) estado(puestos.length === 1 ? "Hay que repartir 5 baluartes por igual alrededor del centro: una vuelta completa son 360°. El primero ya está. Haz pinza junto a la muralla y gira la mano alrededor del centro: el sector azul te muestra cuántos grados giras desde el anterior. Al soltar, se coloca." : "Baluartes: " + puestos.length + " de 5. El último está a " + Math.round(dif(ult, ant)) + "° del anterior.", "status-warn", "n3-" + puestos.length + "-" + Math.round(dif(ult, ant || ult)));
+        if (puestos.length < 5) estado(puestos.length === 1 ? "El primero ya está. El sector azul muestra cuántos grados giras." : "Baluartes: " + puestos.length + " de 5. El último está a " + Math.round(dif(ult, ant)) + "° del anterior.", "status-warn", "n3-" + puestos.length + "-" + Math.round(dif(ult, ant || ult)));
         else {
           const orden = puestos.slice().sort((a, b) => a - b), d = orden.map((a, i) => dif(orden[(i + 1) % 5], a));
           if (d.every((x) => Math.abs(x - 72) < 0.6)) {
@@ -1593,9 +1711,9 @@
             for (const [x, y] of pts) { const l = linea([[0, 0, 0.32], [x, y, 0.32]], matRadio, 0.012); l.renderOrder = 6; muros.add(l); }
             const tri = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(...pts[0]), new THREE.Vector2(...pts[1])])), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
             tri.position.z = 0.25; muros.add(tri); triN3 = pts;
-            dibujarSector(null, null); qN3 = 0; tabsN3.poner(PREG_N3[0].ops); reAltN3();
-            estado("¡Pentágono regular! Cinco baluartes colocados, cada uno a 72° del siguiente (360° : 5). " + PREG_N3[0].txt + " Haz pinza sobre una tablilla.", "status-ok", "n3-preg");
-          } else estado("Los ángulos entre baluartes no son iguales (" + d.map((x) => Math.round(x) + "°").join(", ") + "). Pulsa «Quitar el último» en «Otra forma de mover» o haz pinza en el centro para quitarlo.", "status-warn", "n3-mal-" + d.map(Math.round).join("-"));
+            dibujarSector(null, null); qN3 = 0; mostrarRetoN3();
+            estado("¡Pentágono regular! Cinco baluartes, cada uno a 72° del siguiente (360° : 5).", "status-ok", "n3-preg");
+          } else estado("Los giros no son iguales (" + d.map((x) => Math.round(x) + "°").join(", ") + "). Haz pinza en el centro para quitar el último baluarte.", "status-warn", "n3-mal-" + d.map(Math.round).join("-"));
         }
         refrescar();
       }
@@ -1605,19 +1723,17 @@
         if (fase !== "pregunta" || hecho) return;
         const op = PREG_N3[qN3].ops[i]; if (!op) return;
         if (op[1]) { estado(op[1], "status-error", "n3-mal-" + qN3 + "-" + i); return; }
-        if (qN3 === 0) { qN3 = 1; tabsN3.poner(PREG_N3[1].ops); reAltN3(); estado(PREG_N3[0].bien + " " + PREG_N3[1].txt, "status-ok", "n3-q1"); return; }
-        hecho = true; fase = "hecho"; tabsN3.ocultar(); reAltN3();
+        if (qN3 === 0) { qN3 = 1; mostrarRetoN3(); estado(PREG_N3[0].bien, "status-ok", "n3-q1"); return; }
+        hecho = true; fase = "hecho"; mostrarRetoN3();
         completar(2, "¡Exacto! El ángulo central (72°) es agudo y el interior (108°) es obtuso. La ciudadela de Jaca, mandada construir por Felipe II, conserva esta planta de cinco puntas.");
       }
-      function reAltN3() { if (actual !== 2) return; alternativos.replaceChildren(); construirAltN3(); }
       function construirAltN3() {
-        ctrl = filaRango("Giro del nuevo baluarte desde el anterior (°)", 30, 120, 1, 60, (v) => { if (fase !== "colocar") return; angFant = puestos[puestos.length - 1] + v; const r = THREE.MathUtils.degToRad(angFant); fantasma.position.set(Math.cos(r) * R, Math.sin(r) * R, 0); fantasma.rotation.z = r - Math.PI / 2; fantasma.visible = true; dibujarSector(puestos[puestos.length - 1], v); refrescar(); }, (v) => v + " grados");
-        filaBotones([["Colocar el baluarte", () => { if (fase === "colocar" && fantasma.visible && puestos.length < 5) { fantasma.visible = false; dibujarSector(null, null); poner(angFant); } }], ["Quitar el último", quitar]]);
-        if (fase === "pregunta") filaBotones(PREG_N3[qN3].ops.map((o, i) => [o[0], () => responder(i)]));
+        ctrl = filaRango("Giro del nuevo baluarte desde el anterior (°)", 30, 120, 1, 60, (v) => { if (fase !== "colocar") return; angFant = puestos[puestos.length - 1] + v; const r = THREE.MathUtils.degToRad(angFant); fantasma.position.set(Math.cos(r) * R, Math.sin(r) * R, 0); fantasma.rotation.z = r - Math.PI / 2; fantasma.visible = true; dibujarSector(puestos[puestos.length - 1], v); refrescar(); }, (v) => v + " grados", () => fase === "colocar");
+        filaBotones([["Colocar el baluarte", () => { if (fase === "colocar" && fantasma.visible && puestos.length < 5) { fantasma.visible = false; dibujarSector(null, null); poner(angFant); } }], ["Quitar el último", quitar]], () => fase === "colocar");
       }
       function refrescar() {
         if (actual !== 2) return;
-        metricas(["Baluartes colocados: " + puestos.length + " de 5", "Una vuelta completa: 360°", fase === "colocar" && fantasma.visible ? "Giro desde el anterior: " + Math.round(dif(angFant, puestos[puestos.length - 1])) + "°" : "Giro desde el anterior: —", "Ángulos de un triángulo: suman 180°"]);
+        metricas(["Baluartes: " + puestos.length + " de 5", "Una vuelta completa: 360°", fase === "colocar" && fantasma.visible ? "Giro: " + Math.round(dif(angFant, puestos[puestos.length - 1])) + "°" : "Giro: —", ...(fase === "colocar" ? [] : ["Un triángulo suma 180°"])]);
       }
       function mover(x, y) {
         if (!arrastre) return; const p = enPlano(x, y); if (!p) return;
@@ -1630,7 +1746,7 @@
       }
       poner(ANG0);
       return {
-        nombre: "La ciudadela de Jaca", grupo: g, marco: { ancho: 8.6, alto: 4.6, cy: 0 }, fondo: "cenital",
+        nombre: "La ciudadela de Jaca", grupo: g, obra: true, marco: { ancho: 5.2, alto: 5.2, cy: 0.05 }, fondo: "cenital",
         pistas: ["Haz pinza junto a la muralla, no en el centro, y gira la mano alrededor del centro: el sector azul y su número te dicen cuántos grados giras. Al soltar, se coloca el baluarte. Si te equivocas, haz pinza en el centro para quitar el último.", "Una vuelta son 360° y hay 5 baluartes: 360° : 5. Para las preguntas: los tres ángulos de un triángulo suman 180°; agudo es menos de 90° y obtuso, entre 90° y 180°."],
         contexto: { epoca: "Edad Moderna · finales del siglo XVI", titulo: "Una fortaleza de cinco puntas",
           texto: "<p>Con la artillería, las murallas altas y rectas de los castillos medievales dejaron de servir: los cañones las derribaban. Los ingenieros diseñaron fortalezas más bajas, con <strong>baluartes</strong> en punta repartidos con geometría, para poder defender todos los lados.</p><p>La <strong>ciudadela de Jaca</strong> (Huesca), mandada construir por Felipe II a finales del siglo XVI, tiene planta de <strong>pentágono regular</strong>: cinco baluartes iguales, repartidos alrededor del centro.</p><p class=\"reto\"><strong>Tu reto:</strong> coloca los cinco baluartes a la misma distancia unos de otros, girando alrededor del centro. Después descubre, con los triángulos que salen desde el centro, cuánto miden los ángulos del pentágono y de qué tipo son.</p>" },
@@ -1638,14 +1754,13 @@
         entrar() {
           etiqueta("centro", "", () => [0, -0.25, 0.3]);
           etiqueta("baluarte", "geo", () => [0, R + 0.85, 0.3]);
-          tabsN3.etiquetas();
           const eGiro = etiqueta("", "agua", () => { if (fase !== "colocar" || !fantasma.visible) return null; const base = puestos[puestos.length - 1], gi = Math.round(dif(angFant, base)), r = THREE.MathUtils.degToRad(base + gi / 2); eGiro.texto = "giro: " + gi + "°"; return [Math.cos(r) * 1.0, Math.sin(r) * 1.0, 0.4]; });
           etiqueta("72°", "geo", () => (triN3 && fase !== "colocar" ? [(triN3[0][0] + triN3[1][0]) * 0.18, (triN3[0][1] + triN3[1][1]) * 0.18, 0.4] : null));
-          if (fase === "colocar") evaluar(); else { refrescar(); if (fase === "pregunta") estado(PREG_N3[qN3].txt + " Haz pinza sobre una tablilla.", "status-warn", "n3-q-ini"); }
+          if (fase === "colocar") evaluar(); else refrescar();
+          mostrarRetoN3();
         },
         alternativos() { construirAltN3(); },
         down(x, y) {
-          if (fase === "pregunta") { const i = tabsN3.tocar(x, y); if (i !== null) responder(i); return false; }
           if (fase !== "colocar") return false;
           const p = enPlano(x, y); if (!p) return false;
           const d = Math.hypot(p.x, p.y);
@@ -1685,7 +1800,6 @@
       const dirA = () => THREE.MathUtils.degToRad(angA), dirB = () => THREE.MathUtils.degToRad(180 - angB);
       const C = (() => { const ra = THREE.MathUtils.degToRad(AA), rb = THREE.MathUtils.degToRad(180 - AB); const s = (Bp[0] - A[0]) * Math.sin(rb) / Math.sin(rb - ra); return [A[0] + s * Math.cos(ra), A[1] + s * Math.sin(ra), s]; })();
       const AC = C[2] * KM;
-      const tabsN4 = tablillasP(g, 3, 3.5, 3.6, 0.62, 1.4);
       // Compás de puntas abierto como un tramo de la escala (2 km), que se «camina» de A a la cumbre
       const PASO_N4 = 2 / KM, N_PASOS4 = Math.ceil(AC / 2);
       const tramosN4 = new THREE.Group(); g.add(tramosN4);
@@ -1693,15 +1807,30 @@
       let pasosN4 = 0, respN4 = [];
       const OPC_CUMBRE = barajar([["48°", null], ["132°", "132° = 62° + 70°. Los tres ángulos suman 180°: falta restar, 180° − 132°."], ["58°", "Revisa la resta: 180° − 62° − 70°."]]);
       const OPC_DIST = () => barajar([["Unos " + Math.round(AC) + " km", null], [N_PASOS4 + " km", "Has contado los pasos, pero cada paso del compás mide 2 km. Multiplica."], ["Unos " + Math.round(AC * 2) + " km", "Demasiado: has contado cada paso como si fueran 4 km. Cada tramo de la escala mide 2 km."]]);
+      // v3.19 · Compás de puntas, como el de la Edad Media: empieza sobre un tramo de la escala, para tomar su medida, y después «camina» hacia la cumbre
+      const matPuntas = TX.mat("laton", { color: 0x8a6428, rugosidad: 0.35, metal: 0.85, relieve: 0.5 }), puntas = new THREE.Group(); puntas.visible = false; g.add(puntas);
+      for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.006, Math.hypot(PASO_N4 / 2, 0.8), 12), matPuntas); b.position.set((s * PASO_N4) / 4, 0.4, 0); b.rotation.z = s * Math.atan2(PASO_N4 / 2, 0.8); puntas.add(b); }
+      { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 24), matPuntas); b.rotation.x = Math.PI / 2; b.position.y = 0.8; puntas.add(b); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.16, 12), matPuntas); c.position.y = 0.92; puntas.add(c); }
+      function situarPuntas() {                         // paso 0: sobre el primer tramo de la escala
+        puntas.visible = fase === "medir" || fase === "distancia" || fase === "hecho";
+        if (!pasosN4) { puntas.position.set(-2.5 + PASO_N4 / 2, MCY - MH / 2 + 0.28, 0.16); puntas.rotation.z = 0; return; }
+        const d = new THREE.Vector3(C[0] - A[0], C[1] - A[1], 0).normalize(); puntas.position.set(A[0], A[1], 0.16).addScaledVector(d, (pasosN4 - 0.5) * PASO_N4); puntas.rotation.z = Math.atan2(d.y, d.x) + Math.PI;   // la cabeza queda hacia dentro del triángulo
+      }
+      function mostrarRetoN4() {
+        if (actual !== 3) return;
+        if (fase === "cumbre") ponerReto("El triángulo tiene un ángulo de 62° y otro de 70°. ¿Cuánto mide el ángulo de la cumbre?", respN4, responder);
+        else if (fase === "distancia") ponerReto("¿Cuántos kilómetros hay, más o menos, de A a la cumbre?", respN4, responder);
+        else ponerReto({ angulos: "Señala la cumbre: haz pinza sobre cada esfera naranja y gira el rayo a 62° en A y a 70° en B.", medir: "Mide la distancia de A a la cumbre: haz pinza sobre el mapa para dar pasos de 2 km con el compás de puntas.", hecho: "Con un lado y dos ángulos se puede dibujar todo el triángulo y medirlo." }[fase], []);
+      }
       function darPasoN4() {
         if (fase !== "medir" || pasosN4 >= N_PASOS4) return;
         const d = new THREE.Vector3(C[0] - A[0], C[1] - A[1], 0).normalize(), a0 = new THREE.Vector3(A[0], A[1], 0.09).addScaledVector(d, pasosN4 * PASO_N4);
         const t = new THREE.Mesh(new THREE.PlaneGeometry(PASO_N4, 0.06), matT4[pasosN4 % 2]); t.renderOrder = 8; t.position.copy(a0).addScaledVector(d, PASO_N4 / 2); t.rotation.z = Math.atan2(d.y, d.x); tramosN4.add(t);
-        pasosN4++;
-        if (pasosN4 < N_PASOS4) estado("Paso " + pasosN4 + " del compás: " + pasosN4 * 2 + " km. Todavía no llegas a la cumbre: da otro paso.", "status-warn", "n4-paso" + pasosN4);
+        pasosN4++; situarPuntas();
+        if (pasosN4 < N_PASOS4) estado("Paso " + pasosN4 + " del compás. Todavía no llegas a la cumbre: da otro paso.", "status-warn", "n4-paso" + pasosN4);
         else {
-          fase = "distancia"; respN4 = OPC_DIST(); tabsN4.poner(respN4); reAltN4();
-          estado("Con el paso " + pasosN4 + " el compás llega a la cumbre (y se pasa un poquito). Cada paso mide 2 km. ¿Cuántos kilómetros hay, más o menos, de A a la cumbre? Haz pinza sobre una tablilla.", "status-ok", "n4-dist");
+          fase = "distancia"; respN4 = OPC_DIST(); mostrarRetoN4();
+          estado("Con el paso " + pasosN4 + " el compás llega a la cumbre (y se pasa un poquito). Cada paso mide 2 km.", "status-ok", "n4-dist");
         }
         refrescar();
       }
@@ -1720,12 +1849,12 @@
         dibujar();
         if (actual !== 3) return;
         if (fase === "angulos" && angA === AA && angB === AB) {
-          fase = "cumbre"; respN4 = OPC_CUMBRE; tabsN4.poner(respN4); reAltN4();
+          fase = "cumbre"; respN4 = OPC_CUMBRE; mostrarRetoN4();
           const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(A[0], A[1]), new THREE.Vector2(Bp[0], Bp[1]), new THREE.Vector2(C[0], C[1])])), new THREE.MeshBasicMaterial({ color: 0x166534, transparent: true, opacity: 0.18 }));
           m.position.z = 0.03; triangulo.add(m);
           const pico = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 24), TX.mat("caliza", { color: 0x8a8f9a })); pico.rotation.x = Math.PI / 2; pico.position.set(C[0], C[1], 0.15); triangulo.add(pico);
-          estado("¡Los dos rayos se cortan en la cumbre! Ya tienes un triángulo: A, B y la cumbre. Conoces dos de sus ángulos: 62° en A y 70° en B. Si los tres ángulos de un triángulo suman 180°, ¿cuánto mide el ángulo de la cumbre? Haz pinza sobre una tablilla.", "status-ok", "n4-cumbre");
-        } else if (fase === "angulos") estado("Orienta los dos rayos con los ángulos medidos: " + AA + "° en A y " + AB + "° en B. Ahora: A = " + angA + "°, B = " + angB + "°.", "status-warn", "n4-" + angA + "-" + angB);
+          estado("¡Los dos rayos se cortan en la cumbre! A, B y la cumbre forman un triángulo.", "status-ok", "n4-cumbre");
+        } else if (fase === "angulos") estado("Ahora: A = " + angA + "°, B = " + angB + "°.", "status-warn", "n4-" + angA + "-" + angB);
         refrescar();
       }
       function responder(i) {
@@ -1733,46 +1862,42 @@
         const mal = respN4[i][1];
         if (mal) { estado(mal, "status-error", "n4-mal-" + fase + "-" + i); return; }
         if (fase === "cumbre") {
-          fase = "medir"; tabsN4.ocultar(); reAltN4();
-          estado("¡Correcto! 180° − 62° − 70° = 48°. Ahora mide la distancia de A a la cumbre con el compás de puntas, abierto como un tramo de la escala (2 km): haz pinza sobre el mapa para dar un paso desde A, y repite.", "status-ok", "n4-medir");
+          fase = "medir"; situarPuntas(); mostrarRetoN4();
+          estado("¡Correcto! 180° − 62° − 70° = 48°. El compás de puntas ya está abierto como un tramo de la escala: 2 km.", "status-ok", "n4-medir");
           return;
         }
-        hecho = true; fase = "hecho"; tabsN4.ocultar(); reAltN4();
+        hecho = true; fase = "hecho"; mostrarRetoN4();
         completar(3, "¡Bien medido! De A a la cumbre hay unos " + fmt(AC, 1) + " km. Sin recorrerlo, solo con una base medida y dos ángulos: así trabajaron Jorge Juan y Antonio de Ulloa con una cadena de triángulos.");
       }
-      function reAltN4() { if (actual !== 3) return; alternativos.replaceChildren(); construirAltN4(); }
       function construirAltN4() {
-        ctrlA = filaRango("Ángulo en A (°)", 10, 120, 1, angA, (v) => { if (fase === "angulos") poner("A", v); }, (v) => v + " grados");
-        ctrlB = filaRango("Ángulo en B (°)", 10, 120, 1, angB, (v) => { if (fase === "angulos") poner("B", v); }, (v) => v + " grados");
-        if (fase === "medir") filaBotones([["Dar un paso con el compás (2 km)", darPasoN4]]);
-        if (fase === "cumbre" || fase === "distancia") filaBotones(respN4.map((o, i) => [o[0], () => responder(i)]));
+        ctrlA = filaRango("Ángulo en A (°)", 10, 120, 1, angA, (v) => { if (fase === "angulos") poner("A", v); }, (v) => v + " grados", () => fase === "angulos");
+        ctrlB = filaRango("Ángulo en B (°)", 10, 120, 1, angB, (v) => { if (fase === "angulos") poner("B", v); }, (v) => v + " grados", () => fase === "angulos");
+        filaBotones([["Dar un paso con el compás (2 km)", darPasoN4]], () => fase === "medir");
       }
       function refrescar() {
         if (actual !== 3) return;
-        metricas(["Base medida AB: 10 km", "Ángulo en A: " + angA + "° (medido: " + AA + "°) · en B: " + angB + "° (medido: " + AB + "°)", "Ángulos de un triángulo: suman 180°", "Compás: " + pasosN4 + " paso" + (pasosN4 === 1 ? "" : "s") + " de 2 km"]);
+        metricas(["Base AB: 10 km", "Ángulo en A: " + angA + "°", "Ángulo en B: " + angB + "°", fase === "angulos" || fase === "cumbre" ? "Un triángulo suma 180°" : "Pasos de 2 km: " + pasosN4]);
       }
       dibujar();
       function rayoDe(x, y) { const p = enPlano(x, y); return p; }
       return {
-        nombre: "La expedición al meridiano", grupo: g, marco: { ancho: 8.4, alto: 4.5, cy: MCY }, fondo: "andes",
+        nombre: "La expedición al meridiano", grupo: g, obra: true, marco: { ancho: 6.0, alto: 4.4, cy: MCY }, fondo: "andes",
         pistas: ["Haz pinza sobre una esfera naranja, la del rayo A o la del rayo B, y gira la mano alrededor de su punto: el A debe marcar 62° y el B, 70°.", "Ángulo de la cumbre: 180° menos los otros dos. Para medir, da pasos con el compás (haz pinza sobre el mapa): cada paso mide 2 km, como un tramo de la escala."],
         contexto: { epoca: "Siglo XVIII · 1735-1744", titulo: "Medir la Tierra con triángulos",
           texto: "<p>En el siglo XVIII los científicos discutían si la Tierra era una esfera perfecta o estaba achatada por los polos. Para saberlo, una expedición viajó a los Andes, cerca de Quito, a medir la longitud de un grado de meridiano. En ella participaron los marinos españoles <strong>Jorge Juan</strong> y <strong>Antonio de Ulloa</strong>.</p><p>No podían medir todo con cuerdas. Midieron con mucho cuidado una <strong>base</strong> y, desde sus dos extremos, los ángulos hacia picos lejanos. Con una cadena de triángulos calcularon distancias sin recorrerlas: es la <strong>triangulación</strong>. El resultado confirmó que la Tierra está achatada por los polos.</p><p class=\"reto\"><strong>Tu reto:</strong> orienta los dos rayos con los ángulos medidos, calcula el ángulo de la cumbre y mide la distancia de A a la cumbre con el compás y la escala.</p>" },
         agarres() { return fase === "angulos" ? [[asaA.position.x, asaA.position.y, 0.2], [asaB.position.x, asaB.position.y, 0.2]] : []; },
         nota: "Entre 1735 y 1744, cerca de Quito, una expedición midió un grado de meridiano con una cadena de triángulos. Participaron los marinos españoles Jorge Juan y Antonio de Ulloa.",
         entrar() {
-          etiqueta("A", "geo", () => [A[0] - 0.2, A[1] - 0.25, 0.2]); etiqueta("B", "geo", () => [Bp[0] + 0.2, Bp[1] - 0.25, 0.2]);
-          etiqueta("base: 10 km", "", () => [(A[0] + Bp[0]) / 2, A[1] - 0.3, 0.2]);
+          etiqueta("A", "geo", () => [A[0] - 0.28, A[1] + 0.08, 0.2]); etiqueta("B", "geo", () => [Bp[0] + 0.28, Bp[1] + 0.08, 0.2]);
+          etiqueta("base: 10 km", "", () => [(A[0] + Bp[0]) / 2, A[1] + 0.17, 0.2]);
           etiqueta("cumbre", "geo", () => (fase !== "angulos" ? [C[0], C[1] + 0.4, 0.2] : null));
-          etiqueta("escala: 0 - 2 - 4 - 6 - 8 - 10 km", "", () => [-2.5 + 5 / KM, MCY - MH / 2 + 0.5, 0.1]);
-          tabsN4.etiquetas();
-          poner("A", angA);
-          if (fase === "angulos") estado("Queremos saber a qué distancia está la cumbre sin ir hasta ella. Desde A y desde B, separados 10 km, se midieron los ángulos hacia la cumbre: 62° y 70°. Haz pinza sobre la esfera naranja de cada rayo y gíralo hasta su ángulo.", "status-warn", "n4-ini");
-          else if (fase === "medir") estado("Haz pinza sobre el mapa para dar pasos de 2 km con el compás, desde A hacia la cumbre.", "status-warn", "n4-medir-ini");
+          etiqueta("cada tramo: 2 km", "", () => [1.3, MCY - MH / 2 + 0.06, 0.1]);
+          poner("A", angA); situarPuntas(); mostrarRetoN4();
+          if (fase === "angulos") estado("¿A qué distancia está la cumbre? Lo sabrás sin ir hasta ella.", "status-warn", "n4-ini");
+          else if (fase === "medir") estado("Cuenta los pasos desde A hasta la cumbre.", "status-warn", "n4-medir-ini");
         },
         alternativos() { construirAltN4(); },
         down(x, y) {
-          if (fase === "cumbre" || fase === "distancia") { const i = tabsN4.tocar(x, y); if (i !== null) responder(i); return false; }
           if (fase === "medir") { if (rayo(x, y).intersectObject(mapa, false)[0]) darPasoN4(); return false; }
           if (fase !== "angulos") return false;
           const p = rayoDe(x, y); if (!p) return false;
@@ -1799,16 +1924,16 @@
       const g = new THREE.Group();
       g.add(suelo(9));
       const MOD = 0.028, ZG = 0.25;                         // módulo de los dientes
-      const matMadera = TX.mat("madera", { color: 0x7a5232, rugosidad: 0.8, relieve: 2 }), matPiedra = TX.mat("granito", { color: 0xb8b0a0, rugosidad: 0.85, relieve: 3 });
+      const matMadera = TX.mat("madera", { color: 0xd6a878, rugosidad: 0.8, relieve: 1 }), matDientes = TX.mat("madera", { color: 0xe2b68a, rugosidad: 0.8, relieve: 0.8, rep: 0.3 }), matPiedra = TX.mat("granito", { color: 0xb8b0a0, rugosidad: 0.85, relieve: 3 });
       function engranaje(n) {
         const r = n * MOD, s = new THREE.Shape(), dientes = n, h = 0.07;
         for (let i = 0; i < dientes * 4; i++) { const a = (i / (dientes * 4)) * Math.PI * 2, rr = i % 4 === 1 || i % 4 === 2 ? r + h : r - h * 0.4; i ? s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
         s.closePath(); const agujero = new THREE.Path(); agujero.absarc(0, 0, Math.min(0.08, r * 0.3), 0, Math.PI * 2, true); s.holes.push(agujero);
         const geo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 6 }); geo.translate(0, 0, -0.06);
-        return new THREE.Mesh(geo, matMadera);
+        return new THREE.Mesh(geo, matDientes);
       }
       // Rueda hidráulica de paletas
-      const RX = -1.75, RY = 1.55, RR = 1.05;
+      const RX = -1.75, RY = 1.62, RR = 1.36;   // v3.19: la rueda hidráulica es mayor que la dentada, para que se vean las dos
       const rueda = new THREE.Group(); rueda.position.set(RX, RY, -0.35);
       rueda.add(new THREE.Mesh(new THREE.TorusGeometry(RR, 0.06, 10, 48), matMadera));
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, rayoR = caja(RR, 0.06, 0.06, matMadera); rayoR.position.set(Math.cos(a) * RR / 2, Math.sin(a) * RR / 2, 0); rayoR.rotation.z = a; rueda.add(rayoR); const pal = caja(0.34, 0.08, 0.5, matMadera); pal.position.set(Math.cos(a) * RR, Math.sin(a) * RR, 0); pal.rotation.z = a; rueda.add(pal); }
@@ -1825,30 +1950,34 @@
       const grande = engranaje(N1D); grande.position.set(RX, RY, ZG); g.add(grande);
       const OPCN = [8, 10, 20, 40];
       let n2 = 20, pinon = null, apertura = 0, fase = "agua", hecho = false, arrastre = null, angR = 0, ctrlA = null, ctrlN = null, respN5 = [], tCuenta = 0;
-      const tabsN5 = tablillasP(g, 3, 3.3, 3.5, 0.62, 1.3);
       const OPC_N5 = barajar([["10 dientes", null], ["160 dientes", "40 × 4 = 160 daría una rueda enorme, y el molino iría más despacio, no más deprisa."], ["4 dientes", "4 son las vueltas que debe dar el molino, no los dientes. Reparte los 40 dientes de la grande en 4 vueltas."]]);
+      // v3.19 · Trabajador del ingenio con las cañas cortadas y un haz atado, a tamaño real
+      const canero = figura("canero", g, 3.0, 0.75);
+      function mostrarRetoN5() {
+        if (actual !== 4) return;
+        if (fase === "calcular") ponerReto("El molino debe dar 4 vueltas por cada vuelta de la rueda grande, que tiene 40 dientes. ¿Cuántos dientes necesita la rueda pequeña?", respN5, responderN5);
+        else ponerReto({ agua: "Pon en marcha el ingenio: haz pinza sobre la compuerta y súbela del todo.", engranaje: "Comprueba tu cálculo: haz pinza sobre la rueda pequeña y sube o baja la mano para cambiarla.", hecho: "Cuantos menos dientes tiene la rueda pequeña, más vueltas da." }[fase], []);
+      }
       function responderN5(i) {
         if (fase !== "calcular" || !respN5[i]) return;
         const mal = respN5[i][1];
         if (mal) { estado(mal, "status-error", "n5-mal-" + i); return; }
-        fase = "engranaje"; tabsN5.ocultar(); reAltN5();
-        estado("¡Bien pensado! 40 : 4 = 10. Ahora compruébalo: haz pinza sobre la rueda dentada pequeña y sube o baja la mano para cambiarla por la de 10 dientes. Mira el contador de vueltas.", "status-ok", "n5-comprobar");
+        fase = "engranaje"; mostrarRetoN5();
+        estado("¡Bien pensado! 40 : 4 = 10. Mira cómo cambian las vueltas.", "status-ok", "n5-comprobar");
       }
-      function reAltN5() { if (actual !== 4) return; alternativos.replaceChildren(); construirAltN5(); }
       function construirAltN5() {
-        ctrlA = filaRango("Compuerta abierta (%)", 0, 100, 5, Math.round(apertura * 100), (v) => ponerAgua(v / 100), (v) => v + " por ciento");
-        ctrlN = filaRango("Dientes de la rueda pequeña (1 = 8, 2 = 10, 3 = 20, 4 = 40)", 1, 4, 1, OPCN.indexOf(n2) + 1, (v) => { if (fase === "engranaje") ponerN(v - 1); }, (v) => OPCN[v - 1] + " dientes");
-        if (fase === "calcular") filaBotones(respN5.map((o, i) => [o[0], () => responderN5(i)]));
+        ctrlA = filaRango("Compuerta abierta (%)", 0, 100, 5, Math.round(apertura * 100), (v) => ponerAgua(v / 100), (v) => v + " por ciento", () => fase === "agua");
+        ctrlN = filaRango("Dientes de la rueda pequeña (1 = 8, 2 = 10, 3 = 20, 4 = 40)", 1, 4, 1, OPCN.indexOf(n2) + 1, (v) => { if (fase === "engranaje") ponerN(v - 1); }, (v) => OPCN[v - 1] + " dientes", () => fase === "engranaje");
       }
       const muela = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.3, 48), matPiedra); muela.rotation.x = Math.PI / 2;
       const marcaMuela = caja(0.5, 0.06, 0.32, new THREE.MeshStandardMaterial({ color: 0x5a4a3a })); muela.add(marcaMuela); marcaMuela.rotation.x = -Math.PI / 2; marcaMuela.position.set(0.22, 0, 0);
       const ejeM = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 10), matMadera); ejeM.rotation.z = Math.PI / 2;
-      const bancada = caja(1.4, 0.5, 0.9, TX.mat("caliza", { color: 0xd8ccb0, relieve: 2 }));
+      const bancada = caja(1.4, 1.07, 0.9, TX.mat("caliza", { color: 0xd8ccb0, relieve: 2 }));
       g.add(muela, ejeM, bancada);
       function colocarPinon() {
         if (pinon) { g.remove(pinon); pinon.geometry.dispose(); }
         pinon = engranaje(n2); const x = RX + N1D * MOD + n2 * MOD + 0.04; pinon.position.set(x, RY, ZG); g.add(pinon);
-        const xm = 1.75; muela.position.set(xm, RY, ZG); bancada.position.set(xm, RY - 0.8, ZG);
+        const xm = 1.75; muela.position.set(xm, RY, ZG); bancada.position.set(xm, 0.535, ZG);
         ejeM.scale.set(1, xm - x, 1); ejeM.position.set((x + xm) / 2, RY, ZG);
         ctrlN && ctrlN.poner(OPCN.indexOf(n2) + 1);
       }
@@ -1859,29 +1988,29 @@
         ctrlA && ctrlA.poner(Math.round(apertura * 100));
         if (actual !== 4) return;
         if (fase === "agua" && apertura === 1) {
-          fase = "calcular"; respN5 = OPC_N5; tabsN5.poner(respN5); reAltN5();
-          estado("¡El agua mueve la rueda! La rueda dentada grande tiene 40 dientes. Cada diente empuja un diente de la rueda pequeña, que mueve el molino. El molino debe dar 4 vueltas por cada vuelta de la rueda grande. ¿Cuántos dientes debe tener la rueda pequeña? Haz pinza sobre una tablilla.", "status-ok", "n5-calcular");
+          fase = "calcular"; respN5 = OPC_N5; mostrarRetoN5();
+          estado("¡El agua mueve la rueda! Cada diente de la rueda grande empuja un diente de la pequeña, que mueve el molino.", "status-ok", "n5-calcular");
         }
-        else if (fase === "agua") estado("Haz pinza sobre la compuerta de la acequia y súbela para que el agua caiga sobre la rueda.", "status-warn", "n5-agua");
+        else if (fase === "agua") estado("Sigue subiendo la compuerta: el agua tiene que caer sobre la rueda.", "status-warn", "n5-agua");
         refrescar();
       }
       function ponerN(i) {
         n2 = OPCN[clamp(i, 0, OPCN.length - 1)]; colocarPinon();
         if (actual !== 4) return;
         if (fase === "engranaje") {
-          if (vueltas() === 4) { hecho = true; fase = "hecho"; completar(4, "¡Molino a punto! 40 dientes : 10 dientes = 4. Por cada vuelta de la rueda, el molino da 4 vueltas. Después, la caña molida se prensaba y el jugo se cocía en calderas hasta hacer azúcar."); abrirPanel("panel-final"); }
-          else estado("Con " + n2 + " dientes, el molino da 40 : " + n2 + " = " + fmt(vueltas(), 1) + " vueltas por cada vuelta de la rueda. Necesitamos 4: cambia a la de 10 dientes.", "status-warn", "n5-n" + n2);
+          if (vueltas() === 4) { hecho = true; fase = "hecho"; mostrarRetoN5(); completar(4, "¡Molino a punto! 40 dientes : 10 dientes = 4. Por cada vuelta de la rueda, el molino da 4 vueltas. Después, la caña molida se prensaba y el jugo se cocía en calderas hasta hacer azúcar."); abrirPanel("panel-final"); }
+          else estado("Con " + n2 + " dientes, el molino da 40 : " + n2 + " = " + fmt(vueltas(), 1) + " vueltas por cada vuelta de la rueda. Necesitamos 4.", "status-warn", "n5-n" + n2);
         }
         refrescar();
       }
       function refrescar() {
         if (actual !== 4) return;
         const vR = angR / (Math.PI * 2), vM = vR * vueltas();
-        metricas(["Compuerta: " + Math.round(apertura * 100) + " % abierta", "Rueda dentada grande: 40 dientes · pequeña: " + n2, "Vueltas de la rueda grande: " + fmt(vR, 1), "Vueltas del molino: " + fmt(vM, 1)]);
+        metricas(["Rueda grande: 40 dientes", "Rueda pequeña: " + n2 + " dientes", "Vueltas de la grande: " + fmt(vR, 1), "Vueltas del molino: " + fmt(vM, 1)]);
       }
       colocarPinon();
       return {
-        nombre: "El ingenio de azúcar", grupo: g, marco: { ancho: 8.4, alto: 4.4, cy: 1.75 }, fondo: "canaveral",
+        nombre: "El ingenio de azúcar", grupo: g, obra: true, marco: { ancho: 7.3, alto: 4.55, cx: 0.25, cy: 1.95 }, fondo: "canaveral",
         pistas: ["Primero haz pinza sobre la compuerta de la acequia y súbela del todo para que el agua mueva la rueda.", "En una vuelta, la rueda grande empuja sus 40 dientes. Si la pequeña tiene n dientes, da 40 : n vueltas. ¿Qué número cabe 4 veces en 40? Después cambia la rueda pequeña y mira el contador."],
         contexto: { epoca: "Canarias · siglo XVI", titulo: "El azúcar de las islas",
           texto: "<p>Tras la conquista, en Gran Canaria, Tenerife, La Palma y La Gomera se plantó caña de azúcar y se construyeron decenas de <strong>ingenios</strong> para fabricar azúcar, que se vendía en Europa. En ellos trabajaban personas especializadas y también personas esclavizadas.</p><p>La mayoría de los ingenios usaba la fuerza del agua: una <strong>rueda hidráulica</strong> movía unas <strong>ruedas dentadas</strong>, y estas hacían girar el molino que trituraba la caña. Con ruedas de distinto número de dientes se conseguía que el molino girara más deprisa que la rueda: es una relación de <strong>proporcionalidad</strong>.</p><p class=\"reto\"><strong>Tu reto:</strong> abre la compuerta para mover la rueda. Después calcula cuántos dientes debe tener la rueda pequeña para que el molino dé 4 vueltas por cada vuelta de la rueda grande, y compruébalo.</p>" },
@@ -1889,17 +2018,16 @@
 
         nota: "Siglo XVI: en Gran Canaria, Tenerife, La Palma y La Gomera hubo decenas de ingenios. La mayoría usaba la fuerza del agua. Modelo simplificado.",
         entrar() {
-          etiqueta("compuerta", "", () => [RX + 0.05, RY + RR + 1.15 + apertura * 0.45, 0]);
-          etiqueta("rueda hidráulica", "", () => [RX - 0.4, RY - RR - 0.25, 0]);
+          etiqueta("compuerta", "", () => [RX + 0.85, RY + RR + 0.75, 0]);
+          etiqueta("rueda hidráulica", "", () => [RX - 0.5, 0.12, 0]);
           etiqueta("rueda dentada: 40 dientes", "geo", () => [RX, RY + N1D * MOD + 0.3, ZG]);
           etiqueta("molino", "geo", () => [1.75, RY + 0.85, ZG]);
-          tabsN5.etiquetas();
-          if (fase === "agua") { ponerAgua(apertura); estado("En el ingenio, la fuerza del agua mueve el molino que tritura la caña. Haz pinza sobre la compuerta de la acequia y súbela del todo para que el agua caiga sobre la rueda.", "status-warn", "n5-agua"); }
-          else { refrescar(); if (fase === "calcular") estado("El molino debe dar 4 vueltas por cada vuelta de la rueda grande (40 dientes). ¿Cuántos dientes debe tener la pequeña?", "status-warn", "n5-calcular-ini"); }
+          if (fase === "agua") { ponerAgua(apertura); estado("En el ingenio, la fuerza del agua mueve el molino que tritura la caña.", "status-warn", "n5-ini"); }
+          else refrescar();
+          canero.cargar(); mostrarRetoN5();
         },
         alternativos() { construirAltN5(); },
         down(x, y) {
-          if (fase === "calcular") { const i = tabsN5.tocar(x, y); if (i !== null) responderN5(i); return false; }
           const p = enPlano(x, y); if (!p) return false;
           if (fase === "agua" && Math.hypot(p.x - compuerta.position.x, p.y - compuerta.position.y) < 0.6) { arrastre = { tipo: "agua", py: p.y, v0: apertura }; return true; }
           if (fase === "engranaje" && Math.hypot(p.x - pinon.position.x, p.y - pinon.position.y) < 0.7) { arrastre = { tipo: "n", py: p.y, i0: OPCN.indexOf(n2) }; return true; }
@@ -1990,6 +2118,7 @@
       actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
+      montarObra(!!etapa.obra);
       limpiarEtiquetas();
       alternativos.replaceChildren();
       etapa.alternativos();
@@ -2276,10 +2405,13 @@
       `<h3>Canarias, escala hacia el Atlántico</h3><p>En agosto de 1492, la flota de Cristóbal Colón se detuvo en Gran Canaria y en La Gomera antes de cruzar el océano. Allí se reparó el timón de la Pinta y una de las carabelas cambió sus velas: de <strong>latinas</strong> (triangulares) a <strong>redondas</strong> (cuadradas o rectangulares).</p>
        <h3>¿Por qué cambiar las velas?</h3><p>Las velas latinas permiten navegar con viento de costado. Para cruzar el océano con los vientos alisios, que soplan casi siempre desde el nordeste, convenían velas redondas, que reciben el viento por detrás.</p>
        <h3>Las cuentas de la tela</h3><p>Un triángulo es la mitad de un rectángulo con la misma base y la misma altura: área del triángulo = base × altura : 2; área del rectángulo = base × altura.</p>
+       <h3>¿Quién reparaba los barcos?</h3><p>Los <strong>carpinteros de ribera</strong> construían y arreglaban los barcos, también en Canarias. Los <strong>calafates</strong> cerraban las costuras entre las tablas: metían estopa, con hierros y un mazo, y las cubrían con pez o brea para que no entrara el agua. El calafate de la escena lleva el mazo y tiene al lado el cubo de brea. Está dibujado a la misma escala que el barco: así puedes imaginar su tamaño.</p>
+       <p class="fuente">Lobo Cabrera, M. (1985), «Construcciones y reparaciones navales en Canarias en los siglos XVI y XVII», <em>Anuario de Estudios Atlánticos</em>, 31, 345-375 · Chaín-Navarro, C., Sánchez-Baena, J. J. y Hoces-García, A. (2023), «Técnica, cultura y patrimonio marítimo», <em>Arbor</em>, 199(807), a695, https://doi.org/10.3989/arbor.2023.807009 · Fernández Duro, C. (1892-1893), «La vida en las carabelas de Colón», <em>El Centenario</em>, III (el bonete rojo). El resto de la ropa es una recreación.</p>
        <p class="fuente">Diario del primer viaje, en el resumen de Bartolomé de las Casas (texto en Early Modern Spain, King's College London). Las ediciones no coinciden en qué carabela cambió las velas: unas dicen la Niña y otras la Pinta. Las medidas de la vela de la actividad son inventadas.</p>`,
       `<h3>Dibujar la profundidad</h3><p>En el Renacimiento, artistas italianos como Filippo Brunelleschi y Leon Battista Alberti idearon un método para pintar el espacio como lo ven nuestros ojos: la <strong>perspectiva lineal</strong>.</p>
        <h3>El punto de fuga</h3><p>Las rectas que se alejan de nosotros parecen juntarse en un punto, el <strong>punto de fuga</strong>, que está en la línea del horizonte, a la altura de los ojos. Las rectas paralelas al cuadro siguen paralelas. Por eso las baldosas iguales se ven más pequeñas cuanto más lejos están: sus formas son <strong>semejantes</strong>.</p>
-       <p class="fuente">Alberti, L. B. (1435). <em>De pictura</em> (libro I: el pavimento en perspectiva). El cuadro de la actividad es un modelo.</p>`,
+       <h3>Las personas del cuadro</h3><p>Alberti dividía la altura de una persona en tres partes, los <strong>brazos</strong>, y con esa medida trazaba las baldosas. Mira a las cuatro personas de la plaza: todas miden casi lo mismo y pisan el mismo suelo. Por eso sus ojos quedan en la línea del horizonte, estén cerca o lejos; lo que cambia es dónde tienen los pies.</p>
+       <p class="fuente">Alberti, L. B. (1435). <em>De pictura</em> (libro I: el pavimento en perspectiva y la altura del punto central) · García, M. (2024), «Literatura y práctica de la pintura», <em>Aisthesis</em>, 75, 110-123, https://doi.org/10.7764/Aisth.75.6. El cuadro de la actividad es un modelo; la mano del pintor y la ropa de las personas son una recreación.</p>`,
       `<h3>Fortalezas contra la artillería</h3><p>Con los cañones, las murallas altas dejaron de ser seguras. En la Edad Moderna se construyeron fortalezas bajas con <strong>baluartes</strong> en punta en cada esquina, para disparar a lo largo de los muros y no dejar zonas sin defensa.</p>
        <h3>La ciudadela de Jaca</h3><p>Felipe II mandó construirla a finales del siglo XVI; la diseñó el ingeniero Tiburcio Spannocchi. Tiene planta de <strong>pentágono</strong> con un baluarte en cada vértice, como una estrella de cinco puntas.</p>
        <h3>El pentágono regular</h3><p>Tiene cinco lados iguales y cinco ángulos iguales. Desde el centro, la vuelta completa (360°) se reparte en cinco partes iguales, y al unir el centro con los vértices salen cinco triángulos iguales. En cualquier triángulo, los tres ángulos suman siempre 180°.</p>
@@ -2290,9 +2422,9 @@
        <p class="fuente">Ruiz Morales, M. (2011). La triangulación geodésica, entre Quito y Cuenca, de Jorge Juan y Antonio de Ulloa. <em>Revista de Historia Naval</em>, 113, supl. 15 · Juan, J. y Ulloa, A. de (1748). <em>Observaciones astronómicas y phísicas</em>. Los ángulos y la base de la actividad son inventados.</p>`,
       `<h3>El azúcar en Canarias</h3><p>Desde finales del siglo XV y durante el XVI, Canarias produjo azúcar para Europa. Hubo decenas de <strong>ingenios</strong> en Gran Canaria, Tenerife, La Palma y La Gomera. Los primeros ingenios azucareros del Atlántico están en la Lista Indicativa de España para el Patrimonio Mundial desde 2025.</p>
        <h3>Cómo funcionaba un ingenio</h3><p>El agua de una acequia se almacenaba en un depósito y caía sobre una gran <strong>rueda</strong>; la rueda movía el molino que trituraba la caña. Después, la caña se prensaba, el jugo se cocía en calderas de cobre y el azúcar se purgaba en <strong>formas cónicas de barro</strong>.</p>
-       <h3>Personas</h3><p>En los ingenios trabajaron maestros de azúcar, carpinteros, caldereros, moledores y purgadores, muchos de ellos portugueses. También trabajaron personas esclavizadas.</p>
+       <h3>Personas</h3><p>En los ingenios trabajaron maestros de azúcar, carpinteros, caldereros, moledores y purgadores, muchos de ellos portugueses. También trabajaron muchas personas <strong>esclavizadas</strong>, sin libertad: muchas procedían de África y algunas eran indígenas canarias. La caña cortada se ataba en haces y se llevaba al molino. El hombre de la escena representa a uno de esos trabajadores.</p>
        <h3>Ruedas dentadas</h3><p>Si una rueda de 30 dientes mueve otra de 15, la pequeña da 30 : 15 = 2 vueltas por cada vuelta de la grande: cuantos menos dientes tiene una rueda, más vueltas da. El número de vueltas es inversamente proporcional al número de dientes.</p>
-       <p class="fuente">Gambín García, M. (2008). Especialistas y trabajadores en el ingenio de azúcar de Agaete (1503-1504). <em>Revista de Historia Canaria</em>, 190, 69-82 · Viña Brito, A. (2006). La organización social del trabajo en los ingenios azucareros canarios (siglos XV-XVI). <em>En la España Medieval</em>, 29, 359-381 · RTVC (9-2-2026), candidatura «Primeros ingenios azucareros del Atlántico». El mecanismo de la actividad es un modelo simplificado.</p>`
+       <p class="fuente">Gambín García, M. (2008). Especialistas y trabajadores en el ingenio de azúcar de Agaete (1503-1504). <em>Revista de Historia Canaria</em>, 190, 69-82 · Viña Brito, A. (2006). La organización social del trabajo en los ingenios azucareros canarios (siglos XV-XVI). <em>En la España Medieval</em>, 29, 359-381 (la camisa y las alpargatas, p. 376) · Díaz Hernández, R. (1982). <em>El azúcar en Canarias (s. XVI-XVII)</em> (los haces de caña, p. 13, y el origen de los trabajadores, p. 15) · RTVC (9-2-2026), candidatura «Primeros ingenios azucareros del Atlántico». El mecanismo de la actividad es un modelo simplificado y la figura es una recreación.</p>`
     ];
     let focoPrevio = null;
     // v3.14: el panel se abre por el principio (antes el foco iba al botón final y, en pantallas pequeñas, el texto empezaba por el final)
