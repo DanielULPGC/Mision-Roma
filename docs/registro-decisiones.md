@@ -109,3 +109,8 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.21 | El final de cada etapa de Edad Contemporánea muestra la utilidad de la obra | El confeti premiaba, pero no explicaba para qué servía lo aprendido | Mantener el confeti; añadir un vídeo |
 | 3.21 | Barco en el mar, ría bajo el puente y corte de la ladera en Gorona | Los rótulos nombraban un barco, una ría y dos depósitos que la escena no mostraba bien | Mantener las cajas y el suelo de tierra |
 | 3.21 | Botón para terminar el capítulo | El panel final tapaba la escena al instante; así cada cual decide cuándo seguir (WCAG 2.2.1) | Abrir el panel tras unos segundos |
+| 3.22 | Los finales con la utilidad de la obra, en los cinco capítulos | Una misma forma de cerrar las etapas en todo el recurso | Dejar el confeti en los otros cuatro |
+| 3.22 | Los finales de la mano y de la pintadera dicen que su función no se conoce con seguridad | No atribuir un uso que las fuentes no confirman | Mostrar un uso concreto |
+| 3.22 | En la etapa del portulano, el barco bordea la costa | La línea del rumbo cruza tierra; así se distingue el rumbo de la ruta | Mover el barco por la línea recta |
+| 3.22 | La cuadrícula de la mano se ve unos segundos antes de retirarse | Da tiempo a relacionar la cuenta con la explicación | Quitarla al acertar |
+| 3.22 | En pantallas pequeñas, el menú de la pintadera se pliega al terminar | Tapaba el resultado; se abre de nuevo con «Otra forma de mover» | Reducir la escena |

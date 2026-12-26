@@ -441,10 +441,10 @@
     }
     function onda(x, y, tipo) { efectos.push({ tipo, x, y, t: 0, dur: tipo === "ok" ? 0.35 : 0.5 }); }
     function celebrar(i) {
-      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", t: 0, dur: 1.8 });
-      if (MOV_REDUCIDO) return;
-      const W = escena.clientWidth, COL = ["#c2843a", "#4ade80", "#38bdf8", "#facc15", "#f87171", "#faf7f2"];
-      for (let k = 0; k < 90; k++) efectos.push({ tipo: "confeti", x: W * (0.2 + Math.random() * 0.6), y: escena.clientHeight * 0.32, vx: (Math.random() - 0.5) * 520, vy: -220 - Math.random() * 380, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: COL[k % COL.length], t: 0, dur: 1.6 + Math.random() * 0.5 });
+      // v3.22: sin confeti. La escena muestra para qué servía la obra; el rótulo sale arriba para no taparla
+      const W = escena.clientWidth, h = $("hud").getBoundingClientRect(), lado = W < 1100 && h.right < W * 0.7;   // móvil apaisado: el panel ocupa la izquierda
+      const x0 = lado ? h.right : 0, y = lado || W >= 700 ? Math.max(lado ? 40 : 76, escena.clientHeight * 0.13) : h.bottom + 34;
+      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", x: (x0 + W) / 2, ancho: W - x0, y, t: 0, dur: 1.8 });
     }
     function calcularAnillos() {
       anillosPantalla = [];
@@ -476,16 +476,12 @@
           ctxE.globalAlpha = 1 - f; ctxE.lineWidth = 4; ctxE.strokeStyle = e.tipo === "ok" ? "#4ade80" : "#fb923c";
           if (e.tipo === "fallo") ctxE.setLineDash([5, 6]);
           ctxE.beginPath(); ctxE.arc(e.x, e.y, r, 0, Math.PI * 2); ctxE.stroke(); ctxE.setLineDash([]);
-        } else if (e.tipo === "confeti") {
-          e.vy += 900 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.r += e.vr * dt;
-          ctxE.globalAlpha = 1 - Math.max(0, (f - 0.7) / 0.3);
-          ctxE.save(); ctxE.translate(e.x, e.y); ctxE.rotate(e.r); ctxE.fillStyle = e.c; ctxE.fillRect(-5, -3, 10, 6); ctxE.restore();
         } else if (e.tipo === "rotulo") {
           ctxE.globalAlpha = f < 0.15 ? f / 0.15 : f > 0.75 ? (1 - f) / 0.25 : 1;
-          const fs = Math.round(Math.min(W / 14, 46));
+          const fs = Math.round(Math.min(e.ancho / 14, 46));
           ctxE.font = "800 " + fs + "px system-ui, sans-serif"; ctxE.textAlign = "center"; ctxE.textBaseline = "middle";
-          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, W / 2, H * 0.42);
-          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, W / 2, H * 0.42);
+          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, e.x, e.y);
+          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, e.x, e.y);
         }
         ctxE.globalAlpha = 1;
         if (e.t >= e.dur) efectos.splice(i, 1);
@@ -1593,7 +1589,7 @@
         else if (m.lado === "der") estado("El lado derecho tiene más piedra que el izquierdo. Golpea el borde derecho.", "status-warn", "p1-der");
         else estado("Los dos lados están equilibrados. Sigue golpeando el borde hasta llegar a la línea discontinua.", "status-warn", "p1-igual");
       }
-      const RETO1 = { tallar: "Talla un bifaz: haz pinza sobre el borde de la piedra hasta llegar a la línea discontinua.", eje: "Marca el eje de simetría: haz pinza en un extremo del bifaz y arrastra hasta el otro.", hecho: "El eje de simetría divide el bifaz en dos mitades iguales." };
+      const RETO1 = { tallar: "Talla un bifaz: haz pinza sobre el borde de la piedra hasta llegar a la línea discontinua.", eje: "Marca el eje de simetría: haz pinza en un extremo del bifaz y arrastra hasta el otro.", hecho: "El bifaz ya sirve: con herramientas así se trabajaban pieles, carne y madera." };
       const RESP1 = barajar(TIPOS.map((tp, i) => ({ i, t: tp.nombre[0].toUpperCase() + tp.nombre.slice(1), mal: MAL_PIEDRA[tp.id] || null })));
       function mostrarRetoP1() {
         if (actual !== 0) return;
@@ -1635,6 +1631,25 @@
         return { t, d, borde: r[k] };
       }
       reconstruir();
+      // v3.22 · Final: el bifaz terminado corta una piel de un lado a otro
+      const YC = 0.95, piel = new THREE.Group(); piel.visible = false; g.add(piel);
+      const mitades = [1, -1].map((sg) => {
+        const sh = new THREE.Shape(), onda = (x) => 0.03 * Math.sin(x * 5) + 0.015 * Math.sin(x * 13); sh.moveTo(-1.55, onda(-1.55));
+        for (let i = 0; i <= 40; i++) { const x = -1.55 + (3.1 * i) / 40; sh.lineTo(x, onda(x)); }
+        for (let i = 0; i <= 40; i++) { const u = i / 40, x = 1.55 - 3.1 * u; sh.lineTo(x + 0.1 * Math.sin(u * 19), sg * (0.5 + 0.05 * Math.sin(u * 14 + sg) + 0.2 * Math.abs(2 * u - 1) ** 3)); }
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: 0xd2a679, roughness: 0.9, bumpMap: TX.textura("tierra").bump, bumpScale: 2 })); m.material.side = THREE.DoubleSide; m.position.set(0, YC, -0.32); piel.add(m); return m;
+      });
+      const corte = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.05), new THREE.MeshBasicMaterial({ color: 0x3a2014 })); corte.position.set(0, YC, -0.31); piel.add(corte);
+      let tf = 0;
+      function cortar(dt) {
+        tf += dt; const u = MOV_REDUCIDO ? 1 : clamp((tf - 1.5) / 3, 0, 1), s = 0.62, a = -0.5 * Math.min(1, tf / 1.2), c = Math.cos(a) * s, d = Math.sin(a) * s;
+        piel.visible = true; marca.visible = false;
+        // La punta del bifaz recorre la línea de corte; después se aparta para que se vea la piel abierta
+        const px = MOV_REDUCIDO ? 1.2 : -1.2 + 2.6 * u, py = YC + 0.62 + (MOV_REDUCIDO ? 0.35 : 0.05 * Math.sin(tf * 9) * (u > 0 && u < 1 ? 1 : 0) + 0.3 * clamp((tf - 4.5) / 0.8, 0, 1));
+        for (const o of [malla, eje]) { o.scale.setScalar(s); o.rotation.z = a + Math.PI; o.position.set(px + CX * c - CY * d, py + CX * d + CY * c, 0); }
+        corte.scale.x = Math.max(0.001, u); corte.position.x = -1.55 * (1 - u);
+        const ab = MOV_REDUCIDO ? 1 : clamp((tf - 4.5) / 0.8, 0, 1); mitades[1].position.y = YC - 0.16 * ab; corte.visible = ab < 0.1;
+      }
       return {
         nombre: "Tallar un bifaz", grupo: g, obra: true, marco: { ancho: 3.8, alto: 3.4, cy: 1.5 }, fondo: "sabana",
         pistas: ["Primero elige una piedra dura, sin grietas y grande. Después golpea siempre cerca del borde: las lascas salen de los bordes, no del centro.", "Lee el mensaje: golpea el lado que tiene más piedra, hasta la línea discontinua. Para el eje, busca la línea que deja dos mitades iguales, como en un espejo."],
@@ -1647,7 +1662,7 @@
           texto: "<p>En África, hace más de un millón y medio de años, los grupos humanos vivían de lo que cazaban y recolectaban. Para cortar carne, raspar pieles o trabajar la madera inventaron una herramienta nueva: el <strong>bifaz</strong>, una piedra tallada por sus dos caras hasta tener forma de almendra y filos cortantes. Los más antiguos conocidos, en Kokiselei (Kenia), tienen unos 1,76 millones de años; en la península ibérica los hay de hace alrededor de un millón de años.</p><p>Tallar no era golpear al azar: había que elegir bien la piedra y quitar lascas de un lado y de otro para que las dos mitades quedaran iguales.</p><p class=\"reto\"><strong>Tu reto:</strong> elige la piedra adecuada, tállala hasta que su forma y su simetría lleguen al 100 % y, al final, señala tú su eje de simetría.</p>" },
         nota: "Bifaz: piedra tallada por las dos caras. Entre los más antiguos conocidos están los de Kokiselei (Kenia), de hace unos 1,76 millones de años.",
         entrar() {
-          etiqueta("eje de simetría", "geo", () => (fase === "hecho" ? [CX, CY + YB + LARGO + 0.3, 0.5] : null));
+          etiqueta("eje de simetría", "geo", () => (fase === "hecho" ? [eje.position.x + 0.62 * (CY + 1.1) * Math.sin(eje.rotation.z) * -1, eje.position.y + 0.62 * (CY - 1.45) * Math.cos(eje.rotation.z), 0.3] : null));
           etiqueta("forma del bifaz", "", () => (fase === "tallar" ? [CX + 0.95, CY - 0.75, 0.5] : null));
           piedras.forEach((p) => etiqueta(p.userData.tp.nombre, "geo", () => (fase === "elegir" ? [p.position.x, p.position.y - p.scale.y - 0.12, 0.5] : null)).el.classList.add("abajo"));
           if (fase === "tallar") estado("Cada golpe del percutor quita una lasca. Intenta que los dos lados queden iguales.", "status-warn", "p1-ini");
@@ -1674,6 +1689,7 @@
         move(x, y) { if (!trazoEje) return; const p = enPlano(x, y); if (!p) return; trazoEje.b = { x: p.x, y: p.y }; dibujarTrazo(trazoEje.a, trazoEje.b); },
         up() { if (!trazoEje) return; const t = trazoEje; trazoEje = null; comprobarEje(t.a, t.b); },
         tick(dt) {
+          if (hecho) cortar(dt);
           const u = percutor.userData;
           if (percutor.visible) {
             u.vida -= dt; const f = Math.max(0, u.vida / 0.28), ida = f > 0.5 ? (1 - f) * 2 : f * 2;   // se acerca, golpea y se retira
@@ -1843,9 +1859,23 @@
       PREG.forEach((q) => (q.ops = barajar(q.ops)));
       let fase = "soplar", soplando = false, cobertura = 0, sucio = false, tMedida = 0, hecho = false, intentos = 0, q = 0, ctrlAlt = null;
 
+      // v3.22 · Final: otras manos en negativo en la misma pared. [x, y, tamaño, giro, reflejada, tono]; las coordenadas, en partes del panel
+      const OTRAS = [[0.17, 0.42, 0.66, -0.3, 1, "150,40,22"], [0.84, 0.4, 0.6, 0.25, -1, "138,46,26"], [0.2, 0.84, 0.5, 0.2, -1, "160,58,30"], [0.8, 0.86, 0.56, -0.15, 1, "146,36,20"]];
+      let tf = 0, nManos = -1; const capas = [];
+      function otraMano(k) {                          // se sopla igual que la primera: nube de pigmento con el hueco de la mano
+        if (capas[k]) return capas[k];
+        const [, , , , , tono] = OTRAS[k], c = lienzo(), x = c.getContext("2d");
+        for (let i = 0; i < 5200; i++) { const [hx, hy] = halo[(Math.random() * halo.length) | 0], a = Math.random() * 6.283, d = Math.random() * 16 * KP; x.fillStyle = "rgba(" + tono + ",.3)"; x.beginPath(); x.arc(hx + Math.cos(a) * d, hy + Math.sin(a) * d, (1.4 + Math.random() * 2.6) * KP, 0, 6.283); x.fill(); }
+        x.globalCompositeOperation = "destination-out"; x.drawImage(masc, 0, 0); return (capas[k] = c);
+      }
       function componer() {
         cC.globalCompositeOperation = "source-over";
-        cC.drawImage(base, 0, 0); cC.drawImage(pint, 0, 0);
+        cC.drawImage(base, 0, 0);
+        if (nManos >= 0) {
+          for (let k = 0; k < nManos; k++) { const [x, y, s, a, e] = OTRAS[k]; cC.save(); cC.translate(x * CW, y * CH); cC.rotate(a); cC.scale(s * e, s); cC.drawImage(otraMano(k), -MX, -(MY - 9 * PXCM)); cC.restore(); }
+          cC.drawImage(pint, 0, 0); tex.needsUpdate = true; return;
+        }
+        cC.drawImage(pint, 0, 0);
         if (fase === "soplar") { cC.globalAlpha = 0.95; cC.drawImage(piel, 0, 0); cC.globalAlpha = 1; }
         if (fase !== "soplar") {
           if (fase === "medir" && q >= 1 || fase === "hecho") for (const c of CELDAS) { cC.fillStyle = c.entera ? "rgba(34,197,94,.38)" : "rgba(250,204,21,.42)"; cC.fillRect(c.x0, c.y0, c.paso, c.paso); }
@@ -1885,7 +1915,7 @@
       function mostrarRetoP2() {
         if (actual !== 1) return;
         if (fase === "medir") ponerReto(PREG[q].reto, PREG[q].ops, responder);
-        else ponerReto(fase === "soplar" ? "Deja tu mano en la pared: haz pinza junto a sus bordes y muévete para soplar el pigmento." : "Con una cuadrícula se mide el largo y la superficie de la mano.", []);
+        else ponerReto(fase === "soplar" ? "Deja tu mano en la pared: haz pinza junto a sus bordes y muévete para soplar el pigmento." : "Muchas manos dejaron su huella en la misma pared. Todavía no sabemos con seguridad por qué lo hacían.", []);
       }
       function preguntar() { mostrarRetoP2(); estado(PREG[q].txt, q === 0 ? "status-ok" : "status-warn", "p2-q" + q); }
       function responder(i) {
@@ -1919,7 +1949,7 @@
         entrar() {
           etiqueta("pared de la cueva", "", () => [-1.55, CY + 1.45]);
           const enPared = (px, py) => [(px / CW - 0.5) * W, CY + (0.5 - py / CH) * H, 0.1];
-          etiqueta("muñeca", "geo", () => (fase === "medir" || fase === "hecho" ? enPared(MX - 12.5 * PXCM, MY - 1.2 * PXCM) : null)).el.classList.add("abajo");
+          etiqueta("muñeca", "geo", () => ((fase === "medir" || fase === "hecho") && nManos < 0 ? enPared(MX - 12.5 * PXCM, MY - 1.2 * PXCM) : null)).el.classList.add("abajo");
           etiqueta("punta del dedo corazón", "geo", () => (fase === "medir" && q === 0 ? enPared(MX + 12.5 * PXCM, MY - 19.6 * PXCM) : null));
           mostrarRetoP2();
           if (fase === "soplar") estado("Tu mano está apoyada en la pared. Cubre de pigmento todo su contorno.", "status-warn", "p2-ini");
@@ -1933,7 +1963,10 @@
         },
         move(x, y) { if (soplando) { const uv = uvDe(x, y); if (uv) soplar(uv.x, uv.y); } },
         up() { if (soplando) { soplando = false; medirCobertura(); } },
-        tick(dt) { tMedida += dt; if (sucio && tMedida > 0.3) { tMedida = 0; medirCobertura(); } }
+        tick(dt) {
+          // La cuadrícula se queda unos segundos con la cuenta a la vista; luego se retira y van apareciendo las demás manos
+          if (hecho) { tf += dt; const n = MOV_REDUCIDO ? OTRAS.length : tf < 3.5 ? -1 : Math.min(OTRAS.length, Math.floor((tf - 3.5) / 0.7)); if (n !== nManos) { nManos = n; componer(); } }
+          tMedida += dt; if (sucio && tMedida > 0.3) { tMedida = 0; medirCobertura(); } }
       };
     })();
 
@@ -2105,7 +2138,7 @@
         j.add(cuerpo, fondoJ, aguaJ, asaJ); j.userData.cuerpo = cuerpo; g.add(j); return j;
       });
       const cartel = caja(0.62, 0.3, 0.05, M.madera); cartel.position.set(-1.3, 0.9, 0.3); cartel.visible = false; g.add(cartel);
-      const RETO3 = { modelar: "Modela la vasija: haz pinza sobre un punto naranja del borde y encájalo con la línea del modelo.", decorar: "Decora la vasija: haz pinza dentro de la franja marcada para imprimir ocho conchas.", medir: "Llena la vasija justo hasta el borde: haz pinza sobre una jarra para verter su agua.", hecho: "La capacidad es lo que cabe dentro de la vasija." };
+      const RETO3 = { modelar: "Modela la vasija: haz pinza sobre un punto naranja del borde y encájalo con la línea del modelo.", decorar: "Decora la vasija: haz pinza dentro de la franja marcada para imprimir ocho conchas.", medir: "Llena la vasija justo hasta el borde: haz pinza sobre una jarra para verter su agua.", hecho: "La vasija ya guarda la cosecha: el grano servirá para comer y para volver a sembrar." };
       function mostrarRetoP3() {
         if (actual !== 2) return;
         if (fase === "pregunta-cap") ponerReto("¿Qué capacidad tiene la vasija, más o menos?", respuestasP3, responderCap); else ponerReto(RETO3[fase], []);
@@ -2165,6 +2198,27 @@
         completar(2, "¡Correcto! Caben unos " + respuestasP3[i][0] + ". Es una medida aproximada: con jarras de 0,5 L no podemos afinar más. Recuerda: 1 litro es lo que cabe en un cubo de 10 cm de lado (1 dm³).");
         refrescar();
       }
+      // v3.22 · Final: se retira el agua y la vasija se llena de grano
+      const granos = new THREE.Group(); granos.visible = false; g.add(granos); let tf = 0, masa = null, monte = null;
+      const texGrano = (() => {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 512; const c = cv.getContext("2d"); c.fillStyle = "#a87a35"; c.fillRect(0, 0, 512, 512); let sm = 11; const az = () => ((sm = (sm * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 1500; i++) { c.save(); c.translate(az() * 512, az() * 512); c.rotate(az() * 6.283); c.fillStyle = ["#e2b866", "#d3a24c", "#c18d3c", "#ecca82"][(az() * 4) | 0]; c.beginPath(); c.ellipse(0, 0, 12, 6, 0, 0, 6.283); c.fill(); c.strokeStyle = "rgba(95,60,20,.65)"; c.lineWidth = 1.6; c.stroke(); c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.stroke(); c.restore(); }
+        const t = nitida(new THREE.CanvasTexture(cv)); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+      })();
+      const matGrano = new THREE.MeshStandardMaterial({ map: texGrano, bumpMap: texGrano, bumpScale: 2, roughness: 0.85, side: THREE.DoubleSide });
+      const NGR = 26, caida = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd9ab55, roughness: 0.8 }), NGR); granos.add(caida);
+      function llenar(dt) {
+        const antes = tf; tf += dt; if (antes && antes > 4) return;
+        const u = MOV_REDUCIDO ? 1 : clamp(tf / 3, 0, 1), hTot = HS[NA - 1], h = 0.06 + (hTot - 0.08) * u;
+        if (MOV_REDUCIDO) tf = 9;
+        if (aguaV) { g.remove(aguaV); aguaV.geometry.dispose(); aguaV = null; }
+        granos.visible = true; franja.visible = false; if (masa) { granos.remove(masa); masa.geometry.dispose(); }
+        const pts = [new THREE.Vector2(0.001, 0.01)]; for (const p of perfilActual) { if (p.y >= h) break; if (p.y > 0.01) pts.push(new THREE.Vector2(p.x * 0.96, p.y)); }
+        const rb = radioA(h) * 0.96; for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.001, rb * Math.cos(a)), h + 0.2 * u * Math.sin(a) ** 1.4)); }
+        masa = new THREE.Mesh(new THREE.LatheGeometry(pts, 64), matGrano); granos.add(masa);
+        caida.visible = u < 1; if (u < 1) { for (let i = 0; i < NGR; i++) { const s = (tf * 1.3 + i / NGR) % 1; situarGota(caida, i, 0.07 * Math.sin(i * 7), hTot + 0.75 - s * (hTot + 0.65 - h), 0.07 * Math.cos(i * 5)); } caida.instanceMatrix.needsUpdate = true; }
+        if (u >= 1 && matBarro.transparent) { matBarro.transparent = false; matBarro.opacity = 1; matBarro.depthWrite = true; matBarro.needsUpdate = true; }
+      }
       function construirAltP3() {
         ctrlSel = filaRango("Anillo (1 = abajo)", 1, NA, 1, sel + 1, (v) => { sel = v - 1; reconstruir(); }, (v) => "anillo " + v, () => fase === "modelar");
         ctrlAnch = filaRango("Anchura (cm)", 8, 38, 1, Math.round(rr[sel] * CM * 2), (v) => { if (fase === "modelar") ponerRadio(sel, v / CM / 2); }, (v) => v + " centímetros de diámetro", () => fase === "modelar");
@@ -2179,7 +2233,7 @@
       }
       function refrescar(pts) {
         if (actual !== 2) return;
-        if (fase === "medir" || fase === "pregunta-cap" || (fase === "hecho" && capR)) { metricas(["Agua en la vasija: " + fmt(litros, 1) + " L", "Jarras usadas: " + vertidos, "Las jarras " + (modo === "verter" ? "vierten agua" : "sacan agua"), "Jarras: 2 L · 1 L · 0,5 L"]); }
+        if (fase === "medir" || fase === "pregunta-cap" || (fase === "hecho" && capR)) { metricas([(fase === "hecho" ? "Capacidad de la vasija: " : "Agua en la vasija: ") + fmt(litros, 1) + " L", "Jarras usadas: " + vertidos, "Las jarras " + (modo === "verter" ? "vierten agua" : "sacan agua"), "Jarras: 2 L · 1 L · 0,5 L"]); }
         else metricas([fase === "modelar" ? "Anillo " + (sel + 1) + ": " + Math.round(rr[sel] * CM * 2) + " cm de ancho" : "Forma: lista", "Parecido con el modelo: " + Math.round(parecido() * 100) + " %", "Altura: " + Math.round((HS[NA - 1]) * CM) + " cm", "Conchas impresas: " + sellos + " de 8"]);
         ctrlSel && ctrlSel.poner(sel + 1); ctrlAnch && ctrlAnch.poner(Math.round(rr[sel] * CM * 2));
       }
@@ -2192,7 +2246,8 @@
           texto: "<p>Con el Neolítico llegaron la agricultura y la ganadería. Las personas empezaron a vivir en aldeas y necesitaron recipientes para <strong>guardar</strong> el grano, el agua y otros alimentos, y para cocinarlos. Así se extendió la cerámica: vasijas de barro modeladas a mano, sin torno, y cocidas en hogueras.</p><p>En la península ibérica, algunas de las primeras se decoraban imprimiendo el borde de una concha de berberecho (<em>Cerastoderma</em>): es la <strong>cerámica cardial</strong>. En la Cova de l'Or (Alicante) hay vasijas de hacia el 5300 a. C.</p><p class=\"reto\"><strong>Tu reto:</strong> modela la vasija siguiendo el modelo, decórala con una franja de conchas y averigua cuántos litros caben usando jarras de medida de hoy.</p>" },
         nota: "Sin torno: el barro se modelaba a mano, a menudo con rollos (churros). La cerámica cardial se decoraba con el borde de una concha de berberecho.",
         entrar() {
-          etiqueta("eje de giro", "geo", () => [0, HS[NA - 1] + 0.3]);
+          etiqueta("eje de giro", "geo", () => (hecho ? null : [0, HS[NA - 1] + 0.3]));
+          etiqueta("grano", "geo", () => (hecho && tf > 3 ? [0.72, HS[NA - 1] + 0.12] : null));
           etiqueta("modelo", "", () => (fase === "modelar" ? [-OBJ[3] - 0.25, HS[3]] : null));
           jarras.forEach((j) => etiqueta(fmt(j.userData.litros, j.userData.litros % 1 ? 1 : 0).replace(",0", "") + " L", "agua", () => (j.visible ? [j.position.x, -0.02, 0.5] : null)).el.classList.add("abajo"));
           const eCartel = etiqueta("", "geo", () => { if (!cartel.visible) return null; eCartel.texto = modo === "verter" ? "Jarras: VERTER ⇄" : "Jarras: SACAR ⇄"; return [cartel.position.x, cartel.position.y + 0.02, 0.4]; });
@@ -2226,6 +2281,7 @@
         move(x, y) { if (!arrastre) return; const p = enPlano(x, y); if (p) ponerRadio(sel, arrastre.r0 + 0.5 * (Math.abs(p.x) - arrastre.px)); },
         up() { arrastre = null; },
         tick(dt) {
+          if (hecho) llenar(dt);
           const a = concha.userData.anim; if (!a) return;
           a.t += dt; const f = a.t < 0.25 ? 1 - a.t / 0.25 : (a.t - 0.25) / 0.3;   // baja, presiona y sube
           concha.position.copy(a.p0).addScaledVector(a.n, 0.3 * Math.min(1, f));
@@ -2256,6 +2312,11 @@
       const flecha = linea([[0, 0, 0.16], [0, 1.95, 0.16]], M.cota); dolmen.add(flecha);
       const haz = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(R + 0.32, 0.2), new THREE.Vector2(R + 0.32, -0.2), new THREE.Vector2(0, -0.12), new THREE.Vector2(0, 0.12)])), new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0, depthWrite: false }));
       haz.position.z = 0.2; g.add(haz);
+      // v3.22 · Final: penumbra antes del amanecer y resplandor en la cámara
+      const penumbra = new THREE.Mesh(new THREE.CircleGeometry(R + 0.02, 96), new THREE.MeshBasicMaterial({ color: 0x141a33, transparent: true, opacity: 0, depthWrite: false })); penumbra.position.z = 0.19; g.add(penumbra);
+      const brillo = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d"), gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,236,150,1)"); gr.addColorStop(0.45, "rgba(255,205,80,.75)"); gr.addColorStop(1, "rgba(255,190,60,0)"); c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), new THREE.MeshBasicMaterial({ map: nitida(new THREE.CanvasTexture(cv)), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.position.z = 0.22; g.add(m); return m; })();
+      let tf = 0;
       const CARD = ["norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste"];
       const cardinal = (a) => CARD[Math.round(a / 45) % 8];
       // Cada vez que se carga el reto, el corredor empieza en una posición distinta
@@ -2274,7 +2335,7 @@
         if (actual !== 3) return;
         if (fase === "grados") ponerReto("¿Cuántos grados has girado el corredor, por el camino más corto?", respP4, responderP4);
         else if (fase === "tipo") ponerReto("¿Qué tipo de ángulo es un giro de " + GIRO + "°?", respP4, responderP4);
-        else ponerReto(fase === "girar" ? "Gira el corredor hasta que mire al sol del equinoccio: haz pinza sobre el dolmen y gira la mano." : "Al amanecer del equinoccio, el sol entra hasta la cámara.", []);
+        else ponerReto(fase === "girar" ? "Gira el corredor hasta que mire al sol del equinoccio: haz pinza sobre el dolmen y gira la mano." : "Al amanecer de los equinoccios, la luz recorre el pasillo y llega a la cámara donde enterraban a sus difuntos.", []);
       }
       const opcionesGiro = (() => {
         const otro = GIRO === 180 ? 90 : 360 - GIRO, tercero = GIRO + (GIRO <= 120 ? 30 : -30);
@@ -2327,7 +2388,7 @@
           etiqueta("corredor", "geo", () => { const t = THREE.MathUtils.degToRad(az); return [Math.sin(t) * 1.3, Math.cos(t) * 1.3 + 0.15, 0.2]; });
           etiqueta("posición inicial", "", () => (fase !== "hecho" && az !== AZ0 ? [Math.sin(tIni) * 1.55 + Math.cos(tIni) * 0.95, Math.cos(tIni) * 1.55 - Math.sin(tIni) * 0.95 * 0.5, 0.2] : null));
           // v3.15: los grados del giro son la respuesta de la primera pregunta; el rótulo los da solo después de acertarla
-          const eGiro = etiqueta("", "agua", () => { eGiro.texto = fase === "grados" ? "giro: ¿cuántos grados?" : "giro: " + GIRO + "°"; return (sector.visible ? [Math.sin(THREE.MathUtils.degToRad(AZ0 + delta / 2)) * 0.78, Math.cos(THREE.MathUtils.degToRad(AZ0 + delta / 2)) * 0.78, 0.3] : null); });
+          const eGiro = etiqueta("", "agua", () => { eGiro.texto = fase === "grados" ? "giro: ¿cuántos grados?" : "giro: " + GIRO + "°"; return (sector.visible && !hecho ? [Math.sin(THREE.MathUtils.degToRad(AZ0 + delta / 2)) * 0.78, Math.cos(THREE.MathUtils.degToRad(AZ0 + delta / 2)) * 0.78, 0.3] : null); });
           mostrarRetoP4(); poner(az);
           if (fase === "girar") estado("Al empezar, el corredor mira al " + cardinal(AZ0) + " (" + AZ0 + "°). Fíjate en cuánto lo giras.", "status-warn", "p4-ini");
           else if (fase === "grados" || fase === "tipo") estado(fase === "grados" ? "Cada marca de la rosa vale 30°." : "Compara con el ángulo recto (90°) y con el llano (180°).", "status-warn", "p4-" + fase + "-ini");
@@ -2341,7 +2402,12 @@
         // Con la cámara: el corredor gira lo mismo que la muñeca, en el mismo sentido
         giroMano(d) { if (!arrastre || fase !== "girar") return; if (d === null) { this._b = az; return; } poner(this._b + d); },
         up() { arrastre = false; },
-        tick(dt) { luz = clamp(luz + (orientado ? dt : -dt) * 0.8, 0, 0.55); haz.material.opacity = luz; }
+        tick(dt) {
+          luz = clamp(luz + (orientado ? dt : -dt) * 0.8, 0, 0.55); haz.material.opacity = luz;
+          if (!hecho) return; tf += dt;
+          const u = MOV_REDUCIDO ? 1 : clamp((tf - 1) / 3, 0, 1), x0 = R + 0.32; haz.scale.x = Math.max(0.001, u); haz.position.x = x0 * (1 - u); haz.material.opacity = 0.75;
+          penumbra.material.opacity = 0.62 * (1 - 0.65 * u) * (MOV_REDUCIDO ? 1 : Math.min(1, tf / 0.8)); brillo.material.opacity = clamp((u - 0.85) / 0.15, 0, 1);
+        }
       };
     })();
 
@@ -2551,13 +2617,21 @@
         const L = Math.round((T * 2 * RS) / 2.1), x = clamp(u * T, L / 2, T - L / 2), y = clamp((1 - v) * T, L / 2, T - L / 2);
         cI.globalAlpha = 0.85; cI.drawImage(tinta, x - L / 2, y - L / 2, L, L); cI.globalAlpha = 1; texI.needsUpdate = true;
         impresiones++; refrescar();
-        if (!hecho) { hecho = true; mostrarRetoP5(); completar(4, "¡Impresión hecha! Fíjate: el dibujo sale al revés, como en un espejo (simetría axial), y en negativo: lo hundido no toca la superficie y queda sin color."); abrirPanel("panel-final"); }
+        if (!hecho) { hecho = true; if (innerWidth < 700 || innerHeight < 500) mostrarAlternativo(false); mostrarRetoP5(); completar(4, "¡Impresión hecha! Fíjate: el dibujo sale al revés, como en un espejo (simetría axial), y en negativo: lo hundido no toca la superficie y queda sin color."); }
+      }
+      // v3.22 · Final: el mismo sello deja la misma figura una y otra vez, en una tira
+      const cvT = document.createElement("canvas"); cvT.width = 384; cvT.height = 1024; const cTi = cvT.getContext("2d"), texT = nitida(new THREE.CanvasTexture(cvT));
+      const tira = new THREE.Mesh(new THREE.PlaneGeometry(0.7875, 2.1), new THREE.MeshStandardMaterial({ map: texT, roughness: 0.95 })); tira.position.set(0.14, CY, -0.02); tira.visible = false; g.add(tira);
+      let tf = 0, nT = -1;
+      function estamparTira(n) {
+        if (n === nT) return; nT = n; tira.visible = true; TX.pintarFondo(cTi, "pergamino", 384, 1024); cTi.globalAlpha = 0.85;
+        for (let k = 0; k < n; k++) cTi.drawImage(tinta, 32, 18 + k * 334, 320, 320); cTi.globalAlpha = 1; texT.needsUpdate = true;
       }
       let retoP5 = "";
       function mostrarRetoP5() {
         if (actual !== 4) return;
-        const t = hecho ? "Al estampar, el dibujo sale al revés, como en un espejo." : marcas < 12 ? "Decora la pintadera: haz pinza sobre el barro y arrastra." : "Estampa tu pintadera: haz pinza sobre la lámina.";
-        if (t !== retoP5) { retoP5 = t; ponerReto(t, []); }
+        const t = hecho ? "Un solo sello repite el mismo dibujo tantas veces como se quiera. Aún se investiga para qué lo usaban." : marcas < 12 ? "Decora la pintadera: haz pinza sobre el barro y arrastra." : "Estampa tu pintadera: haz pinza sobre la lámina.";
+        if (t !== retoP5) { retoP5 = t; ponerReto(t, hecho ? [["Terminar el capítulo →", null]] : [], () => { if (hecho) abrirPanel("panel-final"); }); }
       }
       function uv(obj, x, y) { const h = rayo(x, y).intersectObject(obj, false)[0]; return h && h.uv ? { h, uv: h.uv } : null; }
       function refrescar() {
@@ -2612,6 +2686,7 @@
         },
         up() { trazo = null; },
         tick(dt) {
+          if (hecho) { tf += dt; estamparTira(MOV_REDUCIDO ? 3 : clamp(Math.floor((tf - 1.5) / 0.8), 0, 3)); }
           if (pieza.userData.espera > 0) { pieza.userData.espera -= dt; return; }
           const d = giroObjetivo - pieza.rotation.y; if (Math.abs(d) > 0.002) pieza.rotation.y += d * Math.min(1, dt * (MOV_REDUCIDO ? 20 : 3));
         }
@@ -2681,7 +2756,7 @@
       if (!disponible(i) || i === actual) return;
       if (etapa) { etapa.grupo.visible = false; etapa.up && etapa.up(); }
       captura = false; agarre = null;
-      actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
+      efectos.length = 0; actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
       montarObra(!!etapa.obra);

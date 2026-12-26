@@ -441,10 +441,10 @@
     }
     function onda(x, y, tipo) { efectos.push({ tipo, x, y, t: 0, dur: tipo === "ok" ? 0.35 : 0.5 }); }
     function celebrar(i) {
-      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", t: 0, dur: 1.8 });
-      if (MOV_REDUCIDO) return;
-      const W = escena.clientWidth, COL = ["#c2843a", "#4ade80", "#38bdf8", "#facc15", "#f87171", "#faf7f2"];
-      for (let k = 0; k < 90; k++) efectos.push({ tipo: "confeti", x: W * (0.2 + Math.random() * 0.6), y: escena.clientHeight * 0.32, vx: (Math.random() - 0.5) * 520, vy: -220 - Math.random() * 380, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: COL[k % COL.length], t: 0, dur: 1.6 + Math.random() * 0.5 });
+      // v3.22: sin confeti. La escena muestra para qué servía la obra; el rótulo sale arriba para no taparla
+      const W = escena.clientWidth, h = $("hud").getBoundingClientRect(), lado = W < 1100 && h.right < W * 0.7;   // móvil apaisado: el panel ocupa la izquierda
+      const x0 = lado ? h.right : 0, y = lado || W >= 700 ? Math.max(lado ? 40 : 76, escena.clientHeight * 0.13) : h.bottom + 34;
+      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", x: (x0 + W) / 2, ancho: W - x0, y, t: 0, dur: 1.8 });
     }
     function calcularAnillos() {
       anillosPantalla = [];
@@ -476,16 +476,12 @@
           ctxE.globalAlpha = 1 - f; ctxE.lineWidth = 4; ctxE.strokeStyle = e.tipo === "ok" ? "#4ade80" : "#fb923c";
           if (e.tipo === "fallo") ctxE.setLineDash([5, 6]);
           ctxE.beginPath(); ctxE.arc(e.x, e.y, r, 0, Math.PI * 2); ctxE.stroke(); ctxE.setLineDash([]);
-        } else if (e.tipo === "confeti") {
-          e.vy += 900 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.r += e.vr * dt;
-          ctxE.globalAlpha = 1 - Math.max(0, (f - 0.7) / 0.3);
-          ctxE.save(); ctxE.translate(e.x, e.y); ctxE.rotate(e.r); ctxE.fillStyle = e.c; ctxE.fillRect(-5, -3, 10, 6); ctxE.restore();
         } else if (e.tipo === "rotulo") {
           ctxE.globalAlpha = f < 0.15 ? f / 0.15 : f > 0.75 ? (1 - f) / 0.25 : 1;
-          const fs = Math.round(Math.min(W / 14, 46));
+          const fs = Math.round(Math.min(e.ancho / 14, 46));
           ctxE.font = "800 " + fs + "px system-ui, sans-serif"; ctxE.textAlign = "center"; ctxE.textBaseline = "middle";
-          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, W / 2, H * 0.42);
-          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, W / 2, H * 0.42);
+          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, e.x, e.y);
+          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, e.x, e.y);
         }
         ctxE.globalAlpha = 1;
         if (e.t >= e.dur) efectos.splice(i, 1);
@@ -1418,9 +1414,10 @@
       const calzos = [-1.2, 0.2, 1.4].map((x) => { const c = caja(0.35, 0.22, 1.2, M.madera); c.position.set(x, 0.11, 0); return c; });
       g.add(casco, popa, mastil, ...calzos);
       // v3.19 · Costuras entre las tablas del casco: las que el calafate cerraba con estopa y brea
+      const costuras = [];
       { const borde = new THREE.Shape(); borde.moveTo(2.3, 1.05); borde.quadraticCurveTo(2.25, 0.45, 1.6, 0.18); const der = borde.getPoints(40), bi = new THREE.Shape(); bi.moveTo(-1.6, 0.18); bi.quadraticCurveTo(-2.35, 0.3, -2.5, 1.05); const izq = bi.getPoints(40);
         const enY = (l, y) => l.reduce((a, p) => (Math.abs(p.y - y) < Math.abs(a.y - y) ? p : a)).x, matCostura = new THREE.MeshStandardMaterial({ color: 0x3a2616, roughness: 0.95 });
-        for (const y of [0.31, 0.45, 0.59, 0.73, 0.87]) { const x0 = enY(izq, y) + 0.02, x1 = enY(der, y) - 0.02, m = caja(x1 - x0, 0.018, 0.012, matCostura); m.position.set((x0 + x1) / 2, y, 0.502); g.add(m); } }
+        for (const y of [0.31, 0.45, 0.59, 0.73, 0.87]) { const x0 = enY(izq, y) + 0.02, x1 = enY(der, y) - 0.02, m = caja(x1 - x0, 0.018, 0.012, matCostura); m.position.set((x0 + x1) / 2, y, 0.502); g.add(m); costuras.push(m); } }
       const verga = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, B + 0.3, 12), mastil.material); verga.rotation.z = Math.PI / 2; verga.position.set(XM, YT, 0.26); g.add(verga);
       // Vela: base fija y esquina superior móvil; t = 0 → triangular (latina), t = B → rectangular (redonda)
       const matVela = new THREE.MeshStandardMaterial({ color: 0xf1e7d0, roughness: 0.9, side: THREE.DoubleSide, bumpMap: TX.textura("pergamino").bump, bumpScale: 1.5 });
@@ -1441,7 +1438,7 @@
       function mostrarRetoN1() {
         if (actual !== 0) return;
         if (fase === "pregunta") ponerReto(PREG_N1[qN1].txt, PREG_N1[qN1].ops, responder);
-        else ponerReto(fase === "vela" ? "Convierte la vela triangular en rectangular: haz pinza sobre la esquina naranja y llévala hasta el final de la verga." : "Con la misma base y la misma altura, el triángulo es la mitad del rectángulo.", []);
+        else ponerReto(fase === "vela" ? "Convierte la vela triangular en rectangular: haz pinza sobre la esquina naranja y llévala hasta el final de la verga." : "Con el doble de tela, la carabela aprovecha mejor el viento de popa. Ya puede cruzar el océano.", []);
       }
       function construir() {
         const x0 = XM - B / 2, s = new THREE.Shape();
@@ -1475,6 +1472,26 @@
         if (actual !== 0) return;
         metricas(["Base de la vela: 8 m", "Altura de la vela: 7 m", "Vela " + (t === 0 ? "triangular (latina)" : t === B ? "rectangular («redonda»)" : "cambiando…"), "Las áreas: ¡calcúlalas tú!"]);
       }
+      // v3.22 · Final: el barco sale a la mar con la vela hinchada
+      let nave = null, mar = null, tf = 0;
+      function navegar(dt) {
+        if (!nave) {
+          nave = new THREE.Group(); [casco, popa, mastil, verga, ...costuras].forEach((o) => nave.add(o)); g.add(nave);
+          g.remove(vela); vela.geometry.dispose(); asa.visible = false;
+          const gv = new THREE.PlaneGeometry(B, HV, 28, 20), p = gv.attributes.position;
+          for (let i = 0; i < p.count; i++) { const u = p.getX(i) / B + 0.5, v = p.getY(i) / HV + 0.5, h = Math.sin(Math.PI * u) * Math.sin(Math.PI * (0.12 + 0.88 * v)); p.setZ(i, 0.55 * h); p.setX(i, p.getX(i) + 0.22 * h); p.setY(i, p.getY(i) + 0.12 * (1 - v) * Math.sin(Math.PI * u)); }
+          gv.computeVertexNormals(); vela = new THREE.Mesh(gv, matVela); vela.position.set(XM, (YB + YT) / 2, 0.3); nave.add(vela);
+          mar = [[-1.6, 0x2f6f95, 0.1], [0.62, 0x3a86b4, 0], [1.06, 0x4f9cc4, -0.13]].map(([z, color, dy], k) => {
+            const sh = new THREE.Shape(); sh.moveTo(-14, -1.2); for (let i = 0; i <= 280; i++) { const x = -14 + i / 10; sh.lineTo(x, 0.045 * Math.sin(x * 3.1 + k * 2) + 0.02 * Math.sin(x * 7.3 + k)); } sh.lineTo(14, -1.2); sh.closePath();
+            const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color, roughness: 0.4 })); m.position.z = z; m.userData = { dy, k }; g.add(m); return m;
+          });
+          const lamina = new THREE.Mesh(new THREE.PlaneGeometry(60, 24), mar[1].material); lamina.rotation.x = -Math.PI / 2; lamina.position.z = -3; lamina.userData = { dy: -0.2, k: 0 }; g.add(lamina); mar.push(lamina);
+        }
+        tf += dt; const u = MOV_REDUCIDO ? 1 : clamp((tf - 0.6) / 1.8, 0, 1), q = MOV_REDUCIDO ? 0 : tf;
+        mar.forEach((m) => { m.position.y = -0.35 + 0.95 * u + m.userData.dy; m.position.x = MOV_REDUCIDO ? 0 : -((q * (0.35 + 0.12 * m.userData.k)) % 2.03); });
+        nave.position.y = u * 0.05 * Math.sin(q * 1.6); nave.rotation.z = u * 0.022 * Math.sin(q * 1.1);
+        if (u > 0.25) { calzos.forEach((o) => (o.visible = false)); if (calafate.malla) calafate.malla.visible = false; }
+      }
       construir();
       return {
         nombre: "Las velas de la carabela", grupo: g, obra: true, marco: { ancho: 5.5, alto: 4.35, cx: 0.05, cy: 1.8 }, fondo: "gomera",
@@ -1485,7 +1502,7 @@
         nota: "Agosto de 1492: la flota de Colón se detuvo en Gran Canaria y La Gomera. Allí se reparó la Pinta y una carabela cambió sus velas latinas (triangulares) por redondas.",
         entrar() {
           etiqueta("vela", "", () => [XM - B / 2 - 0.35, (YB + YT) / 2, 0.4]);
-          etiqueta("calafate", "", () => (calafate.lista ? [2.3, 0.62, 0.72] : null));
+          etiqueta("calafate", "", () => (calafate.lista && !hecho ? [2.3, 0.62, 0.72] : null));
           etiqueta("verga", "geo", () => [XM + B / 2 + 0.35, YT + 0.1, 0.4]);
           calafate.cargar(); mostrarRetoN1(); poner(t);
         },
@@ -1499,7 +1516,7 @@
         // Ganancia 0,6 para afinar con la pinza
         move(x, y) { if (!arrastre) return; const p = enPlano(x, y); if (p) poner(arrastre.t0 + 0.6 * (p.x - arrastre.px)); },
         up() { arrastre = null; },
-        tick() {}
+        tick(dt) { if (hecho) navegar(dt); }
       };
     })();
 
@@ -1554,18 +1571,33 @@
       function mostrarRetoN2() {
         if (actual !== 1) return;
         if (fase === "pregunta") ponerReto(PREG_N2[qN2].txt, PREG_N2[qN2].ops, responder);
-        else ponerReto(fase === "fuga" ? "Encuentra el punto de fuga: haz pinza sobre el punto naranja y llévalo a donde se juntan los dos bordes rojos." : "Las rectas paralelas que se alejan se juntan, en el cuadro, en el punto de fuga.", []);
+        else ponerReto(fase === "fuga" ? "Encuentra el punto de fuga: haz pinza sobre el punto naranja y llévalo a donde se juntan los dos bordes rojos." : "El cuadro está terminado: la tela es plana, pero la plaza parece tener profundidad.", []);
       }
       const D = 2.2;                                    // distancia del pintor al cuadro, en baldosas
       const filaY = (z) => HZ + (YB - HZ) * D / (D + z);
       const enFila = (xb, z) => FX + (xb - FX) * D / (D + z);
+      // v3.22 · Final: se borran las guías y dos galerías, dibujadas con el mismo punto de fuga, cierran la plaza
+      let limpio = false, tf = 0;
+      function galerias() {
+        const alto = (z, a) => HZ + (YB - HZ) * (1 - a) * D / (D + z), quad = (xb, z0, z1, a0, a1, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(enFila(xb, z0), alto(z0, a0)); c.lineTo(enFila(xb, z1), alto(z1, a0)); c.lineTo(enFila(xb, z1), alto(z1, a1)); c.lineTo(enFila(xb, z0), alto(z0, a1)); c.closePath(); c.fill(); };
+        for (const [lado, sg, claro, oscuro] of [[0, -1, "#d9b98a", "#8f6a45"], [NB - 1, 1, "#c79f6d", "#7a5838"]]) {
+          const fuera = base[lado] + sg * CW * 0.12; quad(fuera, -1.2, 9, 0, 2.3, oscuro);
+          for (let z = -1; z < 9; z += 2) quad(fuera, z + 0.4, z + 1.4, 0, 1.35, "rgba(45,28,16,.75)");
+          quad(base[lado], -1.2, 9, 2.25, 3.4, claro); quad(base[lado], -1.2, 9, 2.25, 2.36, "#7a5838"); for (let z = 0; z < 9; z += 2) quad(base[lado], z + 0.55, z + 1.25, 2.6, 3.1, "rgba(60,38,20,.8)");
+        }
+        // Al fondo, un templete de planta central
+        const x = FX, e = (filaY(9) - HZ) * 1.0, y = filaY(9), w = 74; c.fillStyle = "#e9d6b0"; c.fillRect(x - w, y - 78, 2 * w, 78); c.fillStyle = "#c79f6d"; c.fillRect(x - w, y - 86, 2 * w, 10);
+        for (let i = 0; i < 5; i++) { c.fillStyle = "rgba(60,38,20,.7)"; c.fillRect(x - w + 12 + i * 29, y - 62, 14, 62); }
+        c.fillStyle = "#b5603f"; c.beginPath(); c.arc(x, y - 86, 46, Math.PI, 0); c.fill(); c.fillRect(x - 4, y - 146, 8, 18);
+      }
       function pintar() {
         TX.pintarFondo(c, "pergamino", CW, CH);
         c.fillStyle = "rgba(120,150,190,.35)"; c.fillRect(0, 0, CW, HZ);
         const bien = fase !== "fuga";
         // Guías del pintor: los dos bordes de la plaza ya trazados (rojo)
+        if (limpio) { const gr = c.createLinearGradient(0, 0, 0, HZ); gr.addColorStop(0, "#7fa9cf"); gr.addColorStop(1, "#e8dcc0"); c.fillStyle = gr; c.fillRect(0, 0, CW, HZ + 2); galerias(); }
         c.strokeStyle = "#b03a2e"; c.lineWidth = 4;
-        for (const xb of [base[0], base[NB - 1]]) { c.beginPath(); c.moveTo(xb, YB); c.lineTo(enFila(xb, 9), filaY(9)); c.stroke(); }
+        if (!limpio) for (const xb of [base[0], base[NB - 1]]) { c.beginPath(); c.moveTo(xb, YB); c.lineTo(enFila(xb, 9), filaY(9)); c.stroke(); }
         if (!bien) {
           c.strokeStyle = "rgba(40,40,40,.55)"; c.lineWidth = 2; c.setLineDash([10, 8]);
           for (const xb of base) { c.beginPath(); c.moveTo(xb, YB); c.lineTo(pf[0], pf[1]); c.stroke(); }
@@ -1579,8 +1611,10 @@
           }
           c.fillStyle = "rgba(240,230,210,.95)"; for (const lado of [0, NB - 1]) for (let z = 1; z < 9; z += 2) { const x = enFila(base[lado], z), y = filaY(z), hh = (YB - HZ) * 2.3 * D / (D + z), ww = 26 * D / (D + z); c.fillRect(x - ww / 2, y - hh, ww, hh); }
         }
+        if (!limpio) {
         c.strokeStyle = "rgba(30,60,110,.7)"; c.lineWidth = 2; c.setLineDash([16, 10]); c.beginPath(); c.moveTo(0, HZ); c.lineTo(CW, HZ); c.stroke(); c.setLineDash([]);
         c.fillStyle = bien ? "#166534" : "#c2843a"; c.beginPath(); c.arc(bien ? FX : pf[0], bien ? HZ : pf[1], 14, 0, Math.PI * 2); c.fill();
+        }
         if (bien) pintarPersonas();
         tex.needsUpdate = true; situarMano();
       }
@@ -1628,8 +1662,8 @@
         agarres() { return fase === "fuga" ? [[pf[0] / CW * W - W / 2, CY + H / 2 - pf[1] / CH * H, 0.1]] : []; },
         nota: "En el Renacimiento, los pintores aprendieron a dibujar la profundidad: las rectas que se alejan parecen juntarse en un punto de fuga situado en la línea del horizonte.",
         entrar() {
-          etiqueta("punto de fuga", "geo", () => { const x = (fase === "fuga" ? pf[0] : FX) / CW * W - W / 2, y = CY + H / 2 - (fase === "fuga" ? pf[1] : HZ) / CH * H; return fase === "fuga" ? [x - 0.55, y + 0.12, 0.1] : [x, y + 0.22, 0.1]; });
-          etiqueta("línea del horizonte", "", () => [-W / 2 + 0.75, CY + H / 2 - HZ / CH * H + 0.18, 0.1]);
+          etiqueta("punto de fuga", "geo", () => { if (limpio) return null; const x = (fase === "fuga" ? pf[0] : FX) / CW * W - W / 2, y = CY + H / 2 - (fase === "fuga" ? pf[1] : HZ) / CH * H; return fase === "fuga" ? [x - 0.55, y + 0.12, 0.1] : [x, y + 0.22, 0.1]; });
+          etiqueta("línea del horizonte", "", () => (limpio ? null : [-W / 2 + 0.75, CY + H / 2 - HZ / CH * H + 0.18, 0.1]));
           if (fase === "fuga") estado("Un pintor empezó este cuadro: ya trazó los dos bordes rojos de la plaza. ¿En qué punto se juntarían?", "status-warn", "n2-ini");
           cargarImagenes(); mostrarRetoN2();
           refrescar();
@@ -1642,7 +1676,7 @@
         },
         move(x, y) { if (!arrastre) return; const q = uvDe(x, y); if (q) poner(arrastre.p0[0] + 0.6 * (q[0] - arrastre.q0[0]), arrastre.p0[1] + 0.6 * (q[1] - arrastre.q0[1])); },
         up() { arrastre = null; },
-        tick() {}
+        tick(dt) { if (!hecho || limpio) return; tf += dt; if (MOV_REDUCIDO || tf > 3) { limpio = true; marcoCuadro.material = TX.mat("laton", { color: 0xd8b25c, rugosidad: 0.4, metal: 0.7, relieve: 1 }); pintar(); } }
       };
     })();
 
@@ -1679,7 +1713,7 @@
       function mostrarRetoN3() {
         if (actual !== 2) return;
         if (fase === "pregunta") ponerReto(PREG_N3[qN3].txt, PREG_N3[qN3].ops, responder);
-        else ponerReto(fase === "colocar" ? "Reparte cinco baluartes por igual: haz pinza junto a la muralla, gira la mano y suelta." : "En un pentágono regular, los cinco ángulos centrales son iguales, y también los cinco interiores.", []);
+        else ponerReto(fase === "colocar" ? "Reparte cinco baluartes por igual: haz pinza junto a la muralla, gira la mano y suelta." : "Desde cada baluarte se vigilan los muros de los dos lados: no queda ningún rincón sin defender.", []);
       }
       // Referencia visual del giro mientras se arrastra el baluarte: sector y grados desde el anterior
       const matSector = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
@@ -1718,6 +1752,16 @@
         refrescar();
       }
       function quitar() { if (puestos.length <= 1 || fase !== "colocar") return; puestos.pop(); const m = mallas.pop(); g.remove(m); dibujarGuia(); evaluar(); }
+      // v3.22 · Final: campo de visión de cada baluarte hacia sus dos vecinos
+      const vistas = []; let tf = 0;
+      function vigilar(dt) {
+        if (!vistas.length) for (const a of puestos) for (const s of [-1, 1]) {
+          const loc = (ang, x, y) => { const r = THREE.MathUtils.degToRad(ang), c = Math.cos(r - Math.PI / 2), d = Math.sin(r - Math.PI / 2); return new THREE.Vector2(Math.cos(r) * R + x * c - y * d, Math.sin(r) * R + x * d + y * c); };
+          const v = a - s * 72, sh = new THREE.Shape([loc(a, s * 0.31, -0.1), loc(v, -s * 0.2, -0.25), loc(v, -s * 0.42, 0.05), loc(v, 0, 0.55)]);
+          const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: s > 0 ? 0xf59e0b : 0x38bdf8, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.position.z = 0.28; m.userData.sinSombra = true; g.add(m); vistas.push(m);
+        }
+        tf += dt; vistas.forEach((m, i) => (m.material.opacity = 0.42 * (MOV_REDUCIDO ? 1 : clamp((tf - 1.2 - Math.floor(i / 2) * 0.7) / 0.5, 0, 1))));
+      }
       let triN3 = null;
       function responder(i) {
         if (fase !== "pregunta" || hecho) return;
@@ -1770,7 +1814,7 @@
         },
         move(x, y) { mover(x, y); },
         up() { if (!arrastre) return; arrastre = null; fantasma.visible = false; dibujarSector(null, null); if (puestos.length < 5 && dif(angFant, puestos[puestos.length - 1]) > 20) poner(angFant); },
-        tick() {}
+        tick(dt) { if (hecho) vigilar(dt); }
       };
     })();
 
@@ -1820,7 +1864,7 @@
         if (actual !== 3) return;
         if (fase === "cumbre") ponerReto("El triángulo tiene un ángulo de 62° y otro de 70°. ¿Cuánto mide el ángulo de la cumbre?", respN4, responder);
         else if (fase === "distancia") ponerReto("¿Cuántos kilómetros hay, más o menos, de A a la cumbre?", respN4, responder);
-        else ponerReto({ angulos: "Señala la cumbre: haz pinza sobre cada esfera naranja y gira el rayo a 62° en A y a 70° en B.", medir: "Mide la distancia de A a la cumbre: haz pinza sobre el mapa para dar pasos de 2 km con el compás de puntas.", hecho: "Con un lado y dos ángulos se puede dibujar todo el triángulo y medirlo." }[fase], []);
+        else ponerReto({ angulos: "Señala la cumbre: haz pinza sobre cada esfera naranja y gira el rayo a 62° en A y a 70° en B.", medir: "Mide la distancia de A a la cumbre: haz pinza sobre el mapa para dar pasos de 2 km con el compás de puntas.", hecho: "Con una cadena de triángulos se midió un arco de meridiano. Junto con el de Laponia, confirmó que la Tierra está achatada." }[fase], []);
       }
       function darPasoN4() {
         if (fase !== "medir" || pasosN4 >= N_PASOS4) return;
@@ -1833,6 +1877,19 @@
           estado("Con el paso " + pasosN4 + " el compás llega a la cumbre (y se pasa un poquito). Cada paso mide 2 km.", "status-ok", "n4-dist");
         }
         refrescar();
+      }
+      // v3.22 · Final: una hoja con la cadena de triángulos a lo largo del meridiano. Dibujo esquemático
+      const cc = document.createElement("canvas"); cc.width = 400; cc.height = 1120; const x4 = cc.getContext("2d"), tex4 = nitida(new THREE.CanvasTexture(cc));
+      const hoja = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.08), new THREE.MeshBasicMaterial({ map: tex4, toneMapped: false })); hoja.position.set(2.2, MCY + 0.22, 0.3); hoja.visible = false; g.add(hoja);
+      const VER = [[90, 1010], [300, 960], [120, 830], [320, 760], [80, 640], [290, 560], [110, 440], [310, 350], [130, 230], [280, 150]]; let tf = 0, nCad = -1;
+      function encadenar(n) {
+        if (n === nCad) return; nCad = n; hoja.visible = true; const c = x4;
+        TX.pintarFondo(c, "pergamino", 400, 1120); c.strokeStyle = "#6b4f22"; c.lineWidth = 6; c.strokeRect(3, 3, 394, 1114);
+        c.setLineDash([16, 12]); c.lineWidth = 4; c.strokeStyle = "#1c1917"; c.beginPath(); c.moveTo(200, 1040); c.lineTo(200, 90); c.stroke(); c.setLineDash([]); c.fillStyle = "#1c1917"; c.beginPath(); c.moveTo(200, 66); c.lineTo(186, 98); c.lineTo(214, 98); c.fill();
+        c.font = "bold 56px Georgia, serif"; c.textAlign = "center"; c.fillText("N", 200, 56); c.font = "bold 62px Georgia, serif"; c.fillText("meridiano", 200, 1096); c.lineJoin = "round";
+        for (let i = 0; i < n; i++) { c.beginPath(); for (let j = 0; j < 3; j++) c.lineTo(...VER[i + j]); c.closePath(); c.fillStyle = i % 2 ? "rgba(56,130,190,.35)" : "rgba(250,204,21,.45)"; c.fill(); c.strokeStyle = "#9b2d20"; c.lineWidth = 5; c.stroke(); }
+        for (let i = 0; i < Math.min(10, n + 2); i++) { c.fillStyle = "#3a2a0c"; c.beginPath(); c.arc(...VER[i], 9, 0, 6.283); c.fill(); }
+        tex4.needsUpdate = true;
       }
       function dibujar() {
         [rayoA, rayoB].forEach((r) => { if (r) { g.remove(r); liberar(r); } });
@@ -1913,7 +1970,7 @@
           poner(arrastre.cual, arrastre.v0 + 0.5 * (arrastre.cual === "A" ? d : -d));
         },
         up() { arrastre = null; },
-        tick() {}
+        tick(dt) { if (!hecho) return; tf += dt; encadenar(MOV_REDUCIDO ? 8 : clamp(Math.floor((tf - 1) / 0.6), 0, 8)); }
       };
     })();
 
@@ -1956,7 +2013,7 @@
       function mostrarRetoN5() {
         if (actual !== 4) return;
         if (fase === "calcular") ponerReto("El molino debe dar 4 vueltas por cada vuelta de la rueda grande, que tiene 40 dientes. ¿Cuántos dientes necesita la rueda pequeña?", respN5, responderN5);
-        else ponerReto({ agua: "Pon en marcha el ingenio: haz pinza sobre la compuerta y súbela del todo.", engranaje: "Comprueba tu cálculo: haz pinza sobre la rueda pequeña y sube o baja la mano para cambiarla.", hecho: "Cuantos menos dientes tiene la rueda pequeña, más vueltas da." }[fase], []);
+        else ponerReto({ agua: "Pon en marcha el ingenio: haz pinza sobre la compuerta y súbela del todo.", engranaje: "Comprueba tu cálculo: haz pinza sobre la rueda pequeña y sube o baja la mano para cambiarla.", hecho: "El molino exprime la caña. Su jugo se cuece y se vierte en moldes: al endurecerse, sale el pan de azúcar." }[fase], fase === "hecho" ? [["Terminar el capítulo →", null]] : [], () => abrirPanel("panel-final"));
       }
       function responderN5(i) {
         if (fase !== "calcular" || !respN5[i]) return;
@@ -1998,7 +2055,7 @@
         n2 = OPCN[clamp(i, 0, OPCN.length - 1)]; colocarPinon();
         if (actual !== 4) return;
         if (fase === "engranaje") {
-          if (vueltas() === 4) { hecho = true; fase = "hecho"; mostrarRetoN5(); completar(4, "¡Molino a punto! 40 dientes : 10 dientes = 4. Por cada vuelta de la rueda, el molino da 4 vueltas. Después, la caña molida se prensaba y el jugo se cocía en calderas hasta hacer azúcar."); abrirPanel("panel-final"); }
+          if (vueltas() === 4) { hecho = true; fase = "hecho"; mostrarRetoN5(); completar(4, "¡Molino a punto! 40 dientes : 10 dientes = 4. Por cada vuelta de la rueda, el molino da 4 vueltas. Después, la caña molida se prensaba y el jugo se cocía en calderas hasta hacer azúcar."); }
           else estado("Con " + n2 + " dientes, el molino da 40 : " + n2 + " = " + fmt(vueltas(), 1) + " vueltas por cada vuelta de la rueda. Necesitamos 4.", "status-warn", "n5-n" + n2);
         }
         refrescar();
@@ -2008,6 +2065,12 @@
         const vR = angR / (Math.PI * 2), vM = vR * vueltas();
         metricas(["Rueda grande: 40 dientes", "Rueda pequeña: " + n2 + " dientes", "Vueltas de la grande: " + fmt(vR, 1), "Vueltas del molino: " + fmt(vM, 1)]);
       }
+      // v3.22 · Final: panes de azúcar sobre una mesa, delante del molino
+      const mesa = new THREE.Group(), panes = []; let tf = 0; mesa.position.set(0.15, 0, 1.0); mesa.visible = false; g.add(mesa);
+      { const t = caja(1.7, 0.07, 0.6, matMadera); t.position.y = 0.55; mesa.add(t); for (const x of [-0.75, 0.75]) for (const z of [-0.22, 0.22]) { const p = caja(0.08, 0.52, 0.08, matMadera); p.position.set(x, 0.26, z); mesa.add(p); }
+        const perfil = [[0.001, 0], [0.16, 0], [0.155, 0.06], [0.12, 0.26], [0.075, 0.44], [0.04, 0.5], [0.001, 0.52]].map(([a, b]) => new THREE.Vector2(a, b)), gp = new THREE.LatheGeometry(perfil, 40), mp = new THREE.MeshStandardMaterial({ color: 0xfaf3e3, roughness: 0.75, bumpMap: TX.textura("caliza").bump, bumpScale: 1 });
+        for (const x of [-0.56, -0.18, 0.2, 0.58]) { const p = new THREE.Mesh(gp, mp); p.position.set(x, 0.585, 0); mesa.add(p); panes.push(p); } }
+      function servir(dt) { tf += dt; mesa.visible = true; panes.forEach((p, i) => { const s = MOV_REDUCIDO ? 1 : clamp((tf - 1.5 - i * 0.7) / 0.5, 0, 1); p.visible = s > 0; p.scale.setScalar(Math.max(0.001, s)); }); }
       colocarPinon();
       return {
         nombre: "El ingenio de azúcar", grupo: g, obra: true, marco: { ancho: 7.3, alto: 4.55, cx: 0.25, cy: 1.95 }, fondo: "canaveral",
@@ -2021,6 +2084,7 @@
           etiqueta("compuerta", "", () => [RX + 0.85, RY + RR + 0.75, 0]);
           etiqueta("rueda hidráulica", "", () => [RX - 0.5, 0.12, 0]);
           etiqueta("rueda dentada: 40 dientes", "geo", () => [RX, RY + N1D * MOD + 0.3, ZG]);
+          etiqueta("panes de azúcar", "", () => (hecho && tf > 2 ? [0.15, 1.28, 1.0] : null));
           etiqueta("molino", "geo", () => [1.75, RY + 0.85, ZG]);
           if (fase === "agua") { ponerAgua(apertura); estado("En el ingenio, la fuerza del agua mueve el molino que tritura la caña.", "status-warn", "n5-ini"); }
           else refrescar();
@@ -2040,6 +2104,7 @@
         },
         up() { arrastre = null; },
         tick(dt) {
+          if (hecho) servir(dt);
           const w = apertura * 0.9; angR += w * dt;
           if ((tCuenta += dt) > 0.25) { tCuenta = 0; refrescar(); }
           rueda.rotation.z = -angR; grande.rotation.z = -angR;
@@ -2115,7 +2180,7 @@
       if (!disponible(i) || i === actual) return;
       if (etapa) { etapa.grupo.visible = false; etapa.up && etapa.up(); }
       captura = false; agarre = null;
-      actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
+      efectos.length = 0; actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
       montarObra(!!etapa.obra);
