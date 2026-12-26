@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.20 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.21 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,15 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.21 (26-12-2026): para qué servía cada obra (Edad Contemporánea)
+
+- **Al terminar una etapa, la escena muestra para qué sirvió la obra**, en lugar del confeti: el mismo metro en tres lugares, la barquilla que cruza la ría, el barco que ve de noche los destellos, la barra de 1900 repetida dentro de la de 2001 y las casas de El Hierro con luz. Quien tiene activado el movimiento reducido ve el resultado sin animación.
+- **Cada cosa en su sitio.** El barco del faro está en el mar y el Puente de Vizcaya cruza una ría con agua; antes los dos estaban sobre tierra.
+- **Los depósitos de Gorona se entienden mejor.** Un corte de la ladera muestra el agua en el depósito de arriba y en el de abajo, y la tubería por la que sube o baja. El tercer momento del día es de noche.
+- **El capítulo termina cuando se quiere.** El último panel ya no se abre solo: hay un botón para terminar, después de ver el final.
+- **Pendiente:** los finales de los otros cuatro capítulos, que conservan el confeti.
+- **Comprobado** en Chromium sin interfaz: las cinco etapas completas en cinco tamaños de pantalla y sus acciones con el ratón; axe, sin infracciones en dos tamaños. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.20 (26-12-2026): pantalla de obra en Edad Contemporánea
 

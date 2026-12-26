@@ -106,3 +106,6 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.20 | Una vendedora de telas a la escala de la mesa (1 unidad = 0,6 m) y manos en el faro, el gráfico y la palanca | Las manos son la idea rectora; las manos en imagen permiten objetos ampliados sin falsear la escala de una persona | Figuras de cuerpo entero en todas las etapas |
 | 3.20 | Barquilla con cabinas, cables y carro, sin personas | El rótulo nombraba una barquilla y se veía un bloque; el puente es un modelo a otra escala | Mantener el bloque; añadir figuras fuera de escala |
 | 3.20 | El rótulo de la palanca dice en cada momento qué hace | En el móvil, el rótulo fijo tapaba los del depósito y la isla | Dos rótulos para la misma pieza |
+| 3.21 | El final de cada etapa de Edad Contemporánea muestra la utilidad de la obra | El confeti premiaba, pero no explicaba para qué servía lo aprendido | Mantener el confeti; añadir un vídeo |
+| 3.21 | Barco en el mar, ría bajo el puente y corte de la ladera en Gorona | Los rótulos nombraban un barco, una ría y dos depósitos que la escena no mostraba bien | Mantener las cajas y el suelo de tierra |
+| 3.21 | Botón para terminar el capítulo | El panel final tapaba la escena al instante; así cada cual decide cuándo seguir (WCAG 2.2.1) | Abrir el panel tras unos segundos |
