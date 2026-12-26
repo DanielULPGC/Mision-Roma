@@ -440,10 +440,10 @@
     }
     function onda(x, y, tipo) { efectos.push({ tipo, x, y, t: 0, dur: tipo === "ok" ? 0.35 : 0.5 }); }
     function celebrar(i) {
-      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", t: 0, dur: 1.8 });
-      if (MOV_REDUCIDO) return;
-      const W = escena.clientWidth, COL = ["#c2843a", "#4ade80", "#38bdf8", "#facc15", "#f87171", "#faf7f2"];
-      for (let k = 0; k < 90; k++) efectos.push({ tipo: "confeti", x: W * (0.2 + Math.random() * 0.6), y: escena.clientHeight * 0.32, vx: (Math.random() - 0.5) * 520, vy: -220 - Math.random() * 380, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: COL[k % COL.length], t: 0, dur: 1.6 + Math.random() * 0.5 });
+      // v3.21: sin confeti. La escena muestra para qué servía la obra; el rótulo sale arriba para no taparla
+      const W = escena.clientWidth, h = $("hud").getBoundingClientRect(), lado = W < 1100 && h.right < W * 0.7;   // móvil apaisado: el panel ocupa la izquierda
+      const x0 = lado ? h.right : 0, y = lado || W >= 700 ? Math.max(lado ? 40 : 76, escena.clientHeight * 0.13) : h.bottom + 34;
+      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", x: (x0 + W) / 2, ancho: W - x0, y, t: 0, dur: 1.8 });
     }
     function calcularAnillos() {
       anillosPantalla = [];
@@ -475,16 +475,12 @@
           ctxE.globalAlpha = 1 - f; ctxE.lineWidth = 4; ctxE.strokeStyle = e.tipo === "ok" ? "#4ade80" : "#fb923c";
           if (e.tipo === "fallo") ctxE.setLineDash([5, 6]);
           ctxE.beginPath(); ctxE.arc(e.x, e.y, r, 0, Math.PI * 2); ctxE.stroke(); ctxE.setLineDash([]);
-        } else if (e.tipo === "confeti") {
-          e.vy += 900 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.r += e.vr * dt;
-          ctxE.globalAlpha = 1 - Math.max(0, (f - 0.7) / 0.3);
-          ctxE.save(); ctxE.translate(e.x, e.y); ctxE.rotate(e.r); ctxE.fillStyle = e.c; ctxE.fillRect(-5, -3, 10, 6); ctxE.restore();
         } else if (e.tipo === "rotulo") {
           ctxE.globalAlpha = f < 0.15 ? f / 0.15 : f > 0.75 ? (1 - f) / 0.25 : 1;
-          const fs = Math.round(Math.min(W / 14, 46));
+          const fs = Math.round(Math.min(e.ancho / 14, 46));
           ctxE.font = "800 " + fs + "px system-ui, sans-serif"; ctxE.textAlign = "center"; ctxE.textBaseline = "middle";
-          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, W / 2, H * 0.42);
-          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, W / 2, H * 0.42);
+          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, e.x, e.y);
+          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, e.x, e.y);
         }
         ctxE.globalAlpha = 1;
         if (e.t >= e.dur) efectos.splice(i, 1);
@@ -1129,7 +1125,7 @@
       function poner(et) {
         tipo = et.fondo || null;
         if (!tipo || !CFG[tipo]) { grupo.visible = false; scene.fog = null; hemi.color.copy(base.hc); hemi.groundColor.copy(base.hg); hemi.intensity = base.hi; luz.color.copy(base.lc); luz.intensity = base.li; return; }
-        const cf = CFG[tipo];
+        const cf = CFG[tipo]; telon.material.color.setHex(0xffffff);
         caja.setFromObject(et.grupo); sueloY = Math.min(0, isFinite(caja.min.y) ? caja.min.y : 0) - 0.004;
         telon.material.map = textura(tipo); telon.material.needsUpdate = true;
         if (tipo === "cenital") { suelo.visible = false; scene.fog = null; }
@@ -1160,7 +1156,15 @@
       }
       // Con la imagen de la cámara visible, el decorado se retira para ver el aula (realidad aumentada)
       function ocultar(v) { oculto = v; grupo.visible = !v && !!tipo; if (v) scene.fog = null; else if (tipo && tipo !== "cenital") { scene.fog = new THREE.Fog(CFG[tipo].niebla, 10, 40); ajustar(); } }
-      return { poner, ajustar, ocultar };
+      // v3.21 · Noche: 0, de día; 1, de noche. Al cambiar de etapa vuelve el día
+      function noche(f) {
+        if (!tipo || !CFG[tipo] || tipo === "cenital") return;
+        const cf = CFG[tipo];
+        telon.material.color.setRGB(1 - 0.86 * f, 1 - 0.82 * f, 1 - 0.7 * f);
+        hemi.intensity = cf.hi * (1 - 0.45 * f); luz.intensity = cf.li * (1 - 0.88 * f); luz.color.setHex(cf.luz).lerp(new THREE.Color(0x9db8ff), f);
+        if (scene.fog) scene.fog.color.setHex(cf.niebla).lerp(new THREE.Color(0x141c2c), f);
+      }
+      return { poner, ajustar, ocultar, noche };
     })();
 
     // Arco de medio punto: intradós de radio r (la luz es el diámetro)
@@ -1173,6 +1177,26 @@
       return g;
     }
 
+    // v3.21 · Agua en calma: una lámina con la orilla dada por una curva (x según z). Se apoya sobre el suelo del decorado
+    function laminaAgua(orillaIzq, orillaDer, z0, z1, y, color) {
+      const sh = new THREE.Shape(), N = 24;
+      for (let i = 0; i <= N; i++) { const z = z0 + ((z1 - z0) * i) / N; sh[i ? "lineTo" : "moveTo"](orillaIzq(z), -z); }
+      for (let i = N; i >= 0; i--) { const z = z0 + ((z1 - z0) * i) / N; sh.lineTo(orillaDer(z), -z); }
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.1, bumpMap: TX.textura("tierra").bump, bumpScale: 1 }));
+      m.rotation.x = -Math.PI / 2; m.position.y = y; return m;
+    }
+    // Barco de vapor de finales del siglo XIX, de perfil: casco, cubierta, chimenea y mástil
+    function crearVapor() {
+      const barco = new THREE.Group();
+      const sh = new THREE.Shape(); sh.moveTo(-0.5, 0.16); sh.lineTo(0.55, 0.16); sh.quadraticCurveTo(0.5, -0.02, 0.32, -0.08); sh.lineTo(-0.38, -0.08); sh.quadraticCurveTo(-0.5, -0.02, -0.5, 0.16);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 2, curveSegments: 16 }); geo.translate(0, 0, -0.12);
+      const casco = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 }));
+      const franja = caja(1.0, 0.03, 0.27, new THREE.MeshStandardMaterial({ color: 0x9b2d20 })); franja.position.set(0.02, 0.13, 0);
+      const cubierta = caja(0.5, 0.14, 0.2, new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.7 })); cubierta.position.set(-0.08, 0.24, 0);
+      const chimenea = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.22, 16), new THREE.MeshStandardMaterial({ color: 0xc2843a })); chimenea.position.set(0.06, 0.41, 0);
+      const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.6, 8), M.madera); mastil.position.set(0.32, 0.46, 0);
+      barco.add(casco, franja, cubierta, chimenea, mastil); return barco;
+    }
     // Partículas de agua reutilizables
     function crearAgua(n, radio = 0.07) {
       const m = new THREE.InstancedMesh(new THREE.SphereGeometry(radio, 8, 6), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2 }), n);
@@ -1430,10 +1454,24 @@
       // v3.20 · Vendedora de telas con su vara, a la misma escala que la mesa (1 unidad = 0,6 m). La mesa está inclinada; la figura, no
       const depie = new THREE.Group(); depie.rotation.x = -g.rotation.x; g.add(depie);
       const vendedora = figura("vendedora", depie, 0.55, -0.85, 0, 1 / U);
+      // v3.21 · Final: el mismo metro en tres lugares, dibujado a la escala de la mesa
+      const cartel = new THREE.Group(); cartel.visible = false; depie.add(cartel);
+      {
+        const AW = 2.1, AH = 1.5, cv = document.createElement("canvas"); cv.width = 1260; cv.height = 900; const c = cv.getContext("2d"), K = 1260 / AW;
+        c.fillStyle = "#fbf8f0"; c.fillRect(0, 0, 1260, 900); c.fillStyle = "#6b1d14"; c.font = "bold 74px Georgia, serif"; c.textAlign = "center"; c.fillText("Un metro es un metro", 630, 110);
+        ["Canarias", "Madrid", "París"].forEach((t, i) => {
+          const y = 250 + i * 225, x = (1260 - (MT / U) * K) / 2; c.fillStyle = "#1c1917"; c.font = "bold 64px system-ui"; c.textAlign = "left"; c.fillText(t, x, y);
+          c.fillStyle = "#f4d35e"; c.fillRect(x, y + 22, (MT / U) * K, 72); c.strokeStyle = "#3a2a1a"; c.lineWidth = 5; c.strokeRect(x, y + 22, (MT / U) * K, 72);
+          for (let k = 1; k < 10; k++) { const q = x + ((MT / U) * K * k) / 10; c.beginPath(); c.moveTo(q, y + 22); c.lineTo(q, y + (k === 5 ? 76 : 60)); c.stroke(); }
+        });
+        const hoja = new THREE.Mesh(new THREE.PlaneGeometry(AW, AH), new THREE.MeshBasicMaterial({ map: nitida(new THREE.CanvasTexture(cv)), toneMapped: false })); hoja.position.z = 0.04;
+        const tabla = caja(AW + 0.12, AH + 0.12, 0.05, M.madera); const pies = [-0.85, 0.85].map((x) => { const p = caja(0.07, 2.4, 0.05, M.madera); p.position.set(x, -1.2, -0.03); return p; });
+        cartel.add(tabla, hoja, ...pies); cartel.position.set(-1.75, 2.35, -1.1);
+      }
       function mostrarReto() {
-        if (actual !== 0) return;
+        if (actual !== 0) return; cartel.visible = hecho;
         if (fase === "pregunta") ponerReto("La tela mide 3 varas y cada vara, 0,835905 m. ¿Cuántos metros mide la tela?", OPC.map((o) => [o[0], o[1] === 2.51 ? null : "mal"]), (i) => responder(OPC[i][1]));
-        else ponerReto({ vara: "Mide la tela con varas de madera: haz pinza sobre la tela para ponerlas una detrás de otra.", metro: "Ahora mide la misma tela con el metro: haz pinza sobre la tela.", hecho: "El metro mide lo mismo en todas partes." }[fase], []);
+        else ponerReto({ vara: "Mide la tela con varas de madera: haz pinza sobre la tela para ponerlas una detrás de otra.", metro: "Ahora mide la misma tela con el metro: haz pinza sobre la tela.", hecho: "Hoy, un metro mide lo mismo en Canarias, en Madrid y en París: ya no hay confusiones al comprar." }[fase], []);
       }
       function regla(desde, largo, mat, z) {
         const r = caja(largo - 0.012, 0.05, 0.16, mat); r.position.set(desde + largo / 2, YM + 0.06, z); reglas.add(r);
@@ -1496,7 +1534,11 @@
     // =====================================================================
     const C2 = (() => {
       const g = new THREE.Group();
-      g.add(suelo(9));
+      // v3.21 · Dos orillas y la ría en medio
+      for (const x of [-3.45, 3.45]) { const o = caja(2.3, 0.14, 3, M.suelo); o.position.set(x, -0.07, 0); g.add(o); }
+      g.add(laminaAgua((z) => -2.32 - Math.max(0, -z - 1.6) * 1.3, (z) => 2.32 + Math.max(0, -z - 1.6) * 1.3, -16, 6, -0.05, 0x4f7f92));
+      const vapor = crearVapor(); vapor.scale.setScalar(1.3); vapor.rotation.y = -Math.PI / 2 + 0.5; vapor.position.set(1.0, 0, -7); g.add(vapor);
+      let tf = 0;
       const NP = 4, LP = 1.15, X0 = -NP * LP / 2, Y0 = 1.9, HP = 1.15;
       const matHierro = new THREE.MeshStandardMaterial({ color: 0x8a3a2a, roughness: 0.5, metalness: 0.55 }), matDiag = new THREE.MeshStandardMaterial({ color: 0xc2843a, roughness: 0.45, metalness: 0.5 });
       const torres = [X0 - 0.3, -X0 + 0.3].map((x) => { const t = caja(0.3, Y0 + HP + 0.3, 0.4, matHierro); t.position.set(x, (Y0 + HP + 0.3) / 2, 0); return t; });
@@ -1520,7 +1562,7 @@
         if (actual !== 1) return;
         const k = fase + (fase === "arriostrar" ? (!libres() ? "3" : visto ? "2" : "1") : ""); if (k === clave) return; clave = k;
         if (fase === "pregunta") ponerReto("¿Cuántos triángulos tiene ahora la viga?", OPC.map((o) => [o[0], o[1] === 8 ? null : "mal"]), (i) => responder(OPC[i][1]));
-        else ponerReto({ arriostrar1: "¿Aguanta la viga hecha de cuadrados? Haz pinza sobre la barquilla y bájala.", arriostrar2: "Refuerza la viga: haz pinza dentro de cada cuadrado para ponerle una diagonal.", arriostrar3: "Comprueba la viga reforzada: haz pinza sobre la barquilla y bájala.", hecho: "Un triángulo no cambia de forma si sus lados no cambian." }[k], []);
+        else ponerReto({ arriostrar1: "¿Aguanta la viga hecha de cuadrados? Haz pinza sobre la barquilla y bájala.", arriostrar2: "Refuerza la viga: haz pinza dentro de cada cuadrado para ponerle una diagonal.", arriostrar3: "Comprueba la viga reforzada: haz pinza sobre la barquilla y bájala.", hecho: "El puente ya funciona: la barquilla cruza la ría con personas y vehículos, y los barcos pueden pasar." }[k], []);
       }
       function libres() { return diag.filter((d) => !d).length; }
       function construir() {
@@ -1569,7 +1611,7 @@
         nota: "El Puente de Vizcaya (Getxo-Portugalete) se inauguró en 1893. Es Patrimonio Mundial desde 2006. Su barquilla cuelga de una gran viga de hierro.",
         entrar() {
           etiqueta("viga de hierro", "", () => [0, Y0 + HP + 0.3, 0.2]);
-          etiqueta("barquilla", "geo", () => [0.85, barquilla.position.y, 0.2]);
+          etiqueta("barquilla", "geo", () => [barquilla.position.x + 0.85, barquilla.position.y, 0.2]);
           if (fase === "arriostrar") estado("La barquilla lleva personas y vehículos: la viga soporta su peso.", "status-warn", "c2-ini");
           clave = ""; mostrarReto();
           refrescar();
@@ -1586,7 +1628,12 @@
         },
         move(x, y) { if (!arrastre) return; const p = enPlano(x, y); if (p) cargar(arrastre.c0 + (arrastre.py - p.y) / 0.5); },
         up() { if (arrastre) { arrastre = null; if (fase === "arriostrar") cargar(0); } },
-        tick() {}
+        // v3.21 · Final: la barquilla cruza de una orilla a otra y el barco avanza por la ría
+        tick(dt) {
+          if (!hecho) return; tf += dt;
+          const x = MOV_REDUCIDO ? 1.2 : 1.55 * Math.sin(tf * 0.7); barquilla.position.x = cable.position.x = carro.position.x = x;
+          vapor.position.z = MOV_REDUCIDO ? -4 : Math.min(-2.6, -7 + tf * 0.35);
+        }
       };
     })();
 
@@ -1595,7 +1642,10 @@
     // =====================================================================
     const C3 = (() => {
       const g = new THREE.Group();
-      g.add(suelo(8));
+      // v3.21 · El faro, en tierra; el barco, en el mar
+      const orilla = (z) => 1.15 + 0.22 * Math.sin(z * 0.9 + 0.6) - Math.max(0, -z - 2) * 0.22;
+      { const arena = caja(4.9, 0.1, 2, M.suelo); arena.position.set(-1.55, -0.05, 0); g.add(arena); }
+      const espuma = laminaAgua((z) => orilla(z) - 0.09, (z) => orilla(z) + 0.4, -16, 6, 0.006, 0xf2f6f4); g.add(espuma, laminaAgua(orilla, () => 26, -16, 6, 0.012, 0x3a86b4));
       const XT = -0.9, HT = 3.2;
       const torre = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, HT, 40), TX.mat("caliza", { color: 0xd6c8b0, rugosidad: 0.85, relieve: 2 })); torre.position.set(XT, HT / 2, 0);
       const linterna = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, 32), new THREE.MeshPhysicalMaterial({ color: 0xdfe8ee, roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.55 })); linterna.position.set(XT, HT + 0.25, 0);
@@ -1605,20 +1655,9 @@
       const lente = new THREE.Group(); lente.position.set(XT, HT + 0.25, 0); g.add(lente);
       const matHaz = new THREE.MeshBasicMaterial({ color: 0xfff1a8, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
       // Barco que observa los destellos
-      // Barco de vapor de finales del siglo XIX, de perfil: casco, cubierta, chimenea y mástil con farol
-      const barco = new THREE.Group(); barco.position.set(2.6, 0.18, 0.6);
-      const casco = (() => {
-        const sh = new THREE.Shape(); sh.moveTo(-0.5, 0.16); sh.lineTo(0.55, 0.16); sh.quadraticCurveTo(0.5, -0.02, 0.32, -0.08); sh.lineTo(-0.38, -0.08); sh.quadraticCurveTo(-0.5, -0.02, -0.5, 0.16);
-        const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 2, curveSegments: 16 }); geo.translate(0, 0, -0.12);
-        return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 }));
-      })();
-      const franja = caja(1.0, 0.03, 0.27, new THREE.MeshStandardMaterial({ color: 0x9b2d20 })); franja.position.set(0.02, 0.13, 0);
-      const cubierta = caja(0.5, 0.14, 0.2, new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.7 })); cubierta.position.set(-0.08, 0.24, 0);
-      const chimenea = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.22, 16), new THREE.MeshStandardMaterial({ color: 0xc2843a })); chimenea.position.set(0.06, 0.41, 0);
-      const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.6, 8), M.madera); mastil.position.set(0.32, 0.46, 0);
-      barco.add(casco, franja, cubierta, chimenea, mastil);
-      const luzBarco = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: 0x555555 })); luzBarco.position.set(2.92, 0.95, 0.6);
-      g.add(barco, luzBarco);
+      const barco = crearVapor(); barco.position.set(2.6, 0.03, 0.6);
+      const luzBarco = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: 0x555555 })); luzBarco.position.set(0.32, 0.77, 0);
+      barco.add(luzBarco); g.add(barco); let tf = 0;
       // Mecanismo de relojería que hace girar la lente: su esfera marca los segundos de cada vuelta (control separado de los haces)
       const XD = XT + 1.15, YD = 1.25;
       const matLaton = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.7, roughness: 0.35 });
@@ -1639,7 +1678,7 @@
       function mostrarReto() {
         if (actual !== 2) return;
         if (fase === "pregunta") ponerReto("Los 3 haces están repartidos por igual. ¿Qué ángulo hay entre dos seguidos?", OPC.map((o) => [o[0], o[1] === 120 ? null : "mal"]), (i) => responder(OPC[i][1]));
-        else ponerReto(fase === "ajustar" ? "Ajusta el faro: 3 haces y un destello cada 5 segundos. Haz pinza sobre la linterna o sobre la esfera." : "Segundos entre destellos = segundos por vuelta : número de haces.", []);
+        else ponerReto(fase === "ajustar" ? "Ajusta el faro: 3 haces y un destello cada 5 segundos. Haz pinza sobre la linterna o sobre la esfera." : "Es de noche: el barco ve un destello cada 5 segundos, reconoce el faro y sabe dónde está la costa.", []);
       }
       function haces() {
         lente.children.slice().forEach((o) => { lente.remove(o); liberar(o); });
@@ -1659,7 +1698,7 @@
       }
       function responder(v) {
         if (fase !== "pregunta" || hecho) return;
-        if (v === 120) { hecho = true; fase = "hecho"; mostrarReto(); completar(2, "¡Correcto! 360° : 3 = 120°. El faro de Maspalomas, encendido en 1890, guía a los barcos en el sur de Gran Canaria."); }
+        if (v === 120) { hecho = true; fase = "hecho"; mostrarReto(); completar(2, "¡Correcto! 360° : 3 = 120°. Y 15 s : 3 haces = 5 s entre destellos. El faro de Maspalomas, encendido en 1890, guía a los barcos en el sur de Gran Canaria."); }
         else estado("Una vuelta completa son 360°. Repártela entre 3 haces.", "status-warn", "c3-mal-" + v);
       }
       function refrescar() {
@@ -1676,7 +1715,7 @@
         nota: "El faro de Maspalomas (Gran Canaria) se encendió en 1890; lo proyectó el ingeniero grancanario Juan León y Castillo. Los destellos de la actividad son un modelo.",
         entrar() {
           etiqueta("lente giratoria", "geo", () => [XT, HT + 0.85, 0]);
-          etiqueta("barco", "", () => [2.6, 1.05, 0.6]);
+          etiqueta("barco", "", () => [barco.position.x, 1.05, 0.6]);
           etiqueta("segundos por vuelta", "geo", () => [XD, YD - 0.45, 0.4]).el.classList.add("abajo");
           manoT.cargar(); mostrarReto();
           poner(n, T);
@@ -1701,7 +1740,9 @@
         tick(dt) {
           ang += (dt * Math.PI * 2) / T; lente.rotation.y = ang;
           // Destello cuando un haz apunta hacia el barco
-          const dirB = Math.atan2(-(0.6), 2.6 - XT); let on = false;
+          // v3.21 · Final: cae la noche y el barco navega junto a la costa
+          if (hecho) { tf += dt; const f = MOV_REDUCIDO ? 1 : Math.min(1, tf / 2.5); DEC.noche(f * 0.85); matHaz.opacity = 0.35 + 0.25 * f; if (!MOV_REDUCIDO) barco.position.x = 2.6 + 0.45 * Math.sin(tf * 0.3); }
+          const dirB = Math.atan2(-(0.6), barco.position.x - XT); let on = false;
           for (let i = 0; i < n; i++) { const a = (((-(ang + (i / n) * Math.PI * 2) - dirB) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); if (a < 0.25 || a > Math.PI * 2 - 0.25) on = true; }
           luzBarco.material.color.setHex(on ? 0xfff1a8 : 0x555555);
         }
@@ -1747,15 +1788,22 @@
       const XB = [-1.4, -0.4, 0.6];
       const alturas = [0.3, 0.3, 0.3], ok = [false, false, false];
       const barras = XB.map((x) => { const b = new THREE.Mesh(geoCaja(0.6, 1, 0.3), matBarra); b.position.set(x, YB, 0.15); g.add(b); return b; });
+      // v3.21 · Final: la barra de 1900, repetida dentro de la de 2001, para ver cuántas veces cabe
+      const veces = (() => {
+        const H2 = DATOS[2][1] * EH, h1 = DATOS[0][1] * EH, cv = document.createElement("canvas"); cv.width = 200; cv.height = Math.round((200 * H2) / 0.6); const c = cv.getContext("2d"), K = cv.height / H2;
+        c.textAlign = "center"; c.textBaseline = "middle"; c.font = "bold 74px system-ui"; c.strokeStyle = c.fillStyle = "#ffffff"; c.lineWidth = 7; c.setLineDash([20, 12]);
+        for (let i = 0; i * h1 < H2; i++) { const y0 = cv.height - i * h1 * K, alto = Math.min(h1, H2 - i * h1) * K; if (i) { c.beginPath(); c.moveTo(0, y0); c.lineTo(200, y0); c.stroke(); } c.fillText(alto < h1 * K - 1 ? "casi 5" : String(i + 1), 100, y0 - alto / 2, 180); }
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, H2), new THREE.MeshBasicMaterial({ map: nitida(new THREE.CanvasTexture(cv)), transparent: true, toneMapped: false })); m.position.set(XB[2], YB + H2 / 2, 0.32); m.visible = false; g.add(m); return m;
+      })();
       let sel = 0, arrastre = null, fase = "barras", hecho = false, ctrlS = null, ctrlV = null;
       const OPC = barajar([["Unas 2 veces", 2], ["Casi 5 veces", 5], ["Unas 10 veces", 10]]);
       // v3.20 · Mano con lápiz que sigue a la barra elegida
       const manoL = manoImagen("mano-lapiz", 0.95, 0.226, 0.065, 38, g);
       function situarLapiz() { manoL.situar(XB[sel] + 0.22, YB + alturas[sel], 0.4); manoL.ver(fase === "barras"); }
       function mostrarReto() {
-        if (actual !== 3) return;
+        if (actual !== 3) return; veces.visible = hecho;
         if (fase === "pregunta") ponerReto("Compara la primera barra con la última. ¿Cuántas veces más habitantes había en 2001 que en 1900?", OPC.map((o) => [o[0], o[1] === 5 ? null : "mal"]), (i) => responder(OPC[i][1]));
-        else ponerReto(fase === "barras" ? "Completa el gráfico: haz pinza en lo alto de cada barra y súbela hasta el valor del censo." : "La altura de cada barra representa una cantidad, según la escala.", []);
+        else ponerReto(fase === "barras" ? "Completa el gráfico: haz pinza en lo alto de cada barra y súbela hasta el valor del censo." : "La barra de 1900 cabe casi 5 veces en la de 2001. Con datos así se calcula cuántas escuelas y hospitales hacen falta.", []);
       }
       function poner(i, h) {
         if (ok[i]) return;
@@ -1826,22 +1874,29 @@
         g.add(fuste, rotor); return rotor;
       });
       const matRoca = TX.mat("tierra", { color: 0xc09a7c, rugosidad: 0.95, relieve: 2 }), matAgua = new THREE.MeshPhysicalMaterial({ color: 0x2f7fb8, roughness: 0.1, transparent: true, opacity: 0.85 });
-      const depS = caja(1.4, 0.7, 0.8, matRoca); depS.position.set(0.2, 3.2, -0.3);
-      const depI = caja(1.4, 0.7, 0.8, matRoca); depI.position.set(0.2, 0.45, -0.3);
-      const aguaS = caja(1.2, 1, 0.6, matAgua), aguaI = caja(1.2, 1, 0.6, matAgua);
-      const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 12), new THREE.MeshStandardMaterial({ color: 0x5a5a5a, metalness: 0.6, roughness: 0.4 })); tubo.position.set(0.2, 1.85, -0.3);
-      g.add(depS, depI, aguaS, aguaI, tubo);
+      // v3.21 · Corte de la ladera: arriba, un depósito en el cráter; abajo, otro al pie; entre los dos, la tubería. Modelo sin escala
+      const ladera = (() => {
+        const sh = new THREE.Shape([[-1.3, -0.05], [-1.12, 0.9], [-1.0, 1.7], [-0.92, 2.6], [-0.88, 3.26], [-0.74, 3.34], [-0.6, 2.86], [-0.05, 2.86], [0.08, 3.34], [0.18, 3.24], [0.22, 2.6], [0.33, 1.7], [0.45, 0.95], [0.5, 0.8], [0.62, 0.24], [1.14, 0.24], [1.26, 0.8], [1.36, 0.6], [1.5, -0.05]].map(([x, y]) => new THREE.Vector2(x, y)));
+        const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ color: 0x9c7358, roughness: 0.95, bumpMap: TX.textura("tierra").bump, bumpScale: 3 })); m.position.z = -1.13; return m;
+      })();
+      const aguaS = caja(0.86, 1, 0.74, matAgua), aguaI = caja(0.78, 1, 0.74, matAgua);
+      const TA = [-0.02, 2.95], TB = [0.6, 0.42], LT5 = Math.hypot(TB[0] - TA[0], TB[1] - TA[1]);
+      const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, LT5, 12), new THREE.MeshStandardMaterial({ color: 0xb8bec4, metalness: 0.4, roughness: 0.45 })); tubo.position.set((TA[0] + TB[0]) / 2, (TA[1] + TB[1]) / 2, -0.26); tubo.rotation.z = Math.atan2(TB[0] - TA[0], TA[1] - TB[1]);
+      const NG = 9, gotas = crearAgua(NG, 0.05); gotas.visible = false; let avance = 0;
+      g.add(ladera, aguaS, aguaI, tubo, gotas);
       // Palanca de la central: tres posiciones (bombear, parado, turbinar) que siguen a la decisión
-      const palanca = new THREE.Group(); palanca.position.set(1.35, 1.2, 0.1); palanca.scale.setScalar(1.25);
+      const palanca = new THREE.Group(); palanca.position.set(1.75, 1.2, 0.1); palanca.scale.setScalar(1.25);
       const base = caja(0.5, 0.12, 0.2, M.madera); base.position.y = -0.05;
       const brazo = caja(0.06, 0.55, 0.06, new THREE.MeshStandardMaterial({ color: 0x5a5a5a, metalness: 0.6, roughness: 0.4 })); brazo.geometry.translate(0, 0.27, 0);
       const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc2843a, roughness: 0.5 })); pomo.position.y = 0.58;
       const mango = new THREE.Group(); mango.add(brazo, pomo);
       // v3.20 · Mano de una operadora sobre el pomo: se mueve con la palanca
       const manoO = manoImagen("mano-palanca", 0.85, 0.435, 0.18, 64, mango); manoO.situar(0, 0.58, 0.12); palanca.add(base, mango); g.add(palanca);
+      { const cuadro = caja(0.42, 1.12, 0.3, new THREE.MeshStandardMaterial({ color: 0x8c979f, roughness: 0.6, metalness: 0.2 })); cuadro.position.set(1.75, 0.54, 0.1); g.add(cuadro); }
       let angPal = 0;
-      const pueblo = new THREE.Group();
-      for (let i = 0; i < 5; i++) { const cs = caja(0.35, 0.3 + (i % 2) * 0.15, 0.35, TX.mat("estuco", { color: 0xf4efe6 })); cs.position.set(2.0 + (i % 3) * 0.42, 0.2 + (i % 2) * 0.07, -0.3 + Math.floor(i / 3) * 0.4); pueblo.add(cs); }
+      const pueblo = new THREE.Group(), matVentana = new THREE.MeshBasicMaterial({ color: 0x3b4650, toneMapped: false });   // v3.21: ventanas que se encienden de noche
+      let oscuro = 0;
+      for (let i = 0; i < 5; i++) { const cs = caja(0.35, 0.3 + (i % 2) * 0.15, 0.35, TX.mat("estuco", { color: 0xf4efe6 })); cs.position.set(2.35 + (i % 3) * 0.42, 0.2 + (i % 2) * 0.07, -0.3 + Math.floor(i / 3) * 0.4); pueblo.add(cs); const v = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.12), matVentana); v.position.set(cs.position.x, cs.position.y + 0.02, cs.position.z + 0.19); pueblo.add(v); }
       g.add(pueblo);
       let esc = 0, bomba = 0, turb = 0, nivel = 0.55, fase = "calcular", hecho = false, angM = 0, nPreg = 0;
       // Razonamiento guiado: en cada momento del día, primero calcular (¿sobra o falta?) y después decidir qué hace la central
@@ -1867,20 +1922,21 @@
           ops: barajar([["El depósito se vacía y se usa la central de gasóleo", null], ["El agua sube sola al depósito de arriba", "Para subir el agua hace falta energía. Sin viento, ¿de dónde sale?"], ["El depósito de agua da electricidad para siempre", "El depósito es como una batería: cuando el agua de arriba se acaba, deja de producir."]]) }
       ];
       const llega = () => ESC[esc].v - bomba + turb;
-      const ops = () => fase === "calcular" ? MOM[esc].calc : fase === "decidir" ? MOM[esc].acc : fase === "ver" ? [["Continuar →", null]] : fase === "pregunta" ? PREG[nPreg].ops : [];
+      const ops = () => fase === "calcular" ? MOM[esc].calc : fase === "decidir" ? MOM[esc].acc : fase === "ver" ? [["Continuar →", null]] : fase === "pregunta" ? PREG[nPreg].ops : [["Terminar el capítulo →", null]];
       const txtCalc = () => ESC[esc].txt + ".";
       const txtDec = (bien) => (bien ? bien + " " : "") + "Subir agua (bombear) gasta electricidad y la guarda; dejarla caer por las turbinas (turbinar) la produce.";
       const txtPreg = () => "Pregunta " + (nPreg + 1) + " de " + PREG.length + ".";
       function niveles() {
-        aguaS.scale.y = Math.max(0.02, nivel * 0.55); aguaS.position.set(0.2, 2.9 + aguaS.scale.y / 2, -0.25);
-        const ni = 1 - nivel; aguaI.scale.y = Math.max(0.02, ni * 0.55); aguaI.position.set(0.2, 0.15 + aguaI.scale.y / 2, -0.25);
+        aguaS.scale.y = Math.max(0.02, nivel * 0.5); aguaS.position.set(-0.32, 2.85 + aguaS.scale.y / 2, -0.72);
+        const ni = 1 - nivel; aguaI.scale.y = Math.max(0.02, ni * 0.5); aguaI.position.set(0.88, 0.23 + aguaI.scale.y / 2, -0.72);
       }
       function mostrar() {
         refrescar(); if (actual !== 4) return;
-        ponerReto(fase === "calcular" ? "El viento da " + ESC[esc].v + " MW y la isla usa " + DEM + " MW. ¿Sobra o falta electricidad, y cuánta?" : fase === "decidir" ? "¿Qué tiene que hacer la central?" : fase === "ver" ? "Mira la palanca y el agua: a la isla le llegan " + llega() + " MW." : fase === "pregunta" ? PREG[nPreg].txt : "El agua en alto guarda la energía del viento, aunque se pierde una parte.", ops(), responder);
+        ponerReto(fase === "calcular" ? "El viento da " + ESC[esc].v + " MW y la isla usa " + DEM + " MW. ¿Sobra o falta electricidad, y cuánta?" : fase === "decidir" ? "¿Qué tiene que hacer la central?" : fase === "ver" ? "Mira la palanca y el agua: a la isla le llegan " + llega() + " MW." : fase === "pregunta" ? PREG[nPreg].txt : "Es de noche y las casas tienen luz: la dan el viento y el agua guardada.", ops(), responder);
       }
       function responder(i) {
-        if (hecho) return; const op = ops()[i]; if (!op) return;
+        if (hecho) { abrirPanel("panel-final"); return; }
+        const op = ops()[i]; if (!op) return;
         if (op[1]) { estado(op[1], "status-warn", "c5-mal-" + fase + esc + "-" + nPreg + "-" + i); return; }
         if (fase === "calcular") { fase = "decidir"; mostrar(); estado(txtDec("¡Bien calculado! " + op[0] + "."), "status-ok", "c5-dec" + esc); return; }
         if (fase === "decidir") {
@@ -1900,7 +1956,6 @@
           if (nPreg < PREG.length - 1) { nPreg++; mostrar(); estado("¡Correcto! " + txtPreg(), "status-ok", "c5-preg" + nPreg); return; }
           hecho = true; fase = "hecho"; mostrar();
           completar(4, "¡Correcto! Gorona del Viento guarda la energía del viento subiendo agua y la recupera dejándola caer, aunque por el camino se pierde una parte. Cuando el viento falta durante días, la isla aún necesita gasóleo: El Hierro avanza hacia un modelo de isla sostenible, pero el camino continúa.");
-          abrirPanel("panel-final");
         }
       }
       function refrescar() {
@@ -1912,7 +1967,7 @@
       }
       niveles();
       return {
-        nombre: "Gorona del Viento", grupo: g, obra: true, marco: { ancho: 7.3, alto: 4.35, cx: -0.45, cy: 1.95 }, fondo: "hierro",
+        nombre: "Gorona del Viento", grupo: g, obra: true, marco: { ancho: 7.5, alto: 4.35, cx: -0.3, cy: 1.95 }, fondo: "hierro",
         pistas: ["Primero compara: ¿el viento da más o menos de los 5 MW que usa la isla? Resta para saber cuánto sobra o falta.", "Si sobra electricidad, se guarda subiendo agua (bombear). Si falta, se saca dejando caer agua por las turbinas (turbinar). Si es justo, todo parado.", "Para el porcentaje: si 5 partes son el 100 %, ¿cuánto es una parte? ¿Y las cinco?", "El agua en alto guarda energía: al caer, mueve las turbinas. Pero para subirla hace falta electricidad, y esa sale del viento."],
         agarres() { return []; },
         contexto: { epoca: "Siglo XXI · 2014", titulo: "Una isla que se mueve con el viento",
@@ -1920,11 +1975,11 @@
         nota: "Desde 2014, la central de Gorona del Viento (El Hierro) combina 5 aerogeneradores con dos depósitos de agua a distinta altura. Cifras de la actividad simplificadas.",
         entrar() {
           etiqueta("5 aerogeneradores", "", () => [-2.5, 2.85, -0.3]);
-          etiqueta("depósito de arriba", "geo", () => [0.2, 3.8, -0.3]);
-          etiqueta("depósito de abajo", "geo", () => [0.2, 1.0, -0.3]);
-          etiqueta("la isla: 5 MW", "", () => [2.4, 0.85, -0.3]);
-          const ePal = etiqueta("", "geo", () => { ePal.texto = fase !== "ver" ? "palanca" : bomba ? "bombear (subir agua)" : turb ? "turbinar (bajar agua)" : "palanca: parado"; return [1.7, 2.55, 0.1]; });
-          const eAgua = etiqueta("", "", () => { if (!(bomba || turb)) return null; eAgua.texto = bomba ? "↑ subiendo agua: " + bomba + " MW" : "↓ bajando agua: " + turb + " MW"; return [-0.65, 1.85, -0.3]; });
+          etiqueta("depósito de arriba", "geo", () => [-0.32, 3.75, -0.3]);
+          etiqueta("depósito de abajo", "geo", () => [0.88, 1.0, -0.3]);
+          etiqueta("la isla: 5 MW", "", () => [2.62, 0.02, 0.5]);
+          const ePal = etiqueta("", "geo", () => { ePal.texto = fase !== "ver" ? "palanca" : bomba ? "bombear (subir agua)" : turb ? "turbinar (bajar agua)" : "palanca: parado"; return [1.95, 2.6, 0.1]; });
+          const eAgua = etiqueta("", "", () => { if (!(bomba || turb)) return null; eAgua.texto = bomba ? "↑ subiendo agua: " + bomba + " MW" : "↓ bajando agua: " + turb + " MW"; return [-0.35, 2.0, -0.2]; });
           manoO.cargar();
           mostrar();
           if (fase === "calcular") estado(txtCalc(), "status-warn", "c5-ini");
@@ -1938,6 +1993,12 @@
         tick(dt) {
           angM += dt * (0.4 + ESC[esc].v * 0.35); molinos.forEach((m, i) => (m.rotation.z = -angM - i));
           nivel = clamp(nivel + (bomba - turb) * dt * 0.03, 0.05, 0.95); niveles();
+          // Gotas por la tubería: suben al bombear y bajan al turbinar
+          const flujo = bomba ? -1 : turb ? 1 : 0; gotas.visible = !!flujo;
+          if (flujo) { avance += MOV_REDUCIDO ? 0 : flujo * dt * 0.35; for (let i = 0; i < NG; i++) { const u = (((i / NG + avance) % 1) + 1) % 1; situarGota(gotas, i, TA[0] + (TB[0] - TA[0]) * u, TA[1] + (TB[1] - TA[1]) * u, -0.19); } gotas.instanceMatrix.needsUpdate = true; }
+          // El tercer momento es de noche; al terminar, las casas quedan encendidas
+          const quiere = (esc === 2 && (fase === "calcular" || fase === "decidir" || fase === "ver")) || hecho ? 1 : 0;
+          if (oscuro !== quiere || oscuro) { oscuro = MOV_REDUCIDO ? quiere : clamp(oscuro + Math.sign(quiere - oscuro) * dt / 1.5, 0, 1); DEC.noche(oscuro * 0.8); matVentana.color.setHex(0x3b4650).lerp(new THREE.Color(0xffd76a), oscuro); }
           // La palanca se inclina hacia «bombear» (izquierda) o «turbinar» (derecha); sin animación si se prefiere movimiento reducido
           const obj = bomba ? 0.6 : turb ? -0.6 : 0;
           angPal = MOV_REDUCIDO ? obj : angPal + (obj - angPal) * Math.min(1, dt * 6); mango.rotation.z = angPal;
@@ -2008,7 +2069,7 @@
       if (!disponible(i) || i === actual) return;
       if (etapa) { etapa.grupo.visible = false; etapa.up && etapa.up(); }
       captura = false; agarre = null;
-      actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
+      efectos.length = 0; actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
       montarObra(!!etapa.obra);

@@ -116,6 +116,7 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 | Barquilla (v3.20) | Un carro que corre por la viga y la barquilla unidos por cables | Puente Bizkaia (4-10-2024), «La singularidad del Puente Bizkaia», puente-colgante.com | Documentado (sitio web del puente); número de cables y cabinas: simplificado |
 | Mano del torrero (v3.20) | Maquinaria de relojería a la que se daba cuerda con una manivela cada dos horas | Solano, V. C. (29-10-2017), *El Faro de Ceuta* | Fuente periodística sobre el faro de Ceuta (h. 1912); aplicado a Maspalomas por analogía (interpretado) |
 | Manos con lápiz y en la palanca (v3.20) | — | — | Recreación; la palanca no reproduce los mandos de la central |
+| Finales de etapa (v3.21) | Travesía de la barquilla, noche en el faro, ladera de Gorona en corte y casas con luz | — | Modelo didáctico sin escala; la ladera y la costa no reproducen el relieve real |
 | Respaldo de gasóleo (v3.13) | Sin viento durante días, el depósito se vacía y se usa la central de gasóleo | Frydrychowicz-Jastrzębska (2018): periodos sin viento de 7 a 10 días y autonomía hidráulica limitada; Energías Renovables (30-8-2024): la central diésel queda como respaldo | Documentado |
 | Palanca de tres posiciones (v3.13) | Bombear, parado, turbinar | — | Modelo didáctico (la central real combina potencias variables) |
 
