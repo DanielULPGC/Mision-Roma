@@ -592,7 +592,9 @@
     const video = $("video-mano");
     const DEDOS = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
     let cam = null, manoCam = null, pinzaCam = null, soploCam = 0, esperaCam = 0, ultimoMsg = "";
-    const pinzaPrev = {};
+    // v3.30: misma medida de la pinza que en los capítulos (PINZA_CIERRA, PINZA_ABRE y PINZA_ABIERTA)
+    const PINZA_CIERRA = 0.28, PINZA_ABRE = 0.42, PINZA_ABIERTA = 0.6;
+    let manosPrev = [];
     function msgCueva(t) { if (t !== ultimoMsg) { ultimoMsg = t; $("mensaje-cueva").textContent = t; } }
     function aCueva(nx, ny) {
       const vw = video.videoWidth || 640, vh = video.videoHeight || 480, s = Math.max(W / vw, H / vh);
@@ -640,14 +642,23 @@
         cam.ultimo = video.currentTime;
         const ts = Math.max(cam.ts + 1, Math.floor(performance.now())); cam.ts = ts;
         let res; try { res = cam.detector.detectForVideo(video, ts); } catch (e) { return; }
-        const lista = (res.landmarks || []).map((lm, i) => {
+        const dtCam = Math.min(0.3, cam.t0 ? (ts - cam.t0) / 1000 : 0); cam.t0 = ts;
+        const libres = manosPrev.filter((m) => ts - m.ts < 450);
+        const lista = (res.landmarks || []).map((lm) => {
           const pts = lm.map((q) => aCueva(q.x, q.y)), t = Math.hypot(pts[0].x - pts[9].x, pts[0].y - pts[9].y) || 1;
-          const r = Math.hypot(pts[4].x - pts[8].x, pts[4].y - pts[8].y) / t, k = "m" + i;
-          const pinza = pinzaPrev[k] ? r < 0.5 : r < 0.33; pinzaPrev[k] = pinza;
-          return { pts, t, pinza, c: { x: pts.reduce((a, q) => a + q.x, 0) / 21, y: pts.reduce((a, q) => a + q.y, 0) / 21 } };
+          const r = Math.hypot(pts[4].x - pts[8].x, pts[4].y - pts[8].y) / Math.max(t, 1.5 * Math.hypot(pts[5].x - pts[17].x, pts[5].y - pts[17].y));
+          const c = { x: pts.reduce((a, q) => a + q.x, 0) / 21, y: pts.reduce((a, q) => a + q.y, 0) / 21 };
+          // Cada mano se reconoce por su posición: el detector puede cambiarlas de orden
+          let prev = null, dm = 3 * t;
+          for (const m of libres) { const d = Math.hypot(m.c.x - c.x, m.c.y - c.y); if (d < dm) { dm = d; prev = m; } }
+          if (prev) libres.splice(libres.indexOf(prev), 1);
+          let pinza = r < PINZA_CIERRA, tAbre = 0;
+          if (!pinza && prev && prev.pinza) { tAbre = r > PINZA_ABRE ? prev.tAbre || ts : 0; pinza = r < PINZA_ABIERTA && (!tAbre || ts - tAbre < 90); }
+          return { pts, t, pinza, tAbre, ts, c };
         });
+        manosPrev = lista.concat(libres);
         const abierta = lista.find((m) => !m.pinza) || null, pinzadora = lista.find((m) => m.pinza && m !== abierta) || null;
-        if (abierta && manoCam) { const mv = Math.hypot(abierta.c.x - manoCam.c.x, abierta.c.y - manoCam.c.y) / abierta.t; abierta.quieta = mv < 0.06 ? (manoCam.quieta || 0) + dt : 0; }
+        if (abierta && manoCam) { const mv = Math.hypot(abierta.c.x - manoCam.c.x, abierta.c.y - manoCam.c.y) / abierta.t; abierta.quieta = mv < 0.06 ? (manoCam.quieta || 0) + dtCam : 0; }
         manoCam = abierta; pinzaCam = pinzadora;
       }
       // Tras estampar, hay que retirar la mano antes de dejar otra (el mensaje histórico se mantiene unos segundos)
