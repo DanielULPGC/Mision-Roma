@@ -3,7 +3,7 @@ b4a2b65b3fbd7494cda451087ac7f86c0c8a0a1a0ae3d41208fbec3f9c1f19a6  ./README.md
 12a90f9b03955b1b135e1a1f8037db2b072c0beb41c381742e7f2942a4f8900d  ./bienvenida.html
 3771bfb1553e8dfe917dfe9d935f4695c2a87b7312287c64124d7ba0c7d6b369  ./docs/alineacion-curricular.md
 7d4d5ac2e7d7b3a0fe987f5da7bdf7a39198c0a1fc4e5520c02509fb4dfd88c0  ./docs/matriz-evidencias.md
-3f48bcb26f70955a7248d850d99b585c05a3ed6ff083d1cecbdf57319e7a5dff  ./docs/registro-decisiones.md
+bb41cc560bef18ad8b9f82a10e4e75181b9b89a94ab4dece98fa5b6d0a74e1dd  ./docs/registro-decisiones.md
 0f36a97897607feae316b20cb07e05e1f6492ed6299b485ed567c5cf12e110d5  ./edad-contemporanea.html
 c61a372474e47582a8be394bbb0fc5a43edbf3bc3d4ce196ce89e88d7f577073  ./edad-media.html
 78fad9412473913bb5fa796823ca6c8412bc4ce8c2d728046246e0977ff98993  ./edad-moderna.html
