@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.14 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.15 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,14 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.15 (26-12-2026): respuestas siempre a la vista y etapa piloto
+
+- **Las tablillas de respuesta ya no quedan tapadas.** En Misión Roma, la tablilla superior de las etapas 2 y 3 quedaba detrás del panel en tabletas y ordenadores. Ahora el encuadre tiene en cuenta las tablillas visibles en los cinco capítulos.
+- **El dolmen ya no da la respuesta.** En Prehistoria, etapa 4, el rótulo del giro mostraba los grados mientras se preguntaban. Ahora aparecen después de acertar.
+- **Las instrucciones se adaptan a la forma de mover.** Con la cámara se dice «haz pinza»; con el dedo, el ratón o el teclado, «pulsa» y «arrastra».
+- **Etapa piloto: Roma, etapa 3 (Construir el pilar).** Prueba un diseño nuevo con el lenguaje visual del pasaporte: el reto queda siempre visible, las respuestas son botones grandes junto a la pregunta (valen para la pinza, el dedo, el ratón y el teclado), los datos forman un «cuaderno de obra» y un cantero con maza y cincel, modelado sobre una base anatómica de dominio público (MakeHuman, CC0), permite comparar tamaños. Mide 1,65 m, cerca de la media masculina de época romana en Italia central (164,4 cm; Giannecchini y Moggi-Cecchi, 2008, https://doi.org/10.1002/ajpa.20742); las fuentes de la ropa y las herramientas están en `docs/matriz-evidencias.md`. Las otras 24 etapas conservan su diseño.
+- **Comprobado** en Chromium sin interfaz, con cinco tamaños de pantalla. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.14 (22-12-2026): lectura, teclado y pinza
 
