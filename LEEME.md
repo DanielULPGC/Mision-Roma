@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.23.1 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.24 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,13 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.24 (26-12-2026): la línea del tiempo es un muro de manos
+
+- **Cinco losas, una por edad.** Cada una guarda un hueco con la silueta de una mano; al completar las cinco etapas del capítulo aparece la huella, hecha con una técnica de esa época: pigmento soplado, barro de teja, piedra tallada, dibujo a pluma y los 21 puntos con los que un ordenador reconoce la mano.
+- **El muro muestra el progreso de cada capítulo** («3 de 5 etapas»), que se guarda solo en el navegador. En el modo docente se ven todas las huellas.
+- **Una franja a escala compara cuánto duró cada edad,** porque las cinco losas miden lo mismo y las edades no.
+- **Comprobado** en Chromium sin interfaz: cinco tamaños de pantalla y axe, sin infracciones en dos de ellos. **Sin comprobar:** equipos del aula y lector de pantalla.
 
 ## Novedades de la v3.23.1 (26-12-2026): rúbrica contrastada con las oficiales de Matemáticas
 

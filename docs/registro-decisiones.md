@@ -118,3 +118,6 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.23 | Suficiente y Bien comparten columna | Así lo hacen las rúbricas oficiales de Canarias; el ciclo acuerda cómo distinguirlos | Inventar un descriptor para cada uno |
 | 3.23 | El tiempo, los intentos y las pistas del pasaporte no se califican | No forman parte de los criterios de evaluación | Usarlos como nota |
 | 3.23.1 | Justificar la estrategia, argumentar y relacionar en el tiempo pasan a Suficiente / Bien | Es lo que piden las rúbricas oficiales de tercer ciclo en MAT 2.1 y 6.2 y en CM 7.1 | Mantenerlo en Notable |
+| 3.24 | La línea del tiempo como muro con una huella de mano por edad | Las manos son la idea central del proyecto y el muro hace visible el progreso | Mantener la lista de cinco botones iguales |
+| 3.24 | Una misma mano en cinco técnicas | Al cambiar solo la técnica, se compara cómo se deja huella en cada época | Una mano distinta en cada losa |
+| 3.24 | Franja con la duración a escala | Cinco losas iguales podrían dar a entender que las edades duraron lo mismo | Losas de ancho proporcional, ilegibles en las edades cortas |
