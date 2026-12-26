@@ -3,7 +3,7 @@
 53e1474a0c63118d0b70dd6a9111b8cbf331aa0696a5d4f34612816e1c331461  ./bienvenida.html
 9b3c6dc852c11cc8887ff5932f37a85a5afc66c6340d2d27d6d6a57baab7cec4  ./docs/alineacion-curricular.md
 32cd1a9bd4b1c007ac33283784a0774ebcb45f90a4f0909b0c209dd022f5e040  ./docs/matriz-evidencias.md
-52c3223ae9e3fe874590e852543cb851d4819dfeff2901c437e76a418dd155d7  ./docs/registro-decisiones.md
+2f15918e9fde042d2e7cb3f0e0524e4a4b676e31d83e75084397428da2709a83  ./docs/registro-decisiones.md
 6151edbfb2b40f54fa3236dbd7705d89a56758fb9390c49c15815e0932cfe01b  ./edad-contemporanea.html
 6b7850013a0b8d60a6986fffded5f9c65619263985efa0ed40866546ac57178e  ./edad-media.html
 5610314a77d5b39f10918b3a27290ceae4920176177b1f36379be285bd584f75  ./edad-moderna.html
@@ -15,7 +15,7 @@ cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./licencias/Me
 852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d  ./licencias/three.js-MIT.txt
 09c05319ed80173e94eae25a2b92f26033f81678fa1f66b1625c4781b1fa102e  ./maquina-del-tiempo.html
 502ecfa75c1186aa3a39c91bba79ccd584218f73464d8e1b286640ea4bfcb3fb  ./modelo/LEEME.txt
-2024dc6aaf790e47272d092ff1ecc4d477fc170769905b3b2e0e70775cbe7ad6  ./modelo/cantero.bin
+aeda19d77127ff70b99c26a830796a13804ef81c172269225530fe0c292864df  ./modelo/cantero.bin
 fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1  ./modelo/hand_landmarker.task
 3cd4421facea2bdbd137bc88543a2c30a651ada9d5381a341030a1d293ddb1fc  ./prehistoria.html
 6a73602a14484297690e69d716e683341b62a5fde8f5debde78de2651cb69bbe  ./wasm/vision_wasm_internal.js
