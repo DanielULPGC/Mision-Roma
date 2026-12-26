@@ -79,12 +79,18 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 | Elemento | Afirmación | Fuente | Certeza |
 |---|---|---|---|
 | Escala en Canarias (1492) | La flota se detuvo en Gran Canaria y La Gomera; se reparó la Pinta; una carabela pasó de velas latinas a redondas | Diario del primer viaje, resumen de Bartolomé de las Casas (texto de Early Modern Spain, King's College London) | Documentado; qué carabela cambió las velas varía según la edición (interpretado) |
+| Calafate | En Canarias, los carpinteros de ribera construían y reparaban los barcos y los calafates sellaban las costuras con estopa, pez o brea | Lobo Cabrera, M. (1985), *Anuario de Estudios Atlánticos*, 31, 345-375 (pp. 346 y 360) | Documentado para los siglos XVI-XVII; aplicado a 1492 por analogía (interpretado) |
+| Calafate | Hierros y mazos como herramientas de calafateo; el juego de herramientas de la carpintería de ribera cambió poco hasta el final de la Edad Moderna | Chaín-Navarro, C., Sánchez-Baena, J. J. y Hoces-García, A. (2023), *Arbor*, 199(807), a695, https://doi.org/10.3989/arbor.2023.807009 (pp. 9-10) | Documentado; forma del mazo y cubo de brea: recreación |
+| Calafate | Bonete rojo de la gente de mar | Fernández Duro, C. (1892-1893), «La vida en las carabelas de Colón», *El Centenario*, III, 177-180 | Documentado para los marineros, en una obra del siglo XIX; el calafate y el resto de la ropa: recreación |
 | Vela | 8 m × 7 m | — | Modelo didáctico |
 | Perspectiva | Método del punto de fuga y del pavimento | Alberti (1435), *De pictura*, libro I | Documentado (fuente primaria) |
+| Perspectiva | Altura de la persona dividida en tres brazos; punto central no más alto que la persona pintada | Alberti (1435), *De pictura*, libro I; García, M. (2024), *Aisthesis*, 75, 110-123, https://doi.org/10.7764/Aisth.75.6 | Documentado |
+| Personas del cuadro | Los ojos de personas de igual altura, sobre un suelo llano, quedan en la línea del horizonte | Consecuencia geométrica de la perspectiva lineal | Modelo didáctico; ropa y mano del pintor: recreación |
 | Ciudadela de Jaca | Planta pentagonal con cinco baluartes; Felipe II; ingeniero Spannocchi; siglos XVI-XVII | Turespaña, «Castillo de San Pedro o Ciudadela de Jaca» | Documentado |
 | Expedición geodésica | 1735-1744; Jorge Juan y Antonio de Ulloa; cadena de unos 29 triángulos; Tierra achatada por los polos | Ruiz Morales (2011), *Revista de Historia Naval*, 113, supl. 15; Linda Hall Library; Juan y Ulloa (1748) | Documentado |
 | Triángulo de la actividad | Base de 10 km; ángulos de 62° y 70° | — | Modelo didáctico |
 | Ingenios canarios | Decenas de ingenios en cuatro islas; rueda hidráulica alimentada desde un depósito; molienda, prensado, calderas y formas cónicas; trabajo especializado y personas esclavizadas | Gambín García (2008), *Revista de Historia Canaria*, 190, 69-82; Viña Brito (2006), *En la España Medieval*, 29, 359-381 | Documentado |
+| Trabajador del ingenio | Caña atada en haces o manojos; personas esclavizadas, el grupo más numeroso; camisas y alpargatas en el ingenio de Agaete; presencia de africanos, bereberes e indígenas canarios | Viña Brito (2006), pp. 368 y 375-376; Díaz Hernández, R. (1982), *El azúcar en Canarias (s. XVI-XVII)*, pp. 13 y 15 | Documentado; rasgos, calzón, faja, corte de la camisa y calzado: recreación |
 | Lista Indicativa | «Primeros ingenios azucareros del Atlántico», en la Lista Indicativa española desde 2025 | RTVC (9-2-2026) | Documentado (fuente periodística) |
 | Engranaje 40 : 10 | Mecanismo del molino | — | Modelo didáctico |
 
