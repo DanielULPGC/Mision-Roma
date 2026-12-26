@@ -270,7 +270,7 @@
   <footer>
     <div class="contenedor">
       <div>
-        <p id="autoria"><strong>Autoría.</strong> Daniel Becerra Romero, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC). Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez, Departamento de Matemáticas, área de Didáctica de las Matemáticas, ULPGC.</p>
+        <p id="autoria"><strong>Autoría.</strong> Daniel Becerra Romero, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC). Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez, Departamento de Matemáticas, área de Didáctica de las Matemáticas, Universidad de Las Palmas de Gran Canaria.</p>
         <p><strong>Privacidad.</strong> La cámara solo se enciende si pulsas «Usar mi mano real»: la imagen se procesa en este dispositivo para localizar la mano y nunca se graba ni se envía. El dibujo de tu mano, tu código, tus ideas, tus valoraciones y los datos de cada etapa (tiempo, intentos y pistas) se guardan solo en este navegador. Salen de él únicamente si descargas tu pasaporte para entregarlo.</p>
         <p class="fuente">La mano más antigua fechada en la cueva de El Castillo (Puente Viesgo, Cantabria) tiene al menos 37 300 años: Pike, A. W. G. et al. (2012). U-series dating of Paleolithic art in 11 caves in Spain. <em>Science</em>, 336(6087), 1409-1413. <a href="https://doi.org/10.1126/science.1219957">https://doi.org/10.1126/science.1219957</a>.</p>
         <p class="fuente">«Empezar de cero» borra en este navegador el pasaporte y el progreso de los cinco capítulos, para que otra persona (o tú misma) pueda repetir la experiencia desde el principio.</p>
@@ -912,7 +912,7 @@
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.30", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.30.1", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
           return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean),

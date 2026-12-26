@@ -1,11 +1,11 @@
-# Las manos que construyeron la historia · v3.30 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.30.1 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
 ## Autoría
 
 - **Daniel Becerra Romero**, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC).
-- **Alejandro Santana Sánchez** y **Eduardo Quevedo Gutiérrez**, Departamento de Matemáticas, área de Didáctica de las Matemáticas, ULPGC.
+- **Alejandro Santana Sánchez** y **Eduardo Quevedo Gutiérrez**, Departamento de Matemáticas, área de Didáctica de las Matemáticas, Universidad de Las Palmas de Gran Canaria.
 
 ## Marco del proyecto
 
@@ -44,6 +44,10 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.30.1 (26-12-2026): adscripción completa
+
+- La autoría indica el nombre completo de la universidad en las dos adscripciones.
 
 ## Novedades de la v3.30 (26-12-2026): pinza con la cámara
 
