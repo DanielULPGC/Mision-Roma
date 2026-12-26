@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.24 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.25 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,24 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.25 (26-12-2026): predecir antes de actuar
+
+- **En una etapa de cada capítulo se pide una idea antes de actuar.** El alumnado elige qué cree que pasará, lo comprueba con las manos y compara su idea con lo ocurrido. La pantalla le propone comentar el porqué con su grupo.
+- **La idea no se corrige ni cuenta como fallo.** Queda a la vista mientras se comprueba, no se guarda en el pasaporte y pedir una pista en ese momento tampoco se registra.
+
+| Capítulo | Etapa | Qué se predice |
+|---|---|---|
+| Prehistoria | 5. La pintadera | Qué parte del barro dejará color |
+| Misión Roma | 2. Nivelar el canal | Hasta dónde llegará el agua |
+| Edad Media | 2. Los arcos | Qué altura tendrá el arco apuntado frente al de medio punto |
+| Edad Moderna | 5. El ingenio | Cómo girará el molino respecto a la rueda grande |
+| Edad Contemporánea | 2. El puente | Qué le pasará a la viga con el peso |
+
+- **Fundamento curricular.** Conocimiento del Medio, tercer ciclo, criterios 2.1 (formular preguntas y realizar predicciones razonadas) y 2.4 (comparar los resultados con las predicciones).
+- **Fundamento didáctico.** La secuencia predecir, observar y explicar procede de White y Gunstone (1992), *Probing Understanding* (Falmer Press). Brod (2021, https://doi.org/10.3758/s13423-021-01904-1) revisa la predicción como estrategia de aprendizaje: la sorpresa ante un resultado inesperado ayuda a atender a la respuesta correcta. Breitwieser y Brod (2021, https://doi.org/10.1111/cdev.13393) hallaron en 25 niños y niñas de 9 a 11 años que predecir les ayudaba a recordar más datos que inventar ejemplos. Son estudios sobre recuerdo de datos; no demuestran el efecto de este recurso, que no se ha evaluado en el aula.
+- **Textos de contexto.** Se retiran cuatro frases que adelantaban el resultado.
+- **Comprobado** en Chromium sin interfaz: las cinco etapas en cinco tamaños de pantalla, con ratón, con teclado para elegir la idea y con movimiento reducido; axe, sin infracciones en dos tamaños. **Limitación:** en un móvil apaisado, el cuaderno de datos queda tapado en parte. **Sin comprobar:** cámara con manos reales, equipos del aula y lector de pantalla.
 
 ## Novedades de la v3.24 (26-12-2026): la línea del tiempo es un muro de manos
 

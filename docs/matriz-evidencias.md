@@ -152,4 +152,4 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 | Faro de Maspalomas | 1890; Juan León y Castillo | Turismo de Gran Canaria | Documentado (fuente institucional de divulgación) |
 | Censos | Población de Canarias en 1900, 1950 y 2001 | ISTAC (2008) | Documentado |
 | Gorona del Viento | 2014; bombeo y turbinado entre dos depósitos | Endesa; Energías Renovables (2016) | Documentado |
-
+| Predicciones (v3.25) | Predecir, observar y explicar | White y Gunstone (1992), *Probing Understanding*, Falmer Press; Brod (2021), *Psychonomic Bulletin & Review*, 28(6), 1839-1847, https://doi.org/10.3758/s13423-021-01904-1; Breitwieser y Brod (2021), *Child Development*, 92(1), 258-272, https://doi.org/10.1111/cdev.13393 | Fundamento didáctico; efecto de este recurso sin evaluar |

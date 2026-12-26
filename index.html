@@ -184,9 +184,10 @@
     .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
       display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
     .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
-    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 4;display:flex;gap:10px} .obra #respuestas:empty{display:none}
     .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
-    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #ficha>:is(#reto,#idea,#estado,#pista){grid-column:1}
+    .obra #idea{margin:0;padding:5px 10px;background:var(--papel-2);border-left:4px solid #7c4a1e;font-size:1rem;line-height:1.35} .obra #idea[hidden]{display:none}
     .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
     .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
     .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
@@ -202,7 +203,7 @@
       .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
       .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
       .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
-      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #ficha #estado,.obra #ficha #pista,.obra #idea{font-size:.92rem}
     }
     @media (orientation: landscape) and (max-height: 520px){
       /* Móvil apaisado o página ampliada: primero la instrucción y después las métricas; los controles, compactos */
@@ -220,7 +221,8 @@
       .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
       .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
       .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
-      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem} .obra #idea{font-size:.76rem;padding:3px 7px}
+      .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
@@ -257,7 +259,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
-    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><p id="idea" role="status" hidden></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -480,6 +482,7 @@
     function verPista(texto) { const c = $("pista"); c.hidden = false; porModo(c, texto); }
     function mostrarPista() {
       if (!etapa) return;
+      if (pidiendoIdea) { verPista("No hace falta acertar: elige lo que crees que pasará y después lo compruebas."); return; }   // no cuenta como pista usada
       // Las pistas pueden ser una lista fija o una función que devuelve las de la fase actual del reto
       const ps = typeof etapa.pistas === "function" ? etapa.pistas() : etapa.pistas;
       const lista = ps && ps.length ? ps : [etapa.nota];
@@ -1452,7 +1455,24 @@
       document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
       if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
     }
+    // v3.25 · Predecir, observar y explicar: se elige una idea antes de actuar. No se corrige ni cuenta como fallo;
+    // queda a la vista mientras se comprueba y al final se compara con lo que ha pasado.
+    const IDEAS = [];   // una por etapa: { texto, vista }
+    let pidiendoIdea = false;
+    function pedirIdea(pregunta, opciones, seguir) {
+      const i = actual;
+      ponerReto(pregunta, opciones.map((o) => [o, null]), (j) => { IDEAS[i] = { texto: opciones[j], vista: false }; seguir(); });
+      pidiendoIdea = true;
+    }
+    function compararIdea(acierto, loQueHaPasado) {
+      const d = IDEAS[actual]; if (!d || d.vista) return;
+      d.vista = true; $("idea").hidden = false;
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+    }
     function ponerReto(texto, opciones, alResponder) {
+      pidiendoIdea = false;
+      const d = IDEAS[actual]; $("idea").hidden = !d || d.vista;
+      if (d && !d.vista) $("idea").textContent = "Tu idea: «" + d.texto + "».";
       $("pista").hidden = true;   // la pista era de la pregunta anterior
       actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
       porModo($("reto"), texto);
@@ -1662,7 +1682,8 @@
         const cano = caja(0.62, 0.12, 0.3, M.canal); cano.position.set(XF - 0.62, ALTURA_DER + 0.04, 0); g.add(cano); }
       const lleno = caja(0.82, 1, 0.72, M.aguaM); fuente.add(lleno); lleno.visible = false;
       const chorro = crearAgua(22, 0.05); chorro.visible = false; g.add(chorro); let tf = 0;
-      let h = 2.0, arrastre = null, ctrl = null, faseE2 = "nivelar", respE2 = [];
+      let h = 2.0, arrastre = null, ctrl = null, faseE2 = "idea", respE2 = [], tMira = 0;
+      const TXT_E2 = "El agua tiene que bajar del manantial (3,40 m) a la ciudad (3,00 m) pasando por el pilar del centro. Si un tramo sube, el agua se para.";
       function responderE2(i) {
         if (faseE2 !== "pregunta" || !respE2[i]) return;
         const mal = respE2[i][1];
@@ -1673,8 +1694,12 @@
       const medidor = figura("medidor", g, 1.36, 0.7);
       function mostrarRetoE2() {
         if (actual !== 1) return;
-        if (faseE2 === "pregunta") ponerReto("El canal baja 8 m por cada 100 m. ¿Cuánto bajará el agua en un tramo de 2,5 m?", respE2, responderE2);
-        else ponerReto(faseE2 === "nivelar" ? "Iguala los dos tramos: haz pinza sobre el pilar amarillo y súbelo o bájalo." : "El agua llega a la fuente de la ciudad: la gente ya puede beber y llenar sus cántaros.", []);
+        if (faseE2 === "idea") pedirIdea("El pilar del centro está más bajo que la ciudad. ¿Hasta dónde llegará el agua?", ["No saldrá del manantial", "Hasta el pilar", "Hasta la ciudad"], () => {
+          faseE2 = "mirar"; tMira = 0; pos.forEach((_, i) => (pos[i] = (i % 6) * 0.02)); mostrarRetoE2();
+          estado("El agua sale del manantial.", "status-warn", "e2-mirar");
+        });
+        else if (faseE2 === "pregunta") ponerReto("El canal baja 8 m por cada 100 m. ¿Cuánto bajará el agua en un tramo de 2,5 m?", respE2, responderE2);
+        else ponerReto(faseE2 === "mirar" ? "Mira el agua: ¿hasta dónde llega?" : faseE2 === "nivelar" ? "Iguala los dos tramos: haz pinza sobre el pilar amarillo y súbelo o bájalo." : "El agua llega a la fuente de la ciudad: la gente ya puede beber y llenar sus cántaros.", []);
       }
       function construirAltE2() {
         ctrl = filaRango("Altura del pilar", 1.2, 4, 0.01, h, (v) => { if (faseE2 === "nivelar") actualizarGeometria(v); }, (v) => fmt(v) + " metros", () => faseE2 === "nivelar");
@@ -1708,7 +1733,7 @@
       return {
         nombre: "Nivelar el canal", grupo: g, obra: true, marco: { ancho: 8.2, alto: 5.0, cy: 1.9 }, fondo: "valle",
         contexto: { epoca: "Imperio romano · siglos I y II d. C.", titulo: "Que el agua no se pare",
-          texto: "<p>En un acueducto, el canal va por encima de los arcos. Cada tramo tiene que <strong>bajar un poco</strong>: si un tramo sube, el agua se para, porque no puede subir sola.</p><p>Por eso los ingenieros calculaban con cuidado la altura de cada pilar. La inclinación de un canal se expresa como <strong>pendiente</strong>, en porcentaje: una pendiente del −8 % significa que baja 8 m por cada 100 m que avanza en horizontal.</p><p>En esta etapa la pendiente está muy exagerada para que se vea bien; los canales romanos bajaban mucho menos.</p><p class=\"reto\"><strong>Tu reto:</strong> ajusta la altura del pilar central para que el agua baje igual en los dos tramos, desde el manantial hasta la ciudad. Después calcula cuánto baja el agua en un tramo.</p>" },
+          texto: "<p>En un acueducto, el canal va por encima de los arcos. El agua corre sola desde el manantial hasta la ciudad, sin que nadie la empuje.</p><p>Por eso los ingenieros calculaban con cuidado la altura de cada pilar. La inclinación de un canal se expresa como <strong>pendiente</strong>, en porcentaje: una pendiente del −8 % significa que baja 8 m por cada 100 m que avanza en horizontal.</p><p>En esta etapa la pendiente está muy exagerada para que se vea bien; los canales romanos bajaban mucho menos.</p><p class=\"reto\"><strong>Tu reto:</strong> ajusta la altura del pilar central para que el agua baje igual en los dos tramos, desde el manantial hasta la ciudad. Después calcula cuánto baja el agua en un tramo.</p>" },
         pistas: ["Haz pinza sobre el pilar amarillo y sube o baja la mano. El agua solo corre si los dos tramos del canal bajan; la cima del pilar debe quedar a medio camino entre el manantial (3,40 m) y la ciudad (3,00 m).", "Para la pregunta: −8 % quiere decir 8 m de bajada por cada 100 m. En 2,5 m baja el 8 % de 2,5, es decir, 2,5 × 8 : 100."],
         agarres() { return faseE2 === "nivelar" ? [[0, h - 0.25, 0.5]] : []; },
         nota: "Modelo con exageración vertical: la inclinación real era mucho menor (lo verás en la etapa 4).",
@@ -1719,7 +1744,8 @@
           etiqueta("Ciudad", "", () => [DISTANCIA_TRAMO, ALTURA_DER + 0.55]);
           mostrarRetoE2();
           categoriaPrevia = ""; actualizarGeometria(h);
-          if (faseE2 === "nivelar" && h < ALTURA_DER) estado("El agua tiene que bajar del manantial (3,40 m) a la ciudad (3,00 m) pasando por el pilar del centro. Si un tramo sube, el agua se para.", "status-warn", "e2-ini");
+          if (faseE2 === "nivelar" && h < ALTURA_DER) estado(TXT_E2, "status-warn", "e2-ini");
+          else if (faseE2 === "idea") estado("No hace falta acertar: elige lo que crees que pasará y después lo compruebas.", "status-warn", "e2-idea");
           else if (faseE2 === "pregunta") estado("La pendiente es del −8 %.", "status-warn", "e2-pregunta-ini");
           else if (faseE2 === "hecho") estado("Etapa completada.", "status-ok", "e2-hecha");
         },
@@ -1731,7 +1757,13 @@
         move(x, y) { if (arrastre) actualizarGeometria(arrastre.h0 + 0.5 * (arrastre.y0 - y) / arrastre.ppm); },
         up() { arrastre = null; },
         tick(dt) {
-          moverAguaCanal(agua, pos, h, dt);
+          agua.visible = faseE2 !== "idea";
+          if (agua.visible) moverAguaCanal(agua, pos, h, dt);
+          if (faseE2 === "mirar" && (tMira += dt) > 1 / VEL_AGUA + 1.2) {
+            faseE2 = "nivelar"; mostrarRetoE2();
+            compararIdea("Hasta el pilar", "el agua se queda en el pilar.");
+            estado(TXT_E2, "status-warn", "e2-ini");
+          }
           if (faseE2 !== "hecho") return; tf += dt; chorro.visible = lleno.visible = true;
           const v = MOV_REDUCIDO ? 0.38 : 0.06 + 0.32 * Math.min(1, tf / 5); lleno.scale.y = v; lleno.position.y = 0.03 + v / 2;
           for (let i = 0; i < 22; i++) { const s = ((MOV_REDUCIDO ? 0 : tf * 0.9) + i / 22) % 1; situarGota(chorro, i, XF - 0.32 + 0.3 * s, ALTURA_DER + 0.1 - (ALTURA_DER - 0.3) * s * s, 0.04 * Math.sin(i * 7)); }

@@ -121,3 +121,6 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.24 | La línea del tiempo como muro con una huella de mano por edad | Las manos son la idea central del proyecto y el muro hace visible el progreso | Mantener la lista de cinco botones iguales |
 | 3.24 | Una misma mano en cinco técnicas | Al cambiar solo la técnica, se compara cómo se deja huella en cada época | Una mano distinta en cada losa |
 | 3.24 | Franja con la duración a escala | Cinco losas iguales podrían dar a entender que las edades duraron lo mismo | Losas de ancho proporcional, ilegibles en las edades cortas |
+| 3.25 | Predecir, observar y explicar en una etapa por capítulo | Hace visible la idea previa y da sentido a la comprobación; criterios 2.1 y 2.4 de Conocimiento del Medio | Pedirla en las 25 etapas, que alargaría cada capítulo y la volvería rutina |
+| 3.25 | La predicción no se corrige ni se registra | Si contara como fallo, se buscaría acertar en lugar de pensar | Puntuarla o guardarla en el pasaporte |
+| 3.25 | Solo se predice lo que después se ve en la escena | La comparación tiene que apoyarse en algo observado, no en un mensaje | Predecir datos que solo da el texto |

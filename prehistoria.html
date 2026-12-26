@@ -146,9 +146,10 @@
     .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
       display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
     .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
-    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 4;display:flex;gap:10px} .obra #respuestas:empty{display:none}
     .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
-    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #ficha>:is(#reto,#idea,#estado,#pista){grid-column:1}
+    .obra #idea{margin:0;padding:5px 10px;background:var(--papel-2);border-left:4px solid #7c4a1e;font-size:1rem;line-height:1.35} .obra #idea[hidden]{display:none}
     .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
     .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
     .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
@@ -164,7 +165,7 @@
       .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
       .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
       .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
-      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #ficha #estado,.obra #ficha #pista,.obra #idea{font-size:.92rem}
       .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
     }
     @media (orientation: landscape) and (max-height: 520px){
@@ -183,7 +184,8 @@
       .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
       .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
       .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
-      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem} .obra #idea{font-size:.76rem;padding:3px 7px}
+      .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
@@ -220,7 +222,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
-    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><p id="idea" role="status" hidden></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -409,6 +411,7 @@
     function verPista(texto) { const c = $("pista"); c.hidden = false; porModo(c, texto); }
     function mostrarPista() {
       if (!etapa) return;
+      if (pidiendoIdea) { verPista("No hace falta acertar: elige lo que crees que pasará y después lo compruebas."); return; }   // no cuenta como pista usada
       // Las pistas pueden ser una lista fija o una función que devuelve las de la fase actual del reto
       const ps = typeof etapa.pistas === "function" ? etapa.pistas() : etapa.pistas;
       const lista = ps && ps.length ? ps : [etapa.nota];
@@ -1358,7 +1361,24 @@
       document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
       if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
     }
+    // v3.25 · Predecir, observar y explicar: se elige una idea antes de actuar. No se corrige ni cuenta como fallo;
+    // queda a la vista mientras se comprueba y al final se compara con lo que ha pasado.
+    const IDEAS = [];   // una por etapa: { texto, vista }
+    let pidiendoIdea = false;
+    function pedirIdea(pregunta, opciones, seguir) {
+      const i = actual;
+      ponerReto(pregunta, opciones.map((o) => [o, null]), (j) => { IDEAS[i] = { texto: opciones[j], vista: false }; seguir(); });
+      pidiendoIdea = true;
+    }
+    function compararIdea(acierto, loQueHaPasado) {
+      const d = IDEAS[actual]; if (!d || d.vista) return;
+      d.vista = true; $("idea").hidden = false;
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+    }
     function ponerReto(texto, opciones, alResponder) {
+      pidiendoIdea = false;
+      const d = IDEAS[actual]; $("idea").hidden = !d || d.vista;
+      if (d && !d.vista) $("idea").textContent = "Tu idea: «" + d.texto + "».";
       $("pista").hidden = true;   // la pista era de la pregunta anterior
       actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
       porModo($("reto"), texto);
@@ -2607,6 +2627,7 @@
       // Estampar: el sello deja la imagen al revés (reflejo) y en negativo: lo hundido no toca la superficie y queda sin color
       function estampar(u, v) {
         if (marcas < 12) { estado("Decora un poco más la pintadera antes de estampar.", "status-warn", "p5-poco"); return; }
+        if (!IDEAS[4]) { estado("Antes de estampar, elige qué crees que pasará.", "status-warn", "p5-antes"); return; }
         cT.clearRect(0, 0, T, T); cT.save(); cT.translate(T, 0); cT.scale(-1, 1);
         trazarCampo(cT); cT.fillStyle = "#9b2d20"; cT.fill();
         cT.globalCompositeOperation = "destination-out"; cT.fillStyle = "#000"; cT.strokeStyle = "#000";
@@ -2617,7 +2638,7 @@
         const L = Math.round((T * 2 * RS) / 2.1), x = clamp(u * T, L / 2, T - L / 2), y = clamp((1 - v) * T, L / 2, T - L / 2);
         cI.globalAlpha = 0.85; cI.drawImage(tinta, x - L / 2, y - L / 2, L, L); cI.globalAlpha = 1; texI.needsUpdate = true;
         impresiones++; refrescar();
-        if (!hecho) { hecho = true; if (innerWidth < 700 || innerHeight < 500) mostrarAlternativo(false); mostrarRetoP5(); completar(4, "¡Impresión hecha! Fíjate: el dibujo sale al revés, como en un espejo (simetría axial), y en negativo: lo hundido no toca la superficie y queda sin color."); }
+        if (!hecho) { hecho = true; if (innerWidth < 700 || innerHeight < 500) mostrarAlternativo(false); mostrarRetoP5(); compararIdea("Lo que sobresale", "deja color lo que sobresale."); completar(4, "¡Impresión hecha! Fíjate: el dibujo sale al revés, como en un espejo (simetría axial), y en negativo: lo hundido no toca la superficie y queda sin color."); }
       }
       // v3.22 · Final: el mismo sello deja la misma figura una y otra vez, en una tira
       const cvT = document.createElement("canvas"); cvT.width = 384; cvT.height = 1024; const cTi = cvT.getContext("2d"), texT = nitida(new THREE.CanvasTexture(cvT));
@@ -2631,6 +2652,14 @@
       function mostrarRetoP5() {
         if (actual !== 4) return;
         const t = hecho ? "Un solo sello repite el mismo dibujo tantas veces como se quiera. Aún se investiga para qué lo usaban." : marcas < 12 ? "Decora la pintadera: haz pinza sobre el barro y arrastra." : "Estampa tu pintadera: haz pinza sobre la lámina.";
+        if (!hecho && marcas >= 12 && !IDEAS[4]) {
+          if (retoP5 !== "idea") {
+            retoP5 = "idea";
+            pedirIdea("Vas a estampar tu pintadera. ¿Qué parte del barro dejará color?", ["Lo hundido", "Lo que sobresale", "Todo por igual"], () => { mostrarRetoP5(); estado("Ahora estampa y compruébalo.", "status-warn", "p5-comprobar"); });
+            estado("No hace falta acertar: elige lo que crees que pasará y después lo compruebas.", "status-warn", "p5-idea");
+          }
+          return;
+        }
         if (t !== retoP5) { retoP5 = t; ponerReto(t, hecho ? [["Terminar el capítulo →", null]] : [], () => { if (hecho) abrirPanel("panel-final"); }); }
       }
       function uv(obj, x, y) { const h = rayo(x, y).intersectObject(obj, false)[0]; return h && h.uv ? { h, uv: h.uv } : null; }
@@ -2647,7 +2676,7 @@
           texto: "<p>Las islas Canarias se poblaron mucho más tarde que la península: los estudios recientes sitúan un poblamiento estable hacia los siglos II y III d. C., aunque la fecha sigue en debate. Las sociedades indígenas vivieron en las islas hasta la conquista castellana del siglo XV.</p><p>En Gran Canaria se han encontrado <strong>pintaderas</strong>: pequeñas piezas de barro cocido con dibujos geométricos y, a menudo, un mango perforado. El Museo Canario conserva más de doscientas. No se sabe con certeza para qué servían: quizá para pintar la piel, para marcar objetos o como signo de identidad.</p><p class=\"reto\"><strong>Tu reto:</strong> elige la forma de tu pintadera, decórala con las técnicas de la época (en el menú de abajo) y estámpala en el papel. Observa qué le pasa al dibujo al imprimirlo.</p>" },
         nombre: "La pintadera canaria", grupo: g, obra: true, marco: { ancho: 5.8, alto: 3.0, cy: 1.45 }, fondo: "canarias",
         pistas: ["Haz pinza sobre el campo de la pintadera y arrastra: el punzón deja hileras de impresiones que se repiten al girar.", "Cuando hayas decorado bastante, haz pinza sobre la lámina de barro para estampar. Fíjate en cómo sale el dibujo: ¿igual o al revés?"],
-        agarres() { return [marcas < 12 ? [XS, CY, 0.3] : [XI, CY, 0.1]]; },
+        agarres() { return marcas >= 12 && !IDEAS[4] ? [] : [marcas < 12 ? [XS, CY, 0.3] : [XI, CY, 0.1]]; },
         nota: "Pintaderas: matrices de barro cocido de Gran Canaria. De las 183 matrices simples de El Museo Canario, 77 son rectangulares, 34 cuadradas, 29 circulares y 29 triangulares.",
         entrar() {
           retoP5 = "";
