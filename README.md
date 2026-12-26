@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.31 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.32 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,13 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.32 (26-12-2026): últimos detalles de las figuras
+
+- **Tres detalles según las fuentes.** El calafate lleva el bonete rojo y cónico de la gente de mar. El trabajador del ingenio calza alpargatas. El maestro de obra lleva guantes.
+- **Páginas cotejadas** en copias digitalizadas: Pérez Cruz (1996), Viña Brito (2006), Rodríguez Pérez, Fernández Duro (1892-1893) y Bengtsson (2015). La camisa y las alpargatas del ingenio están en la p. 378 de Viña Brito, no en la 376.
+- **Corrección.** Los pañuelos amarillos los describen dos viajeras: Elizabeth Murray (1859) y Olivia Stone (1887). La v3.31 citaba solo a la segunda.
+- **Límites.** La forma exacta de las alpargatas es una reconstrucción. La carpeta de la FEDAC no permite dar páginas. Siguen sin consultar Frick (2002) y el original de Grau-Bassas.
 
 ## Novedades de la v3.31 (26-12-2026): revisión histórica de las figuras
 

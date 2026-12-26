@@ -143,3 +143,5 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.31 | Rehacer la ropa de cuatro figuras (acequiero, vendedora y pareja florentina) y no la de las once | Eran las que más se apartaban de las fuentes; compartían un mismo corte de túnica, de Roma al siglo XIX | Rehacerlas todas, o no cambiar ninguna |
 | 3.31 | Separar en «Saber más» lo que sabemos de lo que hemos imaginado, en cada figura | Una figura realista puede tomarse por un retrato; la nota enseña a distinguir una evidencia de una interpretación | Una advertencia general, igual para todas |
 | 3.31 | No cambiar rostros, posturas ni manos | Ninguna fuente los fija | Rehacer las figuras completas |
+| 3.32 | Bonete cónico al calafate, alpargatas al trabajador del ingenio y guantes al maestro de obra | Son detalles que las fuentes citadas sí mencionan | Dejarlos como recreación |
+| 3.32 | Declarar como imaginada la forma exacta de las alpargatas | Las cuentas de Agaete las nombran, pero no las describen, y no se ha localizado una descripción de la época | Presentarlas como documentadas |
