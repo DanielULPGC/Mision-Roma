@@ -128,6 +128,45 @@
     .enlace-pasaporte{color:var(--ocre);font-weight:700}
     [hidden]{display:none!important}
     @media (prefers-reduced-motion: reduce){ #video{transition:none} }
+    /* v3.15 y v3.16 · Pantalla de obra (la misma de Misión Roma): lenguaje visual del pasaporte. El reto y las respuestas van abajo, juntos;
+       los datos, en un «cuaderno de obra» al lado de la escena. Se activa con la clase «obra» en <body>. */
+    #ficha{flex:0 0 min(100%,1000px);margin:0 max(0px,(100% - 1000px)/2)}
+    .obra{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    .obra #hud{left:0;right:0;top:0;max-width:none;border:0;border-radius:0;background:var(--granate);color:var(--papel);
+      padding:max(8px,env(safe-area-inset-top)) 14px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+    .obra #hud .cabecera{display:contents} .obra #hud .lema,.obra #nota{display:none}
+    .obra #hud h1{font-family:var(--serif);font-size:1.2rem;margin:0;order:0}
+    .obra #etapas{order:1;margin:0 0 0 auto} .obra #etapas li{flex:0 1 auto} .obra #btn-sonido{order:2} .obra #btn-linea{order:3} .obra #camara{order:4;margin:0}
+    .obra #etapas button{padding:7px 10px}
+    .obra #hud button{background:transparent;color:var(--papel);border-color:rgba(246,239,225,.55)}
+    .obra #hud #etapas button[aria-current="step"]{background:var(--papel);color:var(--granate)}
+    .obra #metricas{position:absolute;left:14px;top:calc(100% + 14px);width:270px;display:block;background:var(--papel);color:var(--tinta);
+      border:1px solid #b79a6b;border-radius:6px;padding:10px 14px;font-size:1rem;font-weight:500;line-height:1.7;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .obra #metricas::before{content:"Cuaderno de campo";display:block;font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--granate)}
+    .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
+      display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
+    .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
+    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
+    .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
+    .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
+    .obra #ficha #estado,.obra #ficha #pista{margin:0;font-size:1rem;font-weight:600;line-height:1.35}
+    .obra #ficha .status-warn{color:var(--tinta);font-weight:500} .obra #ficha .status-ok{color:#14532d} .obra #ficha .status-error{color:#991b1b}
+    .obra #ficha #pista{background:#dcebf2;color:var(--tinta);border-left-color:#075985;font-weight:500;padding:6px 10px}
+    .obra #controles>button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .obra #controles>button[aria-pressed="true"]{background:var(--papel-2);box-shadow:inset 0 0 0 2px var(--granate)} .obra #controles>button.principal{background:var(--granate);color:var(--papel)}
+    .obra #alternativos{width:auto;background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;padding:6px 10px} .obra #alternativos button{background:#d9d2c3;color:var(--tinta);border-color:#6b6254}
+    .obra :is(#ficha,#controles) button:focus-visible{outline-color:#0369a1}
+    .obra .etq{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b} .obra .etq.geo{background:var(--papel-2)}
+    @media (max-width: 899px){
+      .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
+      .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
+      .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
+      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
+    }
     @media (orientation: landscape) and (max-height: 520px){
       /* Móvil apaisado o página ampliada: primero la instrucción y después las métricas; los controles, compactos */
       #hud{right:auto;width:320px;padding:5px 9px;display:flex;flex-direction:column}
@@ -140,6 +179,12 @@
       #controles button{padding:5px 7px;font-size:.72rem}
       #alternativos{padding:4px 8px;gap:3px;max-height:33vh;overflow-y:auto} #alternativos .fila{gap:4px;font-size:.76rem} #alternativos .fila label{min-width:0}
       #alternativos input[type=range]{height:24px}
+      /* v3.15 · pantalla de obra en apaisado bajo: dos columnas, como las demás etapas */
+      .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
+      .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
+      .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
 </head>
@@ -175,6 +220,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -538,7 +584,7 @@
         granito: () => { const n = fbm(11, 8, 5), m = fbm(29, 32, 3), az = prng(5); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = 150 + (k - 0.5) * 70 + (s - 0.5) * 40 + (p > 0.985 ? -70 : p < 0.02 ? 45 : 0); return [g + 6, g + 2, g - 6, 0.35 + k * 0.4 + (s - 0.5) * 0.3]; }; },
         caliza: () => { const n = fbm(41, 4, 6), m = fbm(7, 24, 3); return (u, v) => { const k = n(u, v), s = m(u, v); return [205 + (k - 0.5) * 40, 196 + (k - 0.5) * 38, 172 + (k - 0.5) * 30 - s * 10, 0.4 + k * 0.45 + s * 0.15]; }; },
         tierra: () => { const n = fbm(3, 6, 6), m = fbm(17, 40, 2), az = prng(9); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = (k - 0.5) * 60; let c = [128 + g, 102 + g * 0.9, 72 + g * 0.7]; if (p > 0.993) c = [175, 165, 150]; return [c[0] - s * 18, c[1] - s * 16, c[2] - s * 12, k * 0.7 + s * 0.3 + (p > 0.993 ? 0.3 : 0)]; }; },
-        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 22 + n(u, v) * 7) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(120, 160, w) - k * 25, mezcla(78, 104, w) - k * 18, mezcla(42, 58, w) - k * 12, w * 0.6 + k * 0.4]; }; },
+        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 16 + n(u, v) * 2.2) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(130, 152, w) - k * 25, mezcla(85, 99, w) - k * 18, mezcla(46, 55, w) - k * 12, w * 0.6 + k * 0.4]; }; },
         barro: () => { const n = fbm(13, 6, 5), az = prng(21); return (u, v) => { const k = n(u, v), p = az(); return [168 + (k - 0.5) * 50, 110 + (k - 0.5) * 36, 72 + (k - 0.5) * 26, 0.5 + (k - 0.5) * 0.6 - (p > 0.99 ? 0.35 : 0)]; }; },
         silex: () => { const n = fbm(31, 3, 6), m = fbm(77, 10, 3); return (u, v) => { const k = n(u, v), s = m(u, v), b = Math.abs(Math.sin((k * 9 + s * 2) * Math.PI)); return [118 + b * 38 + (s - 0.5) * 30, 112 + b * 34 + (s - 0.5) * 26, 100 + b * 28 + (s - 0.5) * 20, b * 0.6 + s * 0.4]; }; },
         laton: () => { const n = fbm(5, 64, 2), m = fbm(91, 4, 4); return (u, v) => { const k = n(u * 0.05, v), s = m(u, v); return [196 + (k - 0.5) * 40 - s * 30, 152 + (k - 0.5) * 30 - s * 26, 70 + (k - 0.5) * 18 - s * 14, k * 0.5 + s * 0.2]; }; },
@@ -1173,7 +1219,7 @@
       const hud = hudEl.getBoundingClientRect(), ctr = $("controles").getBoundingClientRect();
       const z = lateral
         ? { x0: Math.max(hud.right, ctr.right) + 8, x1: W - 8, y0: 8, y1: H - 8 }
-        : { x0: 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
+        : { x0: obra() && W >= 900 ? metricasDiv.getBoundingClientRect().right + 12 : 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
       const libreW = Math.max(z.x1 - z.x0, W * 0.3), libreH = Math.max(z.y1 - z.y0, H * 0.25);
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const mv = marcoVisible();
@@ -1254,7 +1300,7 @@
     }
 
     // Controles alternativos (DUA)
-    function filaRango(etq, min, max, paso, valor, alCambiar, texto) {
+    function filaRango(etq, min, max, paso, valor, alCambiar, texto, activa) {
       const id = "alt-" + Math.random().toString(36).slice(2, 8);
       const fila = document.createElement("div"); fila.className = "fila";
       const l = document.createElement("label"); l.htmlFor = id; l.textContent = etq;
@@ -1263,6 +1309,7 @@
       r.addEventListener("input", () => { alCambiar(parseFloat(r.value)); sinc(); });
       sinc();
       fila.append(l, r); alternativos.appendChild(fila);
+      if (activa) { filasPorFase.push({ fila, activa }); fila.hidden = !activa(); }
       return { poner(v) { r.value = v; sinc(); } };
     }
     // v3.14: una fila puede depender de la fase («activa»): las respuestas solo aparecen cuando se hace la pregunta
@@ -1283,27 +1330,49 @@
     // equivalente, a la primera respuesta de la pregunta nueva o, si la etapa ha terminado, a «Siguiente etapa».
     const focoAlt = { el: null, i: -1, n: 0 };
     let focoMovido = false;
-    const controlesAlt = () => [...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
+    const respuestas = $("respuestas"), enAlt = (el) => alternativos.contains(el) || respuestas.contains(el);
+    const controlesAlt = () => [...respuestas.querySelectorAll("button"), ...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
     document.addEventListener("focusin", (e) => {
-      if (!alternativos.contains(e.target)) { focoAlt.el = null; return; }
+      if (!enAlt(e.target)) { focoAlt.el = null; return; }
       const l = controlesAlt(); focoAlt.el = e.target; focoAlt.i = l.indexOf(e.target); focoAlt.n = l.length;
     });
-    document.addEventListener("pointerdown", (e) => { if (!alternativos.contains(e.target)) focoAlt.el = null; }, true);
+    document.addEventListener("pointerdown", (e) => { if (!enAlt(e.target)) focoAlt.el = null; }, true);
     // Si se mantiene pulsada la tecla, no se activa sin querer el control que acaba de recibir el foco
     document.addEventListener("keydown", (e) => { if (focoMovido && e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); }, true);
     document.addEventListener("keyup", () => (focoMovido = false), true);
     function recuperarFoco() {
       const { el, i, n } = focoAlt;
-      if (!el || (el.isConnected && el.offsetParent) || alternativos.hidden) return;
+      if (!el || (el.isConnected && el.offsetParent) || (alternativos.hidden && !obra())) return;
       focoAlt.el = null;
       if (hayDialogo()) return;
       const l = controlesAlt(), sig = $("btn-siguiente"), acabada = categoriaPrevia.startsWith("completa-");
       let d = l.length === n && !acabada ? l[i] : null;
       if (!d && acabada) d = sig.disabled ? $("btn-saber") : sig;
-      if (!d) { const filas = [...alternativos.querySelectorAll(".fila")].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
+      if (!d) { const filas = [...alternativos.querySelectorAll(".fila"), respuestas].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
       focoMovido = true; d.focus({ preventScroll: true });
     }
     new MutationObserver(recuperarFoco).observe(alternativos, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(recuperarFoco).observe(respuestas, { childList: true });
+
+    // v3.15 y v3.16 · Pantalla de obra: el reto queda siempre a la vista y los avisos aparecen debajo, sin sustituirlo.
+    // Las respuestas son botones grandes que valen para la pinza, el dedo, el ratón y el teclado: no hay tablillas en la escena.
+    function obra() { return document.body.classList.contains("obra"); }
+    function montarObra(v) {
+      if (v === obra()) return;
+      document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
+      if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
+    }
+    function ponerReto(texto, opciones, alResponder) {
+      $("pista").hidden = true;   // la pista era de la pregunta anterior
+      actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
+      porModo($("reto"), texto);
+      $("ficha").classList.toggle("sin-respuestas", !opciones.length);
+      respuestas.replaceChildren(...opciones.map(([t, mal], i) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+        b.addEventListener("click", () => { if (mal) { b.classList.add("descartada"); b.setAttribute("aria-label", t + ", ya probada"); } alResponder(i); });
+        return b;
+      }));
+    }
 
     // =====================================================================
     // 3. ETAPA 1 · TALLAR UN BIFAZ (Paleolítico) — simetría axial
@@ -1390,8 +1459,8 @@
         fase = "tallar";
         piedras.forEach((p) => { g.remove(p); p.userData.lineas.forEach((l) => g.remove(l)); });
         malla.visible = true; guia.visible = true;
-        evaluar();
-        estado("¡Buena elección! El sílex es duro y homogéneo: al golpearlo se rompe en lascas con filo cortante. Haz pinza sobre el borde para golpear con el percutor hasta llegar a la línea discontinua.", "status-ok", "p1-elegida");
+        mostrarRetoP1(); evaluar();
+        estado("¡Buena elección! El sílex es duro y homogéneo: al golpearlo se rompe en lascas con filo cortante.", "status-ok", "p1-elegida");
       }
       // Fase «eje»: el alumnado traza el eje de simetría del bifaz terminado
       const matTrazo = new THREE.LineBasicMaterial({ color: 0x38bdf8, depthTest: false });
@@ -1407,7 +1476,7 @@
         const inclinacion = THREE.MathUtils.radToDeg(Math.atan2(Math.abs(dx), Math.abs(dy)));   // 0° = vertical
         const centrada = Math.abs((a.x + b.x) / 2 - CX) < 0.15 && Math.abs(a.x - CX) < 0.25 && Math.abs(b.x - CX) < 0.25;
         if (inclinacion <= 7 && centrada) {
-          dibujarTrazo(null); eje.visible = true; hecho = true; fase = "hecho";
+          dibujarTrazo(null); eje.visible = true; hecho = true; fase = "hecho"; mostrarRetoP1();
           completar(0, "¡Bifaz terminado en " + golpes + " golpes y eje encontrado! Si lo doblaras por esa línea, las dos mitades coincidirían: es su eje de simetría.");
           evaluar(); return;
         }
@@ -1506,13 +1575,13 @@
         // Se redondea hacia abajo: el 100 % solo aparece cuando la talla es exacta
         if (fase !== "elegir") metricas(["Golpes: " + golpes, "Simetría: " + Math.floor(m.S * 100 + 1e-6) + " %", "Forma de bifaz: " + Math.floor(m.F * 100 + 1e-6) + " %", "Eje de simetría: " + (fase === "hecho" ? "encontrado" : fase === "eje" ? "¡márcalo tú!" : "—")]);
         if (hecho || fase === "eje") return;
-        if (fase === "elegir") { estado("Antes de tallar hay que elegir bien la piedra. ¿Cuál de las cuatro servirá para un bifaz grande y cortante? Haz pinza sobre ella.", "status-warn", "p1-elegir"); return; }
+        if (fase === "elegir") { estado("Haz pinza sobre una piedra de la escena o elige una respuesta.", "status-warn", "p1-elegir"); return; }
         if (m.S >= 0.995 && m.F >= 0.995) {
           // Retoque final: el filo queda exactamente sobre la línea
           for (let k = 0; k < N; k++) r[k] = objetivo[k];
-          reconstruir(); guia.visible = false; fase = "eje";
+          reconstruir(); guia.visible = false; fase = "eje"; mostrarRetoP1();
           metricas(["Golpes: " + golpes, "Simetría: 100 %", "Forma de bifaz: 100 %", "Eje de simetría: ¡márcalo tú!"]);
-          estado("¡Forma y simetría al 100 %! Ahora señala tú el eje de simetría: haz pinza en un extremo del bifaz y arrastra hasta el otro, dividiéndolo en dos mitades iguales.", "status-ok", "p1-eje");
+          estado("¡Forma y simetría al 100 %! Ahora busca la línea que lo divide en dos mitades iguales.", "status-ok", "p1-eje");
           return;
         }
         if (m.S >= 0.9 && m.F >= 0.85) {
@@ -1523,6 +1592,13 @@
         else if (m.lado === "izq") estado("El lado izquierdo tiene más piedra que el derecho. Golpea el borde izquierdo.", "status-warn", "p1-izq");
         else if (m.lado === "der") estado("El lado derecho tiene más piedra que el izquierdo. Golpea el borde derecho.", "status-warn", "p1-der");
         else estado("Los dos lados están equilibrados. Sigue golpeando el borde hasta llegar a la línea discontinua.", "status-warn", "p1-igual");
+      }
+      const RETO1 = { tallar: "Talla un bifaz: haz pinza sobre el borde de la piedra hasta llegar a la línea discontinua.", eje: "Marca el eje de simetría: haz pinza en un extremo del bifaz y arrastra hasta el otro.", hecho: "El eje de simetría divide el bifaz en dos mitades iguales." };
+      const RESP1 = barajar(TIPOS.map((tp, i) => ({ i, t: tp.nombre[0].toUpperCase() + tp.nombre.slice(1), mal: MAL_PIEDRA[tp.id] || null })));
+      function mostrarRetoP1() {
+        if (actual !== 0) return;
+        if (fase === "elegir") ponerReto("¿Qué piedra sirve para tallar un bifaz grande y cortante?", RESP1.map((o) => [o.t, o.mal]), (j) => elegirPiedra(piedras[RESP1[j].i]));
+        else ponerReto(RETO1[fase], []);
       }
       function maxExceso() { let k0 = 0, e0 = -1; for (let k = 0; k < N; k++) { const e = r[k] - objetivo[k]; if (e > e0) { e0 = e; k0 = k; } } return k0; }
       function golpear(t) {
@@ -1560,7 +1636,7 @@
       }
       reconstruir();
       return {
-        nombre: "Tallar un bifaz", grupo: g, marco: { ancho: 3.8, alto: 3.4, cy: 1.5 }, fondo: "sabana",
+        nombre: "Tallar un bifaz", grupo: g, obra: true, marco: { ancho: 3.8, alto: 3.4, cy: 1.5 }, fondo: "sabana",
         pistas: ["Primero elige una piedra dura, sin grietas y grande. Después golpea siempre cerca del borde: las lascas salen de los bordes, no del centro.", "Lee el mensaje: golpea el lado que tiene más piedra, hasta la línea discontinua. Para el eje, busca la línea que deja dos mitades iguales, como en un espejo."],
         agarres() {
           if (fase === "elegir") return piedras.map((p) => [p.position.x, p.position.y, 0.5]);
@@ -1574,18 +1650,17 @@
           etiqueta("eje de simetría", "geo", () => (fase === "hecho" ? [CX, CY + YB + LARGO + 0.3, 0.5] : null));
           etiqueta("forma del bifaz", "", () => (fase === "tallar" ? [CX + 0.95, CY - 0.75, 0.5] : null));
           piedras.forEach((p) => etiqueta(p.userData.tp.nombre, "geo", () => (fase === "elegir" ? [p.position.x, p.position.y - p.scale.y - 0.12, 0.5] : null)).el.classList.add("abajo"));
-          if (fase === "tallar") estado("Haz pinza sobre el borde de la piedra para golpearla con el percutor y quitar lascas. Intenta que los dos lados queden iguales.", "status-warn", "p1-ini");
-          else if (fase === "eje") estado("Señala tú el eje de simetría: haz pinza en un extremo del bifaz y arrastra hasta el otro.", "status-warn", "p1-eje-ini");
-          evaluar();
+          if (fase === "tallar") estado("Cada golpe del percutor quita una lasca. Intenta que los dos lados queden iguales.", "status-warn", "p1-ini");
+          else if (fase === "eje") estado("Busca la línea que divide el bifaz en dos mitades iguales.", "status-warn", "p1-eje-ini");
+          mostrarRetoP1(); evaluar();
         },
         alternativos() {
           let gr = 0;
           ctrlAng = filaRango("Punto del borde", 0, 355, 5, gr, (v) => {
             gr = v; const t = THREE.MathUtils.degToRad(v), k = Math.round((v / 360) * N) % N;
             marca.position.set(CX + r[k] * Math.cos(t), CY + r[k] * Math.sin(t), 0.5); marca.visible = true;
-          }, (v) => v + " grados; 0 es la derecha y 90 es arriba");
+          }, (v) => v + " grados; 0 es la derecha y 90 es arriba", () => fase === "tallar");
           filaBotones([["Golpear en ese punto", () => golpear(THREE.MathUtils.degToRad(gr))]], () => fase === "tallar");
-          filaBotones(TIPOS.map((tp, i) => ["Elegir: " + tp.nombre, () => elegirPiedra(piedras[i])]), () => fase === "elegir");
           filaBotones([["Eje: vertical, de la punta a la base", () => marcarEjeAlternativo("vertical")], ["Eje: horizontal", () => marcarEjeAlternativo("horizontal")], ["Eje: inclinado", () => marcarEjeAlternativo("inclinado")]], () => fase === "eje");
         },
         down(x, y) {
@@ -1620,6 +1695,12 @@
     // =====================================================================
     // 4. ETAPA 2 · LA MANO EN LA PARED (arte rupestre) — negativo y medida
     // =====================================================================
+    // v3.17 · Silueta y piel de una mano derecha abierta: figura propia hecha en Blender sobre MakeHuman (CC0). Son 28 píxeles por cm, con el
+    // centro de la muñeca en (308, 630) y 20 cm hasta la punta del dedo corazón. Si no se puede cargar, se usa la mano dibujada de siempre.
+    const FOTO_MANO = await Promise.race([
+      (async () => { try { const i = new Image(); i.src = "./modelo/mano.webp"; await i.decode(); return i; } catch (e) { console.warn("No se ha podido cargar la mano de la pared:", e.message); return null; } })(),
+      new Promise((ok) => setTimeout(() => ok(null), 4000))
+    ]);
     const P2 = (() => {
       const g = new THREE.Group();
       const W = 4.4, H = 3.2, CY = 1.6, CW = 1024, CH = Math.round(1024 * H / W), KP = CW / 512;
@@ -1645,8 +1726,18 @@
       })();
       // Mano de referencia: 20 cm de la muñeca a la punta del dedo corazón
       const MX = CW / 2, MY = Math.round(CH * 0.8);   // la mano queda entera dentro de la pared
-      function dibujarMano(c, extra) {
+      const siluetas = {};
+      function silueta(color) {
+        if (!siluetas[color]) { const t = document.createElement("canvas"); t.width = FOTO_MANO.width; t.height = FOTO_MANO.height; const x = t.getContext("2d"); x.drawImage(FOTO_MANO, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, t.width, t.height); siluetas[color] = t; }
+        return siluetas[color];
+      }
+      function dibujarMano(c, extra, imagen = null) {
         const s = PXCM;
+        if (FOTO_MANO) {                                // «extra» ensancha la silueta por igual en todas las direcciones
+          const e = s / 28, t = imagen || silueta(c.fillStyle), n = extra ? 40 : 0;
+          for (let i = 0; i <= n; i++) { const a = (i / 40) * Math.PI * 2, d = i ? extra : 0; c.drawImage(t, MX - 308 * e + Math.cos(a) * d, MY - 630 * e + Math.sin(a) * d, t.width * e, t.height * e); }
+          return;
+        }
         c.lineCap = "round"; c.lineJoin = "round";
         const palma = { w: 10 * s, h: 11 * s };         // 10 cm: la palma ocupa justo 2 cuadros de ancho
         c.beginPath();
@@ -1662,10 +1753,10 @@
         const tx = MX - palma.w / 2 + 0.6 * s, ty = MY - 3.8 * s; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx - Math.cos(0.75) * 6.2 * s, ty - Math.sin(0.75) * 6.2 * s); c.stroke();
       }
       (() => { const c = masc.getContext("2d"); c.fillStyle = c.strokeStyle = "#fff"; dibujarMano(c, 0); })();
-      (() => { const c = piel.getContext("2d"); c.drawImage(masc, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = "#d8a07a"; c.fillRect(0, 0, CW, CH); })();
+      (() => { const c = piel.getContext("2d"); if (FOTO_MANO) { dibujarMano(c, 0, FOTO_MANO); return; } c.drawImage(masc, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = "#d8a07a"; c.fillRect(0, 0, CW, CH); })();
       // Contorno fino de la mano para medir (aunque el pigmento haya quedado irregular)
       const contorno = lienzo();
-      (() => { const c = contorno.getContext("2d"); c.fillStyle = c.strokeStyle = "rgba(60,30,15,.9)"; dibujarMano(c, 1.8 * KP); c.globalCompositeOperation = "destination-out"; c.fillStyle = c.strokeStyle = "#000"; dibujarMano(c, 0); })();
+      (() => { const c = contorno.getContext("2d"); c.fillStyle = c.strokeStyle = "#3c1e0f"; dibujarMano(c, 1.8 * KP); c.globalCompositeOperation = "destination-out"; c.fillStyle = c.strokeStyle = "#000"; dibujarMano(c, 0); })();
       // Puntos del halo alrededor de la mano para medir cuánto pigmento hay
       const halo = [];
       (() => {
@@ -1715,14 +1806,16 @@
       macizo.position.set(0, CY + 0.25, -0.22); g.add(macizo);
       // Superficie de la mano (solo por encima de la muñeca), medida en el propio dibujo
       const AREA = (() => { const d = masc.getContext("2d").getImageData(0, 0, CW, Math.floor(MY)).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 127) n++; return n / (PXCM * PXCM); })();
-      // Cuadros de 5 × 5 cm que tapa la mano (por encima de la muñeca): enteros y trozos
+      // Cuadros de 5 × 5 cm que tapa la mano (por encima de la muñeca): enteros y trozos. Una columna queda centrada en el dedo corazón,
+      // para contar el largo de un vistazo. Los trocitos de menos de un quinto de cuadro no se cuentan: así la estimación se acerca a la medida real.
+      const XC = MX + 2.5 * PXCM, MINIMO = FOTO_MANO ? 0.18 : 0.03;
       const CELDAS = (() => {
         const paso = 5 * PXCM, d = masc.getContext("2d").getImageData(0, 0, CW, CH).data, l = [];
-        for (let y1 = MY; y1 - paso > -1; y1 -= paso) for (let x0 = MX - Math.ceil(MX / paso) * paso; x0 < CW; x0 += paso) {
+        for (let y1 = MY; y1 - paso > -1; y1 -= paso) for (let x0 = XC - Math.ceil(XC / paso) * paso; x0 < CW; x0 += paso) {
           let n = 0, t = 0;
           for (let y = Math.max(0, Math.ceil(y1 - paso)); y < y1; y += 2) for (let x = Math.max(0, Math.ceil(x0)); x < Math.min(CW, x0 + paso); x += 2) { t++; if (d[(y * CW + x) * 4 + 3] > 127) n++; }
           const f = t ? n / t : 0;
-          if (f > 0.03) l.push({ x0, y0: y1 - paso, paso, entera: f >= 0.95 });
+          if (f > MINIMO) l.push({ x0, y0: y1 - paso, paso, entera: f >= 0.95 });
         }
         return l;
       })();
@@ -1731,18 +1824,20 @@
       const cm2 = (n) => (n % 1 ? fmt(n, 1) : String(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
       const miles = (n) => n.toLocaleString("es-ES");
       const PREG = [
-        { txt: "¡Retiras la mano y aparece en negativo! ¿Cuánto mide de LARGO, desde la muñeca (donde se estrecha) hasta la punta del dedo corazón? Cada cuadro mide 5 cm de lado. Te preguntamos la longitud, no la superficie.",
+        { reto: "¿Cuánto mide la mano de largo, desde la muñeca hasta la punta del dedo corazón?",
+          txt: "¡Retiras la mano y aparece en negativo! Cada cuadro mide 5 cm de lado. Se pregunta la longitud, no la superficie.",
           ops: [["10 cm", "Cuenta los cuadros desde la línea de la muñeca hasta la punta del dedo más largo: cada uno mide 5 cm."], ["20 cm", null], ["40 cm", "Demasiado: cuenta otra vez los cuadros, desde la muñeca hasta la punta del dedo corazón."]],
           bien: "¡Exacto! 4 cuadros de 5 cm: 4 × 5 = 20 cm de largo." },
-        { txt: "Ahora la SUPERFICIE: ¿cuánta pared tapa la mano? Cada cuadro mide 5 × 5 = 25 cm². Los cuadros VERDES quedan tapados enteros (" + ENTEROS + ") y los AMARILLOS solo en parte (" + TROZOS + "). Si cada trozo cuenta como medio cuadro, ¿qué superficie tapa la mano, más o menos?",
+        { reto: "¿Qué superficie de pared tapa la mano, más o menos?",
+          txt: "Cada cuadro mide 5 × 5 = 25 cm². Hay " + ENTEROS + " verdes, tapados enteros, y " + TROZOS + " amarillos, que cuentan como medio cuadro. Los trocitos sin color no se cuentan.",
           ops: [["Unos 20 cm²", "20 es la longitud en centímetros. La superficie se mide en cm²: cuenta cuadros de 25 cm²."], ["Unos " + cm2(AREA_R) + " cm²", null], ["Unos " + cm2((ENTEROS + TROZOS) * 25) + " cm²", "Así cuentas cada trozo como un cuadro entero y te sale de más. Un trozo vale, más o menos, medio cuadro: " + ENTEROS + " + " + TROZOS + " : 2."]],
           bien: "¡Bien estimado! " + ENTEROS + " cuadros enteros + " + TROZOS + " trozos : 2 = " + fmt(ENTEROS + TROZOS / 2, (ENTEROS + TROZOS / 2) % 1 ? 1 : 0) + " cuadros; × 25 cm² = " + cm2(AREA_R) + " cm² (medida exacta del dibujo: unos " + Math.round(AREA) + " cm²)." },
-        { txt: "El panel pintado de la pared mide 44 cm × 32 cm = " + miles(PARED) + " cm². Si quitamos lo que tapa la mano, ¿cuánta pared queda libre?",
+        { reto: "Si quitamos lo que tapa la mano, ¿cuánta pared queda libre?",
+          txt: "El panel de la pared mide 44 cm × 32 cm = " + miles(PARED) + " cm².",
           ops: [[cm2(PARED + AREA_R) + " cm²", "Si la mano tapa una parte, queda menos pared, no más: hay que restar."], [cm2(LIBRE) + " cm²", null], [cm2(PARED - 20) + " cm²", "Hay que restar la superficie de la mano (en cm²), no su longitud (20 cm)."]],
           bien: "¡Correcto! " + cm2(PARED) + " − " + cm2(AREA_R) + " = " + cm2(LIBRE) + " cm² libres. Si pudiéramos cubrir la pared sin dejar huecos, cabrían unas " + Math.floor(PARED / AREA_R) + " manos (" + cm2(PARED) + " : " + cm2(AREA_R) + "); en realidad, menos, porque las manos no encajan como baldosas." }
       ];
       PREG.forEach((q) => (q.ops = barajar(q.ops)));
-      const tabs = tablillasP(g, 3, 3.05, CY + 0.8, 0.8, 1.3, 0.05);
       let fase = "soplar", soplando = false, cobertura = 0, sucio = false, tMedida = 0, hecho = false, intentos = 0, q = 0, ctrlAlt = null;
 
       function componer() {
@@ -1754,7 +1849,7 @@
           cC.drawImage(contorno, 0, 0);
           cC.strokeStyle = "rgba(255,255,255,.6)"; cC.lineWidth = 1.5 * KP;
           const paso = 5 * PXCM;
-          for (let x = MX % paso; x < CW; x += paso) { cC.beginPath(); cC.moveTo(x, 0); cC.lineTo(x, CH); cC.stroke(); }
+          for (let x = XC % paso; x < CW; x += paso) { cC.beginPath(); cC.moveTo(x, 0); cC.lineTo(x, CH); cC.stroke(); }
           for (let y = MY % paso; y < CH; y += paso) { cC.beginPath(); cC.moveTo(0, y); cC.lineTo(CW, y); cC.stroke(); }
         }
         tex.needsUpdate = true;
@@ -1777,55 +1872,53 @@
           fase = "medir"; q = 0; preguntar(); componer(); refrescar();
         } else refrescar();
       }
-      function preguntar() {
-        tabs.poner(PREG[q].ops);
-        estado(PREG[q].txt + " Haz pinza sobre una tablilla.", q === 0 ? "status-ok" : "status-warn", "p2-q" + q);
-        reAlternativos();
+      function mostrarRetoP2() {
+        if (actual !== 1) return;
+        if (fase === "medir") ponerReto(PREG[q].reto, PREG[q].ops, responder);
+        else ponerReto(fase === "soplar" ? "Deja tu mano en la pared: haz pinza junto a sus bordes y muévete para soplar el pigmento." : "Con una cuadrícula se mide el largo y la superficie de la mano.", []);
       }
+      function preguntar() { mostrarRetoP2(); estado(PREG[q].txt, q === 0 ? "status-ok" : "status-warn", "p2-q" + q); }
       function responder(i) {
         if (hecho || fase !== "medir" || !PREG[q].ops[i]) return;
         intentos++;
         const mal = PREG[q].ops[i][1];
         if (mal) { estado(mal, "status-error", "p2-mal-" + q + "-" + i); refrescar(); return; }
-        if (q < PREG.length - 1) { const bien = PREG[q].bien; q++; tabs.poner(PREG[q].ops); componer(); estado(bien + " " + PREG[q].txt, "status-ok", "p2-q" + q); reAlternativos(); }
-        else { hecho = true; fase = "hecho"; tabs.ocultar(); completar(1, PREG[q].bien + " Ahora mide tu propia mano con una regla y compárala."); }
+        if (q < PREG.length - 1) { const bien = PREG[q].bien; q++; componer(); mostrarRetoP2(); estado(bien + " " + PREG[q].txt, "status-ok", "p2-q" + q); }
+        else { hecho = true; fase = "hecho"; mostrarRetoP2(); completar(1, PREG[q].bien + " Ahora mide tu propia mano con una regla y compárala."); }
         refrescar();
       }
-      function reAlternativos() { if (actual !== 1) return; alternativos.replaceChildren(); construirAlternativos(); }
       function construirAlternativos() {
         filaBotones([["Soplar pigmento alrededor", () => {
           if (fase !== "soplar") return;
           for (let i = 0; i < 90; i++) { const [px, py] = halo[(Math.random() * halo.length) | 0]; soplar(px / CW, 1 - py / CH, 16); }
           medirCobertura();
-        }]]);
-        if (fase === "medir") filaBotones(PREG[q].ops.map((o, i) => [o[0], () => responder(i)]));
+        }]], () => fase === "soplar");
       }
       function refrescar() {
         if (actual !== 1) return;
-        metricas(["Pigmento alrededor de la mano: " + Math.round(cobertura * 100) + " %", "Fase: " + (fase === "soplar" ? "soplar pigmento" : fase === "medir" ? ["medir la longitud", "medir la superficie", "pared libre"][q] : "terminada"), (q >= 1 ? "Verdes: " + ENTEROS + " · amarillos: " + TROZOS : "Cuadro: 5 cm de lado = 25 cm²"), "Respuestas: " + intentos]);
+        metricas(["Pigmento: " + Math.round(cobertura * 100) + " %", "Fase: " + (fase === "soplar" ? "soplar pigmento" : fase === "medir" ? ["medir la longitud", "medir la superficie", "pared libre"][q] : "terminada"), (q >= 1 ? "Verdes: " + ENTEROS + " · amarillos: " + TROZOS : "Cuadro: 5 cm de lado = 25 cm²"), "Respuestas: " + intentos]);
       }
       function uvDe(x, y) { const h = rayo(x, y).intersectObject(pared, false)[0]; return h && h.uv ? h.uv : null; }
       componer();
       return {
-        nombre: "La mano en la pared", grupo: g, marco: { ancho: 7.6, alto: 3.6, cy: 1.6 }, fondo: "cueva",
+        nombre: "La mano en la pared", grupo: g, obra: true, marco: { ancho: 5.2, alto: 3.5, cy: 1.6 }, fondo: "cueva",
         pistas: ["Haz pinza muy cerca del borde de la mano y muévete a su alrededor para soplar el pigmento.", "La longitud se cuenta en cuadros de 5 cm, de la muñeca a la punta del dedo corazón. La superficie se cuenta en cuadros enteros de 25 cm², juntando los trozos; la pared libre es la pared menos la mano."],
         contexto: { epoca: "Paleolítico superior · hace más de 37 000 años", titulo: "Una huella en la roca",
           texto: "<p>En las cuevas del norte de la península ibérica, grupos de cazadores y recolectores apoyaban la mano en la pared y soplaban pigmento a su alrededor, con la boca o con un tubo. Al retirarla quedaba su silueta en <strong>negativo</strong>. En la cueva de El Castillo (Cantabria) hay una con al menos 37 300 años.</p><p>No sabemos con seguridad por qué lo hacían: quizá como señal, para contar o como parte de un ritual. Lo que sí podemos hacer es medirlas, y algunos especialistas usan esas medidas para estimar si eran manos de personas adultas o de niños y niñas.</p><p class=\"reto\"><strong>Tu reto:</strong> deja la mano en negativo y mide su <strong>longitud</strong> (de la muñeca a la punta del dedo corazón) y la <strong>superficie</strong> que ocupa en la pared.</p>" },
         nota: "Manos en negativo: se apoyaba la mano en la roca y se soplaba pigmento alrededor. En El Castillo (Cantabria) hay una con más de 37 300 años.",
         entrar() {
           etiqueta("pared de la cueva", "", () => [-1.55, CY + 1.45]);
-          tabs.etiquetas();
           const enPared = (px, py) => [(px / CW - 0.5) * W, CY + (0.5 - py / CH) * H, 0.1];
-          etiqueta("muñeca", "geo", () => (fase === "medir" && q === 0 ? enPared(MX - 9.5 * PXCM, MY + 0.3 * PXCM) : null)).el.classList.add("abajo");
+          etiqueta("muñeca", "geo", () => (fase === "medir" && q === 0 ? enPared(MX - 9.5 * PXCM, MY - 1.2 * PXCM) : null)).el.classList.add("abajo");
           etiqueta("punta del dedo corazón", "geo", () => (fase === "medir" && q === 0 ? enPared(MX + 8.5 * PXCM, MY - 19.2 * PXCM) : null));
-          if (fase === "soplar") estado("Tu mano está apoyada en la pared. Haz pinza junto a sus bordes y muévete para soplar el pigmento alrededor.", "status-warn", "p2-ini");
+          mostrarRetoP2();
+          if (fase === "soplar") estado("Tu mano está apoyada en la pared. Cubre de pigmento todo su contorno.", "status-warn", "p2-ini");
           else if (fase === "medir") preguntar();
           refrescar();
         },
         alternativos() { construirAlternativos(); },
         down(x, y) {
           if (fase === "soplar") { const uv = uvDe(x, y); if (!uv) return false; soplando = true; soplar(uv.x, uv.y); return true; }
-          if (fase === "medir") { const i = tabs.tocar(x, y); if (i !== null) responder(i); }
           return false;
         },
         move(x, y) { if (soplando) { const uv = uvDe(x, y); if (uv) soplar(uv.x, uv.y); } },
@@ -1965,8 +2058,8 @@
         if (Math.abs(rr[j] - OBJ[j]) < 0.045) rr[j] = OBJ[j];
         reconstruir();
         if (fase === "modelar" && rr.every((r, k) => Math.abs(r - OBJ[k]) < 0.05)) {
-          fase = "decorar"; reconstruir();
-          estado("¡Forma conseguida! Ahora decora como en el Neolítico: haz pinza dentro de la franja marcada para imprimir el borde de una concha.", "status-ok", "p3-decorar");
+          fase = "decorar"; reconstruir(); mostrarRetoP3();
+          estado("¡Forma conseguida! En el Neolítico se decoraban imprimiendo en el barro el borde de una concha.", "status-ok", "p3-decorar");
         }
       }
       function imprimir(punto, normal) {
@@ -2002,7 +2095,11 @@
         j.add(cuerpo, fondoJ, aguaJ, asaJ); j.userData.cuerpo = cuerpo; g.add(j); return j;
       });
       const cartel = caja(0.62, 0.3, 0.05, M.madera); cartel.position.set(-1.3, 0.9, 0.3); cartel.visible = false; g.add(cartel);
-      const tabsP3 = tablillasP(g, 3, 1.3, 1.45, 0.48, 0.95, 0.35);
+      const RETO3 = { modelar: "Modela la vasija: haz pinza sobre un punto naranja del borde y encájalo con la línea del modelo.", decorar: "Decora la vasija: haz pinza dentro de la franja marcada para imprimir ocho conchas.", medir: "Llena la vasija justo hasta el borde: haz pinza sobre una jarra para verter su agua.", hecho: "La capacidad es lo que cabe dentro de la vasija." };
+      function mostrarRetoP3() {
+        if (actual !== 2) return;
+        if (fase === "pregunta-cap") ponerReto("¿Qué capacidad tiene la vasija, más o menos?", respuestasP3, responderCap); else ponerReto(RETO3[fase], []);
+      }
       const matAguaV = new THREE.MeshStandardMaterial({ color: 0x3b82c4, transparent: true, opacity: 0.75, roughness: 0.12, side: THREE.DoubleSide, depthWrite: false });
       let litros = 0, capR = 0, vertidos = 0, modo = "verter", aguaV = null, respuestasP3 = [];
       function alturaPara(vol) {
@@ -2027,8 +2124,9 @@
         capR = Math.round(capacidad(perfilActual) * 2) / 2;
         matBarro.transparent = true; matBarro.opacity = 0.42; matBarro.depthWrite = false; matBarro.needsUpdate = true;   // vista «en corte» para ver el agua
         jarras.forEach((j) => (j.visible = true)); cartel.visible = true;
-        estado("¡Vasija decorada! La misma marca repetida a la misma distancia forma un friso: una traslación. Ahora averigua cuánto cabe: haz pinza sobre una jarra para verter su agua en la vasija, hasta llenarla justo hasta el borde.", "status-ok", "p3-medir");
-        reAlternativosP3(); refrescar();
+        mostrarRetoP3();
+        estado("¡Vasija decorada! La misma marca repetida a la misma distancia forma un friso: una traslación. Ahora averigua cuánto cabe.", "status-ok", "p3-medir");
+        refrescar();
       }
       function usarJarra(l) {
         if (fase !== "medir") return;
@@ -2042,9 +2140,8 @@
           const opciones = [[txt(capR), null], [vertidos + " L", "Has usado " + vertidos + " jarras, pero no todas tienen 1 L. Suma los litros de cada una."], [txt(capR * 2), "Demasiado: la vasija está llena con el agua que has vertido. Suma lo que has echado."]];
           if (vertidos === capR) opciones[1] = [txt(capR + 1.5), "Más de lo que has echado: suma solo el agua que hay dentro."];
           respuestasP3 = barajar(opciones);
-          tabsP3.poner(respuestasP3);
-          estado("¡Llena justo hasta el borde! Entonces, ¿qué capacidad tiene la vasija, más o menos? Haz pinza sobre una tablilla.", "status-ok", "p3-pregunta");
-          reAlternativosP3();
+          mostrarRetoP3();
+          estado("¡Llena justo hasta el borde! Suma los litros que has vertido y resta los que has sacado.", "status-ok", "p3-pregunta");
         } else if (litros > capR) estado("¡Se desborda! Hay " + txt(litros) + " y no caben. Cambia el cartel a «sacar» y quita agua con una jarra pequeña.", "status-error", "p3-desborda-" + litros);
         else estado("Dentro hay " + txt(litros) + ". " + (capR - litros <= 1 ? "¡Ya casi! Afina con la jarra pequeña." : "Sigue llenando."), "status-warn", "p3-l" + litros);
         refrescar();
@@ -2054,17 +2151,15 @@
         if (fase !== "pregunta-cap" || !respuestasP3[i]) return;
         const mal = respuestasP3[i][1];
         if (mal) { estado(mal, "status-error", "p3-mal-" + i); return; }
-        fase = "hecho"; hecho = true; tabsP3.ocultar();
+        fase = "hecho"; hecho = true; mostrarRetoP3();
         completar(2, "¡Correcto! Caben unos " + respuestasP3[i][0] + ". Es una medida aproximada: con jarras de 0,5 L no podemos afinar más. Recuerda: 1 litro es lo que cabe en un cubo de 10 cm de lado (1 dm³).");
         refrescar();
       }
-      function reAlternativosP3() { if (actual !== 2) return; alternativos.replaceChildren(); construirAltP3(); }
       function construirAltP3() {
-        ctrlSel = filaRango("Anillo (1 = abajo)", 1, NA, 1, sel + 1, (v) => { sel = v - 1; reconstruir(); }, (v) => "anillo " + v);
-        ctrlAnch = filaRango("Anchura (cm)", 8, 38, 1, Math.round(rr[sel] * CM * 2), (v) => { if (fase === "modelar") ponerRadio(sel, v / CM / 2); }, (v) => v + " centímetros de diámetro");
-        filaBotones([["Imprimir una concha", imprimirFriso]]);
-        if (fase === "medir") { filaBotones(JARRAS.map(([l]) => ["Jarra de " + fmt(l, l % 1 ? 1 : 0).replace(",0", "") + " L", () => usarJarra(l)])); filaBotones([["Cambiar: verter o sacar", cambiarModo]]); }
-        if (fase === "pregunta-cap") filaBotones(respuestasP3.map((o, i) => ["Caben " + o[0], () => responderCap(i)]));
+        ctrlSel = filaRango("Anillo (1 = abajo)", 1, NA, 1, sel + 1, (v) => { sel = v - 1; reconstruir(); }, (v) => "anillo " + v, () => fase === "modelar");
+        ctrlAnch = filaRango("Anchura (cm)", 8, 38, 1, Math.round(rr[sel] * CM * 2), (v) => { if (fase === "modelar") ponerRadio(sel, v / CM / 2); }, (v) => v + " centímetros de diámetro", () => fase === "modelar");
+        filaBotones([["Imprimir una concha", imprimirFriso]], () => fase === "decorar");
+        filaBotones(JARRAS.map(([l]) => ["Jarra de " + fmt(l, l % 1 ? 1 : 0).replace(",0", "") + " L", () => usarJarra(l)]).concat([["Cambiar: verter o sacar", cambiarModo]]), () => fase === "medir");
       }
       function imprimirFriso() {
         if (fase !== "decorar") return;
@@ -2074,13 +2169,13 @@
       }
       function refrescar(pts) {
         if (actual !== 2) return;
-        if (fase === "medir" || fase === "pregunta-cap" || (fase === "hecho" && capR)) { metricas(["Agua en la vasija: " + fmt(litros, 1) + " L", "Jarras usadas: " + vertidos, "Las jarras ahora: " + (modo === "verter" ? "vierten agua" : "sacan agua"), "Jarras: 2 L · 1 L · 0,5 L"]); }
-        else metricas([fase === "modelar" ? "Anillo elegido: " + (sel + 1) + " (anchura " + Math.round(rr[sel] * CM * 2) + " cm)" : "Forma: lista", "Parecido con el modelo: " + Math.round(parecido() * 100) + " %", "Altura: " + Math.round((HS[NA - 1]) * CM) + " cm", "Conchas impresas: " + sellos + " de 8"]);
+        if (fase === "medir" || fase === "pregunta-cap" || (fase === "hecho" && capR)) { metricas(["Agua en la vasija: " + fmt(litros, 1) + " L", "Jarras usadas: " + vertidos, "Las jarras " + (modo === "verter" ? "vierten agua" : "sacan agua"), "Jarras: 2 L · 1 L · 0,5 L"]); }
+        else metricas([fase === "modelar" ? "Anillo " + (sel + 1) + ": " + Math.round(rr[sel] * CM * 2) + " cm de ancho" : "Forma: lista", "Parecido con el modelo: " + Math.round(parecido() * 100) + " %", "Altura: " + Math.round((HS[NA - 1]) * CM) + " cm", "Conchas impresas: " + sellos + " de 8"]);
         ctrlSel && ctrlSel.poner(sel + 1); ctrlAnch && ctrlAnch.poner(Math.round(rr[sel] * CM * 2));
       }
       reconstruir();
       return {
-        nombre: "Modelar una vasija", grupo: g, marco: { ancho: 3.7, alto: 2.0, cy: 0.75 }, fondo: "aldea",
+        nombre: "Modelar una vasija", grupo: g, obra: true, marco: { ancho: 4.0, alto: 2.0, cy: 0.75 }, fondo: "aldea",
         pistas: ["Haz pinza sobre un punto naranja del borde y mueve la mano hasta encajar con la línea del modelo. Luego imprime 8 conchas dentro de la franja.", "Para medir: vierte con las jarras grandes y afina con la de 0,5 L. Si se desborda, cambia el cartel a «sacar». La capacidad es la suma de lo que queda dentro."],
         agarres() { return fase === "modelar" ? rr.map((r, j) => [r, HS[j], 0.05]) : fase === "medir" ? jarras.map((j) => [j.position.x, 0.2, 0.45]).concat([[cartel.position.x, cartel.position.y, 0.35]]) : []; },
         contexto: { epoca: "Neolítico · hace unos 7300 años", titulo: "Guardar la cosecha",
@@ -2091,11 +2186,11 @@
           etiqueta("modelo", "", () => (fase === "modelar" ? [-OBJ[3] - 0.25, HS[3]] : null));
           jarras.forEach((j) => etiqueta(fmt(j.userData.litros, j.userData.litros % 1 ? 1 : 0).replace(",0", "") + " L", "agua", () => (j.visible ? [j.position.x, -0.02, 0.5] : null)).el.classList.add("abajo"));
           const eCartel = etiqueta("", "geo", () => { if (!cartel.visible) return null; eCartel.texto = modo === "verter" ? "Jarras: VERTER ⇄" : "Jarras: SACAR ⇄"; return [cartel.position.x, cartel.position.y + 0.02, 0.4]; });
-          tabsP3.etiquetas();
-          if (fase === "modelar") estado("Haz pinza sobre un punto naranja del borde y mueve la mano hacia fuera o hacia dentro hasta encajar con la línea del modelo.", "status-warn", "p3-ini");
-          else if (fase === "decorar") estado("Haz pinza dentro de la franja marcada para imprimir el borde de una concha. Hacen falta 8.", "status-warn", "p3-decorar-ini");
-          else if (fase === "medir") estado("Haz pinza sobre una jarra para verter su agua en la vasija, hasta llenarla justo hasta el borde.", "status-warn", "p3-medir-ini");
-          else if (fase === "pregunta-cap") estado("¿Qué capacidad tiene la vasija, más o menos? Haz pinza sobre una tablilla.", "status-warn", "p3-pregunta-ini");
+          mostrarRetoP3();
+          if (fase === "modelar") estado("Mueve cada punto hacia fuera o hacia dentro: al girar, el borde forma toda la vasija.", "status-warn", "p3-ini");
+          else if (fase === "decorar") estado("Intenta dejar la misma distancia entre una concha y otra.", "status-warn", "p3-decorar-ini");
+          else if (fase === "medir") estado("Vierte con las jarras grandes y afina con la pequeña.", "status-warn", "p3-medir-ini");
+          else if (fase === "pregunta-cap") estado("Suma los litros que has vertido y resta los que has sacado.", "status-warn", "p3-pregunta-ini");
           reconstruir();
         },
         alternativos() { construirAltP3(); },
@@ -2115,7 +2210,6 @@
             const h = rayo(x, y).intersectObjects(jarras.concat([cartel]), true)[0];
             if (h) { if (h.object === cartel) cambiarModo(); else { let o = h.object; while (o && !o.userData.litros) o = o.parent; if (o) usarJarra(o.userData.litros); } }
           }
-          if (fase === "pregunta-cap") { const i = tabsP3.tocar(x, y); if (i !== null) responderCap(i); }
           return false;
         },
         // Ganancia 0,5: el borde se mueve a media velocidad que la mano, para poder afinar con la pinza
@@ -2166,7 +2260,12 @@
       lineaIni.computeLineDistances(); g.add(lineaIni);
       const sector = new THREE.Mesh(new THREE.RingGeometry(0.55, 1.0, 64, 1, Math.PI / 2 - THREE.MathUtils.degToRad(Math.max(AZ0, AZ0 + delta)), THREE.MathUtils.degToRad(GIRO)), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }));
       sector.position.z = 0.18; sector.visible = false; g.add(sector);
-      const tabsP4 = tablillasP(g, 4, 3.15, 1.5, 0.62, 1.2, 0.1);
+      function mostrarRetoP4() {
+        if (actual !== 3) return;
+        if (fase === "grados") ponerReto("¿Cuántos grados has girado el corredor, por el camino más corto?", respP4, responderP4);
+        else if (fase === "tipo") ponerReto("¿Qué tipo de ángulo es un giro de " + GIRO + "°?", respP4, responderP4);
+        else ponerReto(fase === "girar" ? "Gira el corredor hasta que mire al sol del equinoccio: haz pinza sobre el dolmen y gira la mano." : "Al amanecer del equinoccio, el sol entra hasta la cámara.", []);
+      }
       const opcionesGiro = (() => {
         const otro = GIRO === 180 ? 90 : 360 - GIRO, tercero = GIRO + (GIRO <= 120 ? 30 : -30);
         const l = [[GIRO + "°", null], [otro + "°", GIRO === 180 ? "Del " + cardinal(AZ0) + " al este hay más de un cuarto de vuelta: compara con las marcas de 90°." : otro + "° sería girar por el camino largo. Pregunta por el camino más corto."], [tercero + "°", "Cuenta las marcas de la rosa: cada una vale 30°. Fíjate en el sector azul."]];
@@ -2179,11 +2278,11 @@
         dolmen.rotation.z = -THREE.MathUtils.degToRad(az);
         ctrl && ctrl.poner(az);
         if (actual !== 3) return;
-        metricas(["Orientación del corredor: " + az + "° (" + cardinal(az) + ")", "Posición inicial: " + AZ0 + "° (" + cardinal(AZ0) + ")", "Sol del equinoccio: 90° (este)", "Giro: " + (hecho ? GIRO + "°" : "¡calcúlalo tú!")]);
+        metricas(["Corredor: " + az + "° (" + cardinal(az) + ")", "Al empezar: " + AZ0 + "° (" + cardinal(AZ0) + ")", "Sol del equinoccio: 90° (este)", "Giro: " + (hecho ? GIRO + "°" : "¡calcúlalo tú!")]);
         if (hecho || fase !== "girar") return;
         if (az === 90) {
-          orientado = true; fase = "grados"; sector.visible = true; respP4 = opcionesGiro; tabsP4.poner(respP4); reAltP4();
-          estado("¡El sol del equinoccio entra por el corredor! Al empezar, el corredor miraba al " + cardinal(AZ0) + " (" + AZ0 + "°), la línea discontinua. ¿Cuántos grados lo has girado, por el camino más corto? Haz pinza sobre una tablilla.", "status-ok", "p4-grados");
+          orientado = true; fase = "grados"; sector.visible = true; respP4 = opcionesGiro; mostrarRetoP4();
+          estado("¡El sol del equinoccio entra por el corredor! Al empezar, miraba al " + cardinal(AZ0) + " (" + AZ0 + "°): es la línea discontinua.", "status-ok", "p4-grados");
         }
         else estado("El corredor mira hacia el " + cardinal(az) + " (" + az + "°). Gíralo para que el sol del equinoccio entre hasta la cámara.", "status-warn", "p4-" + az);
       }
@@ -2192,22 +2291,20 @@
         const mal = respP4[i][1];
         if (mal) { estado(mal, "status-error", "p4-mal-" + fase + "-" + i); return; }
         if (fase === "grados") {
-          fase = "tipo"; respP4 = opcionesTipo; tabsP4.poner(respP4); reAltP4();
-          estado("¡Correcto! Has girado el corredor " + GIRO + "°. ¿Qué tipo de ángulo forma ese giro? Haz pinza sobre una tablilla.", "status-ok", "p4-tipo");
+          fase = "tipo"; respP4 = opcionesTipo; mostrarRetoP4();
+          estado("¡Correcto! Has girado el corredor " + GIRO + "°.", "status-ok", "p4-tipo");
         } else {
-          fase = "hecho"; hecho = true; tabsP4.ocultar(); reAltP4();
+          fase = "hecho"; hecho = true; mostrarRetoP4();
           completar(3, "¡Exacto! Un giro de " + GIRO + "° es un ángulo " + TIPO + ". Ahora el corredor mira al este (90° desde el norte) y el sol del equinoccio entra hasta la cámara.");
           poner(az);
         }
       }
-      function reAltP4() { if (actual !== 3) return; alternativos.replaceChildren(); construirAltP4(); }
       function construirAltP4() {
-        ctrl = filaRango("Orientación (°)", 0, 359, 1, az, (v) => { if (fase === "girar") poner(v); }, (v) => v + " grados desde el norte, hacia el " + cardinal(v));
-        if (fase === "grados" || fase === "tipo") filaBotones(respP4.map((o, i) => [o[0], () => responderP4(i)]));
+        ctrl = filaRango("Orientación (°)", 0, 359, 1, az, (v) => { if (fase === "girar") poner(v); }, (v) => v + " grados desde el norte, hacia el " + cardinal(v), () => fase === "girar");
       }
       poner(az);
       return {
-        nombre: "Orientar el dolmen", grupo: g, marco: { ancho: 7.9, alto: 5.0, cy: 0 }, fondo: "cenital",
+        nombre: "Orientar el dolmen", grupo: g, obra: true, marco: { ancho: 5.8, alto: 5.0, cy: 0 }, fondo: "cenital",
         pistas: ["Haz pinza sobre el extremo del corredor y gira la muñeca, como una llave: el corredor gira los mismos grados que tu mano. Si no llegas, suelta y vuelve a hacer pinza.", "En los equinoccios, el sol sale justo por el este. Mira la rosa de los vientos: ¿cuántos grados hay del norte al este?"],
         agarres() { const t = THREE.MathUtils.degToRad(az); return fase === "girar" ? [[Math.sin(t) * 1.45, Math.cos(t) * 1.45, 0.2]] : []; },
         contexto: { epoca: "Neolítico y Calcolítico · hace entre 5000 y 6000 años", titulo: "Una tumba que mira al sol",
@@ -2217,18 +2314,16 @@
           [["N", 0], ["E", 90], ["S", 180], ["O", 270]].forEach(([l, a]) => { const t = THREE.MathUtils.degToRad(a); etiqueta(l, "geo", () => [Math.sin(t) * (R + 0.02), Math.cos(t) * (R + 0.02) + (a === 180 ? -0.05 : 0.17)]); });
           etiqueta("sol del equinoccio", "", () => [R - 0.15, 0.62]);
           etiqueta("cámara", "", () => [0, -0.12]).el.classList.add("abajo");
-          etiqueta("corredor", "geo", () => { const t = THREE.MathUtils.degToRad(az); return [Math.sin(t) * 1.75, Math.cos(t) * 1.75 + 0.15, 0.2]; });
-          etiqueta("posición inicial", "", () => (fase !== "hecho" ? [Math.sin(tIni) * 2.05, Math.cos(tIni) * 2.05 - 0.2, 0.2] : null));
+          etiqueta("corredor", "geo", () => { const t = THREE.MathUtils.degToRad(az); return [Math.sin(t) * 1.3, Math.cos(t) * 1.3 + 0.15, 0.2]; });
+          etiqueta("posición inicial", "", () => (fase !== "hecho" && az !== AZ0 ? [Math.sin(tIni) * 1.55 + Math.cos(tIni) * 0.95, Math.cos(tIni) * 1.55 - Math.sin(tIni) * 0.95 * 0.5, 0.2] : null));
           // v3.15: los grados del giro son la respuesta de la primera pregunta; el rótulo los da solo después de acertarla
           const eGiro = etiqueta("", "agua", () => { eGiro.texto = fase === "grados" ? "giro: ¿cuántos grados?" : "giro: " + GIRO + "°"; return (sector.visible ? [Math.sin(THREE.MathUtils.degToRad(AZ0 + delta / 2)) * 0.78, Math.cos(THREE.MathUtils.degToRad(AZ0 + delta / 2)) * 0.78, 0.3] : null); });
-          tabsP4.etiquetas();
-          poner(az);
-          if (fase === "girar") estado("Al empezar, el corredor mira al " + cardinal(AZ0) + " (" + AZ0 + "°). Haz pinza sobre el dolmen y gira la mano hasta que mire al sol del equinoccio. Fíjate en cuánto lo giras.", "status-warn", "p4-ini");
-          else if (fase === "grados" || fase === "tipo") estado(fase === "grados" ? "¿Cuántos grados has girado el corredor, por el camino más corto? Haz pinza sobre una tablilla." : "¿Qué tipo de ángulo forma ese giro? Haz pinza sobre una tablilla.", "status-warn", "p4-" + fase + "-ini");
+          mostrarRetoP4(); poner(az);
+          if (fase === "girar") estado("Al empezar, el corredor mira al " + cardinal(AZ0) + " (" + AZ0 + "°). Fíjate en cuánto lo giras.", "status-warn", "p4-ini");
+          else if (fase === "grados" || fase === "tipo") estado(fase === "grados" ? "Cada marca de la rosa vale 30°." : "Compara con el ángulo recto (90°) y con el llano (180°).", "status-warn", "p4-" + fase + "-ini");
         },
         alternativos() { construirAltP4(); },
         down(x, y) {
-          if (fase === "grados" || fase === "tipo") { const i = tabsP4.tocar(x, y); if (i !== null) responderP4(i); return false; }
           if (fase !== "girar") return false;
           const p = enPlano(x, y); if (!p || Math.hypot(p.x, p.y) > R) return false; arrastre = true; poner(THREE.MathUtils.radToDeg(Math.atan2(p.x, p.y))); return true;
         },
@@ -2446,30 +2541,38 @@
         const L = Math.round((T * 2 * RS) / 2.1), x = clamp(u * T, L / 2, T - L / 2), y = clamp((1 - v) * T, L / 2, T - L / 2);
         cI.globalAlpha = 0.85; cI.drawImage(tinta, x - L / 2, y - L / 2, L, L); cI.globalAlpha = 1; texI.needsUpdate = true;
         impresiones++; refrescar();
-        if (!hecho) { hecho = true; completar(4, "¡Impresión hecha! Fíjate: el dibujo sale al revés, como en un espejo (simetría axial), y en negativo: lo hundido no toca la superficie y queda sin color."); abrirPanel("panel-final"); }
+        if (!hecho) { hecho = true; mostrarRetoP5(); completar(4, "¡Impresión hecha! Fíjate: el dibujo sale al revés, como en un espejo (simetría axial), y en negativo: lo hundido no toca la superficie y queda sin color."); abrirPanel("panel-final"); }
+      }
+      let retoP5 = "";
+      function mostrarRetoP5() {
+        if (actual !== 4) return;
+        const t = hecho ? "Al estampar, el dibujo sale al revés, como en un espejo." : marcas < 12 ? "Decora la pintadera: haz pinza sobre el barro y arrastra." : "Estampa tu pintadera: haz pinza sobre la lámina.";
+        if (t !== retoP5) { retoP5 = t; ponerReto(t, []); }
       }
       function uv(obj, x, y) { const h = rayo(x, y).intersectObject(obj, false)[0]; return h && h.uv ? { h, uv: h.uv } : null; }
       function refrescar() {
         if (actual !== 4) return;
         const F = FORMAS[forma], n = orden();
-        metricas(["Forma: " + F.nombre + " · ejes de simetría: " + F.ejes, "Simetría de rotación: orden " + n + " (360° : " + n + " = " + fmt(360 / n, 0) + "°)", "Campo real: " + F.real + " · área " + F.area, "Técnica: " + (tecnica === "punzon" ? "impresión con punzón" : tecnica === "excision" ? "excisión" : "incisión") + " · marcas: " + marcas + " · estampaciones: " + impresiones]);
+        mostrarRetoP5();
+        metricas(["Forma: " + F.nombre, "Ejes de simetría: " + F.ejes, "Orden " + n + ": 360° : " + n + " = " + fmt(360 / n, 0) + "°", "Campo real: " + F.real, "Área: " + F.area, "Técnica: " + (tecnica === "punzon" ? "punzón" : tecnica === "excision" ? "excisión" : "incisión"), "Marcas: " + marcas + " · impresiones: " + impresiones]);
       }
       construirPieza(); componer();
       return {
         controlesSiempre: true,   // forma, técnica, orden y esquemas están en el menú: visible también con la cámara
         contexto: { epoca: "Sociedad indígena de Gran Canaria · antes de la conquista (siglo XV)", titulo: "Sellos de barro",
           texto: "<p>Las islas Canarias se poblaron mucho más tarde que la península: los estudios recientes sitúan un poblamiento estable hacia los siglos II y III d. C., aunque la fecha sigue en debate. Las sociedades indígenas vivieron en las islas hasta la conquista castellana del siglo XV.</p><p>En Gran Canaria se han encontrado <strong>pintaderas</strong>: pequeñas piezas de barro cocido con dibujos geométricos y, a menudo, un mango perforado. El Museo Canario conserva más de doscientas. No se sabe con certeza para qué servían: quizá para pintar la piel, para marcar objetos o como signo de identidad.</p><p class=\"reto\"><strong>Tu reto:</strong> elige la forma de tu pintadera, decórala con las técnicas de la época (en el menú de abajo) y estámpala en el papel. Observa qué le pasa al dibujo al imprimirlo.</p>" },
-        nombre: "La pintadera canaria", grupo: g, marco: { ancho: 5.8, alto: 3.0, cy: 1.45 }, fondo: "canarias",
+        nombre: "La pintadera canaria", grupo: g, obra: true, marco: { ancho: 5.8, alto: 3.0, cy: 1.45 }, fondo: "canarias",
         pistas: ["Haz pinza sobre el campo de la pintadera y arrastra: el punzón deja hileras de impresiones que se repiten al girar.", "Cuando hayas decorado bastante, haz pinza sobre la lámina de barro para estampar. Fíjate en cómo sale el dibujo: ¿igual o al revés?"],
         agarres() { return [marcas < 12 ? [XS, CY, 0.3] : [XI, CY, 0.1]]; },
         nota: "Pintaderas: matrices de barro cocido de Gran Canaria. De las 183 matrices simples de El Museo Canario, 77 son rectangulares, 34 cuadradas, 29 circulares y 29 triangulares.",
         entrar() {
+          retoP5 = "";
           etiqueta("campo de tu pintadera", "", () => [XS, CY + RS + 0.3]);
-          etiqueta("apéndice perforado (mango)", "geo", () => (pieza.rotation.y > 1.2 ? [XS - 0.85, CY + 0.4, 0.6] : null));
+          etiqueta("apéndice perforado (mango)", "geo", () => (pieza.rotation.y > 1.2 && innerWidth >= 900 ? [XS - 0.15, CY - RS - 0.12, 0.2] : null)).el.classList.add("abajo");
           if (!presentada && !MOV_REDUCIDO) { presentada = true; pieza.rotation.y = GIRO_DORSO; giroObjetivo = GIRO_CAMPO; pieza.userData.espera = 1.6; }
           etiqueta("donde se estampa", "", () => [XI, CY + 1.3]);
-          etiqueta("impresión (al revés y en negativo)", "geo", () => (impresiones ? [XI, CY - 1.15] : null)).el.classList.add("abajo");
-          if (!hecho) estado("Haz pinza sobre el campo y arrastra: el punzón deja una hilera de impresiones que se repite al girar. Después haz pinza sobre la lámina para estampar.", "status-warn", "p5-ini");
+          etiqueta(innerWidth < 900 ? "al revés" : "impresión (al revés y en negativo)", "geo", () => (impresiones ? [XI, CY - 1.15] : null)).el.classList.add("abajo");
+          if (!hecho) estado("El punzón deja una hilera de impresiones que se repite al girar. Cuando esté decorada, podrás estamparla.", "status-warn", "p5-ini");
           refrescar();
         },
         alternativos() {
@@ -2571,6 +2674,7 @@
       actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
+      montarObra(!!etapa.obra);
       limpiarEtiquetas();
       alternativos.replaceChildren();
       etapa.alternativos();
@@ -2863,7 +2967,7 @@
        <h3>Un debate abierto</h3><p>En 2018 un equipo propuso que una mano de la cueva de Maltravieso (Cáceres) tenía más de 64 000 años y que la habrían pintado neandertales. Otros especialistas no están de acuerdo. La ciencia también avanza así: discutiendo las pruebas.</p>
        <h3>Medir sin regla</h3><p>Una cuadrícula permite medir: si cada cuadro mide 5 cm, basta con contarlos y multiplicar. ¿Cuántos cuadros ocuparía tu mano?</p>
        <h3>Longitud y superficie</h3><p>La <strong>longitud</strong> dice cuánto mide algo de un extremo a otro y se mide en centímetros (cm). La <strong>superficie</strong> dice cuánto espacio tapa y se mide en centímetros cuadrados (cm²): cada cuadro de 5 × 5 cm ocupa 25 cm². Para estimarla se cuentan los cuadros enteros y se juntan los trozos.</p>
-       <p class="fuente">Pike et al. (2012), <em>Science</em>, 336, 1409-1413, doi:10.1126/science.1219957 · Hoffmann et al. (2018), <em>Science</em>, 359, 912-915, doi:10.1126/science.aap7778 · White et al. (2020), <em>Journal of Human Evolution</em>, 144, 102640, doi:10.1016/j.jhevol.2019.102640 · UNESCO, Lista del Patrimonio Mundial, n.º 310. La mano de la actividad es un modelo.</p>`,
+       <p class="fuente">Pike et al. (2012), <em>Science</em>, 336, 1409-1413, doi:10.1126/science.1219957 · Hoffmann et al. (2018), <em>Science</em>, 359, 912-915, doi:10.1126/science.aap7778 · White et al. (2020), <em>Journal of Human Evolution</em>, 144, 102640, doi:10.1016/j.jhevol.2019.102640 · UNESCO, Lista del Patrimonio Mundial, n.º 310. La mano de la actividad es un modelo: figura propia sobre una base anatómica de dominio público (MakeHuman, CC0).</p>`,
       `<h3>El barro del Neolítico</h3><p>En el Neolítico las personas empezaron a cultivar, a criar animales y a guardar alimentos. Para guardarlos modelaron vasijas de barro a mano, sin torno, a menudo uniendo rollos de arcilla («churros»), y las cocían al fuego.</p>
        <h3>Un cuerpo de revolución</h3><p>Una vasija es un perfil que gira alrededor de un eje, igual que un cilindro, un cono o una esfera. Por eso, al cambiar la anchura de cada anillo, cambia toda la forma.</p>
        <h3>Cerámica cardial</h3><p>Muchas de las primeras vasijas neolíticas de la península ibérica se decoraban presionando el barro con el borde de una concha de berberecho, que antes se clasificaba en el género <em>Cardium</em> (hoy <em>Cerastoderma</em>): por eso se llama cerámica <strong>cardial</strong>. En la Cova de l'Or (Alicante) se han datado semillas de trigo de esos niveles hacia el 5300 a. C.</p>
