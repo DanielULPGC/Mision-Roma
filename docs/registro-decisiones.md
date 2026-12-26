@@ -114,3 +114,6 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.22 | En la etapa del portulano, el barco bordea la costa | La línea del rumbo cruza tierra; así se distingue el rumbo de la ruta | Mover el barco por la línea recta |
 | 3.22 | La cuadrícula de la mano se ve unos segundos antes de retirarse | Da tiempo a relacionar la cuenta con la explicación | Quitarla al acertar |
 | 3.22 | En pantallas pequeñas, el menú de la pintadera se pliega al terminar | Tapaba el resultado; se abre de nuevo con «Otra forma de mover» | Reducir la escena |
+| 3.23 | Rúbrica con los calificadores de Primaria y una fila por criterio de evaluación | Las instrucciones de evaluación desde 2026/2027 excluyen los calificadores numéricos y piden vincular la valoración a los criterios | Mantener los niveles del 1 al 4 |
+| 3.23 | Suficiente y Bien comparten columna | Así lo hacen las rúbricas oficiales de Canarias; el ciclo acuerda cómo distinguirlos | Inventar un descriptor para cada uno |
+| 3.23 | El tiempo, los intentos y las pistas del pasaporte no se califican | No forman parte de los criterios de evaluación | Usarlos como nota |

@@ -95,9 +95,15 @@ Toda la colección se apoya también en el saber MAT III.1.4, que cita expresame
 Desde la v3.10, el recurso guarda en el navegador, sin enviarlos, las etapas completas y el tiempo, los intentos fallidos y las pistas de cada una; el alumnado puede entregarlos al descargar su pasaporte (HTML o CSV). Son indicios del proceso, no una calificación: el tiempo es aproximado y un intento fallido puede deberse a la pinza. Por eso la evaluación se apoya en la observación y en productos del aula:
 
 1. **Lista de control por etapa.** Usa la columna «Evidencia observable», marcando «logrado», «con ayuda» o «no logrado».
-2. **Explicación oral o escrita** de cada etapa (fase «¿Por qué?»), valorada con rúbrica de cuatro niveles en dos dimensiones:
-   - concepto geométrico o de medida (precisión del vocabulario: eje, giro, orden, área, escala);
-   - contexto histórico (época, fuente, patrimonio, cautela ante lo que no se sabe).
+2. **Explicación oral, escrita o con un dibujo** de cada etapa (fase «¿Por qué?»), valorada desde la v3.23 con una rúbrica cualitativa: Insuficiente, Suficiente / Bien, Notable y Sobresaliente. Está en el área del profesorado. Cada fila concreta un criterio de evaluación:
+   - resuelve y comprueba (MAT 2.1 y 2.3);
+   - explica con lenguaje matemático (MAT 6.2);
+   - sitúa la técnica en su época (CM 7.1);
+   - conoce a las personas y contrasta la información (CM 7.2);
+   - valora y protege el patrimonio (CM 5.3).
+
+   En 5.º y 6.º, los CM 7.1 y 7.2 empiezan en la Edad Media; en Prehistoria y Roma, la época se trata como conocimiento previo, salvo en la pintadera.
+   Marco: instrucciones de la Dirección General de Ordenación de las Enseñanzas, Inclusión e Innovación para la evaluación y calificación, de aplicación a partir del curso 2026/2027 (firmadas el 6-10-2026), y Orden de 31 de mayo de 2023 (BOC n.º 110, de 8 de junio de 2023).
 3. **Producto final por capítulo**, por ejemplo una ficha de patrimonio de una pintadera del catálogo de El Museo Canario. Se evalúa con el CE 5.3 (valoración del patrimonio de Canarias) y el CE 7.2.
 
 ## 4. Pendiente
