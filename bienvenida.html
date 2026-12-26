@@ -277,6 +277,76 @@
     // y una muñeca que se prolonga en el antebrazo y se desvanece, como en las manos en negativo.
     // Se dibuja en un lienzo auxiliar para que la sombra y el recorte se apliquen a la silueta entera.
     // ---------------------------------------------------------------------
+    // v3.17.1 · La mano es la misma figura realista de la cueva de Prehistoria (modelo/mano.webp: 616 × 840 píxeles, muñeca en 308, 630).
+    // Se apoya sobre una malla que sigue los 21 puntos, de modo que vale igual para la mano de ejemplo y para la que ve la cámara.
+    // Si la imagen o WebGL no están disponibles, se usa la mano dibujada de siempre.
+    const PTS_FOTO = [[308, 630], [246, 545], [172, 448], [118, 374], [70, 326], [236, 352], [216, 238], [208, 180], [203, 137], [312, 340], [308, 228], [306, 160], [305, 104],
+      [376, 352], [380, 268], [388, 190], [393, 137], [414, 388], [440, 322], [458, 274], [470, 242]], PALMA_FOTO = 290, FOTO_W = 616, FOTO_H = 840;
+    const RADIOS_FOTO = [[0.16, 0.13, 0.11, 0.075], [0.11, 0.095, 0.085, 0.07], [0.105, 0.095, 0.085, 0.07], [0.105, 0.095, 0.08, 0.065], [0.1, 0.08, 0.065, 0.055]];
+    let foto = null;                                     // se rellena cuando la figura está lista
+    async function prepararFoto() {
+      const img = new Image(); img.src = "./modelo/mano.webp"; await img.decode();
+      const lz = document.createElement("canvas"), gl = lz.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+      if (!gl) return;
+      const sh = (tipo, txt) => { const q = gl.createShader(tipo); gl.shaderSource(q, txt); gl.compileShader(q); return q; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p,q;uniform vec2 t;varying vec2 v;void main(){v=q;gl_Position=vec4(p.x/t.x*2.-1.,1.-p.y/t.y*2.,0.,1.);}"));
+      // El antebrazo se desvanece hacia abajo; con «c» se pide solo la silueta, de un color
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec4 c;void main(){vec4 m=texture2D(s,v);float a=1.-smoothstep(.80,.985,v.y);gl_FragColor=mix(m,vec4(c.rgb*m.a,m.a),c.a)*a;}"));
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+      gl.useProgram(pr);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      // Malla: cada vértice sigue a la palma y a los huesos de los dedos que tiene más cerca
+      const NX = 44, NY = 60, huesos = DEDOS.flatMap((f) => [0, 1, 2].map((k) => [f[k], f[k + 1]])), palma = [0, 1, 5, 9, 13, 17].map((k) => PTS_FOTO[k]);
+      const aSeg = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, u = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
+      const dentro = (x, y) => { let d = false; for (let i = 0, j = palma.length - 1; i < palma.length; j = i++) { const [xi, yi] = palma[i], [xj, yj] = palma[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d; } return d; };
+      const uv = new Float32Array((NX + 1) * (NY + 1) * 2), xy = new Float32Array(uv.length), pesos = [], idx = [];
+      for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+        const x = (i / NX) * FOTO_W, y = (j / NY) * FOTO_H, n = j * (NX + 1) + i; uv[n * 2] = i / NX; uv[n * 2 + 1] = j / NY;
+        const dp = y > 600 || dentro(x, y) ? 0 : Math.min(...palma.map((q, k) => aSeg(x, y, q, palma[(k + 1) % palma.length])));
+        const ds = huesos.map(([a, b]) => aSeg(x, y, PTS_FOTO[a], PTS_FOTO[b])), cerca = Math.floor(ds.indexOf(Math.min(...ds)) / 3);
+        // Solo cuenta el dedo más próximo: si no, el borde de cada dedo se deformaría hacia el vecino
+        let w = [1 / Math.pow(dp + 4, 4), ...ds.map((d, k) => (Math.floor(k / 3) === cerca ? 1 / Math.pow(d + 4, 4) : 0))];
+        const max = Math.max(...w); w = w.map((v, k) => [k, v]).filter(([, v]) => v > max * 0.002); const tot = w.reduce((a, [, v]) => a + v, 0);
+        pesos.push(w.map(([k, v]) => [k, v / tot]));
+        if (i < NX && j < NY) idx.push(n, n + 1, n + NX + 1, n + 1, n + NX + 2, n + NX + 1);
+      }
+      const bXY = gl.createBuffer(), lp = gl.getAttribLocation(pr, "p"), lq = gl.getAttribLocation(pr, "q");
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW); gl.enableVertexAttribArray(lq); gl.vertexAttribPointer(lq, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bXY); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      const uT = gl.getUniformLocation(pr, "t"), uC = gl.getUniformLocation(pr, "c");
+      lz.addEventListener("webglcontextlost", () => { foto = null; });
+      foto = { lz, pintar(pts, rgb) {
+        const an = Math.round(W * DPR), al = Math.round(H * DPR); if (lz.width !== an || lz.height !== al) { lz.width = an; lz.height = al; }
+        // Palma: la transformación que lleva muñeca, nudillo del índice y nudillo del meñique a su sitio (también en espejo)
+        const [O, A, B] = [0, 5, 17].map((k) => PTS_FOTO[k]), ax = A[0] - O[0], ay = A[1] - O[1], bx = B[0] - O[0], by = B[1] - O[1], det = ax * by - ay * bx;
+        const pax = pts[5].x - pts[0].x, pay = pts[5].y - pts[0].y, pbx = pts[17].x - pts[0].x, pby = pts[17].y - pts[0].y;
+        const esp = Math.sign((pax * pby - pay * pbx) * det) || 1, S = Math.hypot(pts[0].x - pts[9].x, pts[0].y - pts[9].y) / PALMA_FOTO;
+        const h = huesos.map(([a, b]) => { const [x0, y0] = PTS_FOTO[a], L = Math.hypot(PTS_FOTO[b][0] - x0, PTS_FOTO[b][1] - y0), ux = (PTS_FOTO[b][0] - x0) / L, uy = (PTS_FOTO[b][1] - y0) / L, l = Math.hypot(pts[b].x - pts[a].x, pts[b].y - pts[a].y) || 1; return { x0, y0, L, ux, uy, px: pts[a].x, py: pts[a].y, l, vx: (pts[b].x - pts[a].x) / l, vy: (pts[b].y - pts[a].y) / l }; });
+        for (let n = 0; n < pesos.length; n++) {
+          const x = uv[n * 2] * FOTO_W, y = uv[n * 2 + 1] * FOTO_H; let X = 0, Y = 0;
+          for (const [k, w] of pesos[n]) {
+            if (k === 0) { const rx = x - O[0], ry = y - O[1], a = (rx * by - ry * bx) / det, b = (ax * ry - ay * rx) / det; X += w * (pts[0].x + a * pax + b * pbx); Y += w * (pts[0].y + a * pay + b * pby); continue; }
+            const q = h[k - 1], rx = x - q.x0, ry = y - q.y0, u = rx * q.ux + ry * q.uy, v = (-rx * q.uy + ry * q.ux) * S * esp;
+            const s = u < 0 ? u * S : u > q.L ? q.l + (u - q.L) * S : (u / q.L) * q.l;            // fuera del hueso no se estira
+            X += w * (q.px + q.vx * s - q.vy * v); Y += w * (q.py + q.vy * s + q.vx * v);
+          }
+          xy[n * 2] = X; xy[n * 2 + 1] = Y;
+        }
+        gl.viewport(0, 0, an, al); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bufferData(gl.ARRAY_BUFFER, xy, gl.DYNAMIC_DRAW); gl.uniform2f(uT, W, H);
+        const c = rgb ? rgb.split(",").map((v) => v / 255) : [0, 0, 0]; gl.uniform4f(uC, c[0], c[1], c[2], rgb ? 1 : 0);
+        gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+        return lz;
+      } };
+      // Puntos de la mano de ejemplo, en unidades de la palma: los de la propia figura
+      PTS_FOTO.forEach(([x, y], k) => (MANO_TIPO[k] = [(308 - x) / PALMA_FOTO, (y - 630) / PALMA_FOTO]));
+      if (activa) { activa.pts = puntosMano(activa); activa.cache = null; manoPintada = null; }
+    }
     const lienzoSil = document.createElement("canvas"), cS = lienzoSil.getContext("2d");
     // Grosor (radio, en unidades de la palma) en la base, las dos articulaciones y la punta de cada dedo
     const RADIOS = [[0.24, 0.2, 0.17, 0.14], [0.18, 0.16, 0.14, 0.115], [0.185, 0.165, 0.15, 0.12], [0.17, 0.155, 0.135, 0.11], [0.15, 0.13, 0.115, 0.095]];
@@ -292,6 +362,7 @@
       const lienzo = destino || lienzoSil, c = lienzo.getContext("2d");
       if (lienzo.width !== Math.round(W * DPR) || lienzo.height !== Math.round(H * DPR)) { lienzo.width = Math.round(W * DPR); lienzo.height = Math.round(H * DPR); }
       c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+      if (foto) { const f = foto.pintar(pts, detalle ? null : rgb); if (!destino) return f; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(f, 0, 0); return lienzo; }
       const t = Math.hypot(pts[0].x - pts[9].x, pts[0].y - pts[9].y) || 1, sol = "rgb(" + rgb + ")";
       const ux = (pts[0].x - pts[9].x) / t, uy = (pts[0].y - pts[9].y) / t, vx = -uy, vy = ux;
       const en = (d, l) => ({ x: pts[0].x + ux * d * t + vx * l * t, y: pts[0].y + uy * d * t + vy * l * t });
@@ -382,7 +453,7 @@
       const t = 0.39 * m.s, cg = Math.cos(m.giro), sg = Math.sin(m.giro), e = m.espejo ? -1 : 1;
       const q = MANO_TIPO.map(([x, y]) => ({ x, y }));
       DEDOS.forEach((f, i) => {
-        const base = q[i === 0 ? 1 : f[0]], ang = i === 0 ? (m.pulgar - 1) * 0.6 : GIRO_DEDO[i] * (m.abre - 1) * 2, ca = Math.cos(ang), sa = Math.sin(ang);
+        const base = q[i === 0 ? 1 : f[0]], ang = i === 0 ? (m.pulgar - 1) * 0.6 : GIRO_DEDO[i] * (m.abre - (foto ? 1.17 : 1)) * 2, ca = Math.cos(ang), sa = Math.sin(ang);
         f.forEach((k) => { if (k === (i === 0 ? 1 : f[0])) return; const dx = (q[k].x - base.x) * m.largo[i], dy = (q[k].y - base.y) * m.largo[i]; q[k] = { x: base.x + dx * ca - dy * sa, y: base.y + dx * sa + dy * ca }; });
       });
       // La muñeca queda un poco por encima del punto pulsado; la mano crece hacia arriba
@@ -411,7 +482,7 @@
       m.pts = puntosMano(m);
       const xs = m.pts.map((p) => p.x), ys = m.pts.map((p) => p.y);
       m.centro = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 + 0.06 * s };
-      activa = m;
+      activa = m; $("indicacion").hidden = true;            // la indicación no tapa la mano
     }
     function soplar(dt) {
       const m = activa;
@@ -447,7 +518,7 @@
       for (let j = 0; j < n; j++) {
         const i = Math.floor(Math.random() * 5), k = Math.floor(Math.random() * 3), f = DEDOS[i], u = Math.random();
         const a = pts[f[k]], b = pts[f[k + 1]], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-        const r = (RADIOS[i][k] * (1 - u) + RADIOS[i][k + 1] * u) * t, off = r + Math.random() * Math.random() * 0.14 * t, lado = Math.random() < 0.5 ? -1 : 1;
+        const R = foto ? RADIOS_FOTO : RADIOS, r = (R[i][k] * (1 - u) + R[i][k + 1] * u) * t, off = r + Math.random() * Math.random() * 0.14 * t, lado = Math.random() < 0.5 ? -1 : 1;
         const x = a.x + dx * u + (-dy / d) * off * lado, y = a.y + dy * u + (dx / d) * off * lado;
         cP.globalAlpha = 0.08 + Math.random() * 0.16; cP.fillStyle = Math.random() < 0.8 ? "#b23a22" : "#7a2414";
         cP.beginPath(); cP.arc(x, y, 0.5 + Math.random() * Math.random() * 1.8, 0, Math.PI * 2); cP.fill();
@@ -630,6 +701,7 @@
     }
     window.addEventListener("resize", ajustar);
     ajustar(); requestAnimationFrame(bucle);
+    prepararFoto().catch((e) => console.warn("No se ha podido cargar la mano realista:", e.message));
 
     // =====================================================================
     // 2. EL PASAPORTE: lee el progreso de cada capítulo y estampa sellos
@@ -753,7 +825,7 @@
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.17", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.17.1", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
           return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean),
