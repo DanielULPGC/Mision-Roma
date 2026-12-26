@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.17 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.17.1 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,12 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.17.1 (26-12-2026): la mano de la bienvenida
+
+- **Una sola mano en todo el proyecto.** La mano de la portada deja de estar dibujada con formas simples: es la misma figura realista de la cueva de Prehistoria, con uñas, nudillos y piel. Cada vez sale un poco distinta (giro, dedos más o menos abiertos, derecha o izquierda) y su negativo copia exactamente su contorno.
+- **También con la cámara.** La figura se adapta a la posición de la mano que localiza el detector. Si el equipo no puede mostrarla, aparece la mano anterior.
+- **Comprobado** en Chromium sin interfaz, en ordenador y móvil, con ratón, con teclado y con posiciones de mano simuladas. **Sin comprobar:** la cámara con manos reales y la fluidez en los equipos del aula.
 
 ## Novedades de la v3.17 (26-12-2026): pantalla de obra en Prehistoria
 

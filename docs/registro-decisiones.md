@@ -88,3 +88,4 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.17 | Mano realista en la pared, de 20 cm, con la cuadrícula centrada en el dedo corazón | La mano es la protagonista de la etapa; el largo se cuenta en una sola columna | Mano hecha con rectángulos y trazos redondeados |
 | 3.17 | No contar los trocitos de menos de un quinto de cuadro | La estimación se aleja un 5 % de la medida real del dibujo; contándolos, un 31 % | Contar todos los trozos como medio cuadro |
 | 3.17 | Prehistoria sin figuras de cuerpo entero | Los objetos están ampliados y el dolmen se ve desde arriba: falsearían la escala | Colocar personas fuera de escala |
+| 3.17.1 | La mano de la bienvenida es la misma figura realista de Prehistoria y sigue los 21 puntos de la mano | Coherencia entre la portada y la cueva; un solo archivo de 29 kB para las dos | Una imagen fija, que no serviría para la mano de la cámara |
