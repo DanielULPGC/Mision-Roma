@@ -485,10 +485,10 @@
     }
     function onda(x, y, tipo) { efectos.push({ tipo, x, y, t: 0, dur: tipo === "ok" ? 0.35 : 0.5 }); }
     function celebrar(i) {
-      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", t: 0, dur: 1.8 });
-      if (MOV_REDUCIDO) return;
-      const W = escena.clientWidth, COL = ["#c2843a", "#4ade80", "#38bdf8", "#facc15", "#f87171", "#faf7f2"];
-      for (let k = 0; k < 90; k++) efectos.push({ tipo: "confeti", x: W * (0.2 + Math.random() * 0.6), y: escena.clientHeight * 0.32, vx: (Math.random() - 0.5) * 520, vy: -220 - Math.random() * 380, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: COL[k % COL.length], t: 0, dur: 1.6 + Math.random() * 0.5 });
+      // v3.22: sin confeti. La escena muestra para qué servía la obra; el rótulo sale arriba para no taparla
+      const W = escena.clientWidth, h = $("hud").getBoundingClientRect(), lado = W < 1100 && h.right < W * 0.7;   // móvil apaisado: el panel ocupa la izquierda
+      const x0 = lado ? h.right : 0, y = lado || W >= 700 ? Math.max(lado ? 40 : 76, escena.clientHeight * 0.13) : h.bottom + 34;
+      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", x: (x0 + W) / 2, ancho: W - x0, y, t: 0, dur: 1.8 });
     }
     function calcularAnillos() {
       anillosPantalla = [];
@@ -520,16 +520,12 @@
           ctxE.globalAlpha = 1 - f; ctxE.lineWidth = 4; ctxE.strokeStyle = e.tipo === "ok" ? "#4ade80" : "#fb923c";
           if (e.tipo === "fallo") ctxE.setLineDash([5, 6]);
           ctxE.beginPath(); ctxE.arc(e.x, e.y, r, 0, Math.PI * 2); ctxE.stroke(); ctxE.setLineDash([]);
-        } else if (e.tipo === "confeti") {
-          e.vy += 900 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.r += e.vr * dt;
-          ctxE.globalAlpha = 1 - Math.max(0, (f - 0.7) / 0.3);
-          ctxE.save(); ctxE.translate(e.x, e.y); ctxE.rotate(e.r); ctxE.fillStyle = e.c; ctxE.fillRect(-5, -3, 10, 6); ctxE.restore();
         } else if (e.tipo === "rotulo") {
           ctxE.globalAlpha = f < 0.15 ? f / 0.15 : f > 0.75 ? (1 - f) / 0.25 : 1;
-          const fs = Math.round(Math.min(W / 14, 46));
+          const fs = Math.round(Math.min(e.ancho / 14, 46));
           ctxE.font = "800 " + fs + "px system-ui, sans-serif"; ctxE.textAlign = "center"; ctxE.textBaseline = "middle";
-          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, W / 2, H * 0.42);
-          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, W / 2, H * 0.42);
+          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, e.x, e.y);
+          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, e.x, e.y);
         }
         ctxE.globalAlpha = 1;
         if (e.t >= e.dur) efectos.splice(i, 1);
@@ -1512,7 +1508,8 @@
         }
         refrescar();
       }
-      let ctrlE = null;
+      let ctrlE = null, avE1 = 0;
+      const gotasE1 = crearAgua(46, 0.028); gotasE1.visible = false; g.add(gotasE1);
       function responderE1(i) {
         if (paso !== "altura" || !respE1[i]) return;
         const mal = respE1[i][1];
@@ -1525,7 +1522,7 @@
         if (paso === "altura") ponerReto("El canal pasa a " + ZC + "\u00a0m de altitud y el fondo del valle está a " + ZV + "\u00a0m. ¿Qué altura tendrá la arcada más alta?", respE1, responderE1);
         else ponerReto({ a: "Estira las alturas para ver el relieve: haz pinza en cualquier sitio del perfil y sube la mano.",
           b: "Encuentra dónde quedará el canal en el aire: haz pinza sobre el punto más bajo del valle.",
-          hecho: "Donde el terreno se hunde, el canal necesita arcos." }[paso], []);
+          hecho: "Los arcos sostienen el canal: el agua cruza el valle sin caer al fondo y sigue hacia la ciudad." }[paso], []);
       }
       function construirAltE1() {
         ctrlE = filaRango("Exageración", 1, 25, 0.5, E, (v) => { ponerE(v); if (E >= 10 && paso === "a") pasarB(); }, (v) => "por " + fmt(v, 1), () => paso === "a" || paso === "b");
@@ -1579,7 +1576,12 @@
         move(x, y) { if (ancla) ponerE(ancla.E * Math.exp((ancla.y - y) / 110)); },
         up() { if (!ancla) return; ancla = null; if (paso === "a" && E >= 10) pasarB(); else if (paso === "a") estado("Sigue estirando: con más exageración se ve mejor el valle (al menos ×10).", "status-warn", "e1-a2"); },
         hover(x, y) { if (paso === "altura" || paso === "hecho") return; const p = enPlano(x, y); if (p && Math.abs(p.x) <= ANCHO / 2) { cotaMano = zT(clamp(xm(p.x), 0, L)); refrescar(); } },
-        tick() {}
+        // v3.22 · Final: el agua corre por el canal; fuera del valle va bajo tierra y no se ve
+        tick(dt) {
+          if (paso !== "hecho") return; gotasE1.visible = true; if (!MOV_REDUCIDO) avE1 = (avE1 + dt * 0.05) % 1;
+          for (let i = 0; i < 46; i++) { const x = ((i / 46 + avE1) % 1) * L; situarGota(gotasE1, i, wx(x), (zC(x) - 400) * k * E + 0.09, 0.33 + 0.035 * Math.sin(i * 5)); }
+          gotasE1.instanceMatrix.needsUpdate = true;
+        }
       };
       function abrirMarco() { const alto = Math.max(3.4, 0.35 + (430 - 400) * k * E + 0.6); if (alto === MARCO_E1.alto) return; MARCO_E1.alto = alto; MARCO_E1.cy = alto / 2 - 0.35; if (actual === 0) encuadrar(); }
       function pasarB() { paso = "b"; estado("¡Ahora se ve el relieve! El canal irá casi recto, bajando muy poco. ¿Dónde se hunde el terreno?", "status-ok", "e1-b"); mostrarRetoE1(); }
@@ -1627,6 +1629,12 @@
       const agua = crearAgua(36);
       const pos = Array.from({ length: 36 }, (_, i) => (i / 36) * 2);
       g.add(pIzq, pDer, pilar, a1, a2, c1, c2, agua);
+      // v3.22 · Final: una fuente pública que se llena cuando el agua llega bien
+      const XF = 3.62, fuente = new THREE.Group(); fuente.position.set(XF, 0, 0.1); g.add(fuente);
+      { for (const [w, al, d, x, z] of [[1.0, 0.5, 0.1, 0, 0.4], [1.0, 0.5, 0.1, 0, -0.4], [0.1, 0.5, 0.9, -0.45, 0], [0.1, 0.5, 0.9, 0.45, 0]]) { const m = caja(w, al, d, M.piedra); m.position.set(x, al / 2, z); fuente.add(m); }
+        const cano = caja(0.62, 0.12, 0.3, M.canal); cano.position.set(XF - 0.62, ALTURA_DER + 0.04, 0); g.add(cano); }
+      const lleno = caja(0.82, 1, 0.72, M.aguaM); fuente.add(lleno); lleno.visible = false;
+      const chorro = crearAgua(22, 0.05); chorro.visible = false; g.add(chorro); let tf = 0;
       let h = 2.0, arrastre = null, ctrl = null, faseE2 = "nivelar", respE2 = [];
       function responderE2(i) {
         if (faseE2 !== "pregunta" || !respE2[i]) return;
@@ -1639,7 +1647,7 @@
       function mostrarRetoE2() {
         if (actual !== 1) return;
         if (faseE2 === "pregunta") ponerReto("El canal baja 8 m por cada 100 m. ¿Cuánto bajará el agua en un tramo de 2,5 m?", respE2, responderE2);
-        else ponerReto(faseE2 === "nivelar" ? "Iguala los dos tramos: haz pinza sobre el pilar amarillo y súbelo o bájalo." : "Los dos tramos bajan lo mismo: el agua llega a la ciudad.", []);
+        else ponerReto(faseE2 === "nivelar" ? "Iguala los dos tramos: haz pinza sobre el pilar amarillo y súbelo o bájalo." : "El agua llega a la fuente de la ciudad: la gente ya puede beber y llenar sus cántaros.", []);
       }
       function construirAltE2() {
         ctrl = filaRango("Altura del pilar", 1.2, 4, 0.01, h, (v) => { if (faseE2 === "nivelar") actualizarGeometria(v); }, (v) => fmt(v) + " metros", () => faseE2 === "nivelar");
@@ -1695,7 +1703,13 @@
         // Ganancia 0,5: el pilar sube a media velocidad que la mano, para poder afinar con la pinza
         move(x, y) { if (arrastre) actualizarGeometria(arrastre.h0 + 0.5 * (arrastre.y0 - y) / arrastre.ppm); },
         up() { arrastre = null; },
-        tick(dt) { moverAguaCanal(agua, pos, h, dt); }
+        tick(dt) {
+          moverAguaCanal(agua, pos, h, dt);
+          if (faseE2 !== "hecho") return; tf += dt; chorro.visible = lleno.visible = true;
+          const v = MOV_REDUCIDO ? 0.38 : 0.06 + 0.32 * Math.min(1, tf / 5); lleno.scale.y = v; lleno.position.y = 0.03 + v / 2;
+          for (let i = 0; i < 22; i++) { const s = ((MOV_REDUCIDO ? 0 : tf * 0.9) + i / 22) % 1; situarGota(chorro, i, XF - 0.32 + 0.3 * s, ALTURA_DER + 0.1 - (ALTURA_DER - 0.3) * s * s, 0.04 * Math.sin(i * 7)); }
+          chorro.instanceMatrix.needsUpdate = true;
+        }
       };
     })();
 
@@ -1739,6 +1753,26 @@
       // Italia central (164,4 cm; Giannecchini y Moggi-Cecchi, 2008). Fuentes de la ropa y las herramientas, en docs/matriz-evidencias.md
       const X_PERSONA = DISTANCIA_TRAMO / 2;
       const persona = figura("cantero", g, X_PERSONA, 0.1);
+      // v3.22 · Final: se añaden pilares y arcos iguales a los dos lados, con la misma bajada del canal
+      const MARCO_E3 = { ancho: 7.7, alto: 4.7, cx: 0.6, cy: 1.75 }, tramosE3 = []; let tf = 0, aguaL = null;
+      function prolongar() {
+        const alt = (x) => H_OBJ - 0.08 * x, piso = suelo(21); piso.position.y = -0.06; g.add(piso);
+        for (let n = 1; n <= 3; n++) for (const s of [-1, 1]) {
+          const x = s * (n + 1) * DISTANCIA_TRAMO, t = new THREE.Group(), p = caja(LADO_PILAR, alt(x), LADO_PILAR, M.piedra), a = new THREE.Mesh(geoArcoComun, M.piedra), c = caja(1, 0.18, 0.5, M.canal), xi = x - s * DISTANCIA_TRAMO;
+          p.position.set(x, alt(x) / 2, 0); a.position.set((x + xi) / 2, Math.min(alt(x), alt(xi)) - RADIO_ARCO - GROSOR_ARCO, 0);
+          tramoCanal(c, Math.min(x, xi), alt(Math.min(x, xi)), Math.max(x, xi), alt(Math.max(x, xi))); t.add(p, a, c); t.visible = false; g.add(t); tramosE3.push(t);
+        }
+        monton.visible = false; aguaL = crearAgua(80); g.add(aguaL); prepararSombras(g);
+      }
+      function crecer(dt) {
+        if (!tramosE3.length) prolongar(); tf += dt;
+        const u = MOV_REDUCIDO ? 1 : clamp((tf - 1.5) / 3.5, 0, 1), e = u * u * (3 - 2 * u), n = Math.floor(u * 3.001);
+        tramosE3.forEach((t, i) => (t.visible = Math.floor(i / 2) < n));
+        if (MARCO_E3.ancho !== 7.7 + 6.3 * e) { MARCO_E3.ancho = 7.7 + 6.3 * e; MARCO_E3.cx = 0.6 * (1 - e); MARCO_E3.alto = 4.7 + 0.6 * e; encuadrar(); }
+        agua.visible = false; const lim = (n + 1) * DISTANCIA_TRAMO;
+        for (let i = 0; i < 80; i++) { const x = -lim + (((i / 80 + (MOV_REDUCIDO ? 0 : tf * 0.06)) % 1) * 2 * lim); situarGota(aguaL, i, x, H_OBJ - 0.08 * x + 0.22, ((i * 37) % 7 - 3) * 0.04); }
+        aguaL.instanceMatrix.needsUpdate = true;
+      }
       const PREG_E3 = [
         { reto: "¿Cuántos sillares hacen falta para levantar el pilar?", txt: "Mira las medidas y elige una respuesta.",
           ops: [["8 sillares", null], ["6 sillares", "Con 6 sillares solo llegas a 6 × 0,40 = 2,40 m. Te faltan."], ["10 sillares", "Con 10 sillares llegarías a 10 × 0,40 = 4,00 m: te pasas. Divide 3,20 entre 0,40."]],
@@ -1755,7 +1789,7 @@
       function mostrarRetoE3() {
         if (actual !== 2) return;
         if (faseE3 === "calcular" || faseE3 === "volumen") { respE3 = PREG_E3[qE3].ops; ponerReto(PREG_E3[qE3].reto, respE3, responderE3); }
-        else ponerReto(faseE3 === "construir" ? RETO_CONSTRUIR : "Pilar terminado: ocho sillares, un solo prisma.", []);
+        else ponerReto(faseE3 === "construir" ? RETO_CONSTRUIR : "Pilar a pilar, siempre con la misma medida, el acueducto crece y lleva el agua cada vez más lejos.", []);
         refrescar();
       }
       function responderE3(i) {
@@ -1798,7 +1832,7 @@
         else metricas(["Altura del pilar: 3,20 m", "Altura de un sillar: 0,40 m", "Base de los dos: 0,90 × 0,90 m"]);
       }
       return {
-        nombre: "Construir el pilar", grupo: g, obra: true, marco: { ancho: 7.7, alto: 4.7, cx: 0.6, cy: 1.75 }, fondo: "valle",
+        nombre: "Construir el pilar", grupo: g, obra: true, marco: MARCO_E3, fondo: "valle",
         pistas: ["Para saber cuántos sillares: ¿cuántas veces cabe 0,40 m en 3,20 m? Después coge un sillar del montón con la pinza y suéltalo sobre la marca del pilar.", "El volumen de un prisma es el área de la base por la altura: 0,90 × 0,90 × 3,20. El de un sillar, 0,90 × 0,90 × 0,40; multiplícalo por el número de sillares y compara."],
         agarres() { return faseE3 === "construir" ? [[X_MONTON, 0.8, 0.5]] : []; },
         contexto: { epoca: "Imperio romano · siglos I y II d. C.", titulo: "Piedra sobre piedra",
@@ -1806,11 +1840,11 @@
         nota: "Cada sillar mide 0,90 × 0,90 × 0,40 m. Es un prisma: 6 caras, 12 aristas y 8 vértices.",
         entrar() {
           persona.cargar();
-          etiqueta("sillares", "", () => [X_MONTON, 1.45]);
-          etiqueta("r = 0,80 m", "geo", () => (terminado ? [a1.position.x - 0.42, a1.position.y + RADIO_ARCO * 0.55, 0.3] : null));
-          etiqueta("luz = 1,60 m", "geo", () => (terminado ? [a1.position.x, a1.position.y - 0.3, 0.3] : null));
+          etiqueta("sillares", "", () => (monton.visible ? [X_MONTON, 1.45] : null));
+          etiqueta("r = 0,80 m", "geo", () => (terminado && tf < 1.5 ? [a1.position.x - 0.42, a1.position.y + RADIO_ARCO * 0.55, 0.3] : null));
+          etiqueta("luz = 1,60 m", "geo", () => (terminado && tf < 1.5 ? [a1.position.x, a1.position.y - 0.3, 0.3] : null));
           etiqueta("aquí va el pilar", "", () => (terminado ? null : [0, H_OBJ + 0.45]));
-          etiqueta("prisma: 6 caras · 12 aristas · 8 vértices", "geo abajo", () => (terminado ? [0, -0.25] : null));
+          etiqueta("prisma: 6 caras · 12 aristas · 8 vértices", "geo abajo", () => (terminado && tf < 1.5 ? [0, -0.25] : null));
           etiqueta("cantero de 1,65 m, para comparar", "abajo", () => (terminado || !persona.lista ? null : [X_PERSONA, -0.25]));
           refrescar();
           mostrarRetoE3();
@@ -1832,7 +1866,7 @@
           g.remove(enMano); enMano = null;
           if (sobrePilar) colocar(); else estado("Suelta el sillar encima de la marca del pilar, entre los dos arcos.", "status-warn", "e3-fuera");
         },
-        tick(dt) { if (agua.visible) moverAguaCanal(agua, pos, H_OBJ, dt); }
+        tick(dt) { if (faseE3 === "hecho") crecer(dt); else if (agua.visible) moverAguaCanal(agua, pos, H_OBJ, dt); }
       };
     })();
 
@@ -1877,6 +1911,7 @@
       // canal de ejemplo para la pendiente real (paso b)
       const PEND_REAL = 0.003, LARGO_C = 5.9;
       const canalEj = caja(1, 0.16, 0.4, M.canal); canalEj.visible = false; g.add(canalEj);
+      const gotasE4 = crearAgua(40, 0.05); gotasE4.visible = false; g.add(gotasE4); let avE4 = 0;
       let cunaAlt = 0.0, paso = "a", ang = 0, arrastre = null, Ex = 16, ctrlC = null, ctrlE = null;
 
       const nivelador = figura("nivelador", g, -1.6, -0.45);
@@ -1884,7 +1919,7 @@
         if (actual !== 3) return;
         ponerReto({ a: "Nivela el corobate: haz pinza sobre la cuña de la derecha y súbela poco a poco.",
           b: "Quita la exageración: haz pinza en cualquier sitio y baja la mano hasta ×1.",
-          hecho: "Así de poco bajaba un canal romano." }[paso], []);
+          hecho: "Con una bajada tan pequeña, el agua corre despacio y sin pararse hasta la ciudad." }[paso], []);
       }
       function geom() {
         const yDer = -DESNIVEL + cunaAlt;
@@ -1964,7 +1999,12 @@
           else if (paso === "b") ponerE(arrastre.v0 * Math.exp((arrastre.y0 - y) / 110));
         },
         up() { arrastre = null; },
-        tick() {}
+        // v3.22 · Final: el agua avanza por el canal con su pendiente verdadera
+        tick(dt) {
+          if (paso !== "hecho") return; gotasE4.visible = true; if (!MOV_REDUCIDO) avE4 = (avE4 + dt * 0.07) % 1;
+          for (let i = 0; i < 40; i++) { const s = (i / 40 + avE4) % 1; situarGota(gotasE4, i, -LARGO_C / 2 + s * LARGO_C, 2.4 + LARGO_C * PEND_REAL * (0.5 - s) + 0.19, 0.1 + 0.05 * Math.sin(i * 5)); }
+          gotasE4.instanceMatrix.needsUpdate = true;
+        }
       };
     })();
 
@@ -1998,6 +2038,18 @@
       XS.forEach((x, i) => { const c = caja(1.3, 0.12, 0.5, MAT_F[i]); c.position.set(x, 0.06, Z_FINCA); g.add(c); });
       const N_GOTAS = 64, agua = crearAgua(N_GOTAS, 0.055); g.add(agua);
       const gotas = Array.from({ length: N_GOTAS }, (_, i) => ({ s: (i * 0.137) % 1, boca: i % N_BOCAS }));
+      // v3.22 · Final: una parcela por finca; las plantas brotan cuando el reparto es correcto
+      const N_PL = 10, N_HO = 6, hojas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 10, 6).scale(1, 0.16, 0.36).translate(0.1, 0, 0), new THREE.MeshStandardMaterial({ color: 0x3f8f3a, roughness: 0.7 }), 3 * N_PL * N_HO), aux = new THREE.Object3D(); let tf = 0, creceN = -1;
+      const parcelas = XS.map((x) => { const p = caja(1.5, 0.08, 1.0, TX.mat("tierra", { color: 0x8a5a3a, rugosidad: 1, relieve: 3, rep: 1 })); p.position.set(x, 0.02, Z_FINCA + 0.8); g.add(p); return p; });
+      hojas.visible = false; hojas.frustumCulled = false; g.add(hojas);
+      function crecer(u) {
+        if (u === creceN) return; creceN = u; hojas.visible = u > 0;
+        for (let i = 0; i < 3 * N_PL * N_HO; i++) {
+          const f = Math.floor(i / (N_PL * N_HO)), p = Math.floor(i / N_HO) % N_PL, q = i % N_HO, s = Math.max(0.001, clamp(u * 1.6 - (p % 5) * 0.12, 0, 1)) * (0.9 + 0.2 * Math.sin(p * 4 + f));
+          aux.position.set(XS[f] + ((p % 5) - 2) * 0.28, 0.07 + 0.09 * s, Z_FINCA + 0.58 + Math.floor(p / 5) * 0.42); aux.rotation.set(0, (q / N_HO) * 6.283 + p, 0.75 + (q % 2) * 0.4); aux.scale.setScalar(1.55 * s); aux.updateMatrix(); hojas.setMatrixAt(i, aux.matrix);
+        }
+        hojas.instanceMatrix.needsUpdate = true;
+      }
       const ctrls = [];
       function cuentas() { const c = [0, 0, 0]; dest.forEach((d) => c[d]++); return c; }
       function responderE5(i) {
@@ -2006,7 +2058,6 @@
         if (mal) { estado(mal, "status-error", "e5-mal-" + i); return; }
         faseE5 = "hecho"; hecho = true; mostrarRetoE5(); geom();
         completar(4, "¡Correcto! Con " + N2 + " bocas iguales, A recibe la mitad (" + N2 / 2 + " bocas = 50 %) y B y C, un cuarto cada una (" + N2 / 4 + " bocas = 25 %). Las bocas son iguales: cada heredero recibe tantas como derechos tiene.");
-        abrirPanel("panel-final");
       }
       function cambiar(k) { if (hecho || faseE5 !== "repartir") return; dest[k] = (dest[k] + 1) % 3; geom(); }
       const trio = (a, b, c) => "A:\u00a0" + a + " · B:\u00a0" + b + " · C:\u00a0" + c;   // cada dato, sin partirse en dos líneas
@@ -2014,7 +2065,7 @@
       function mostrarRetoE5() {
         if (actual !== 4) return;
         if (faseE5 === "pregunta") ponerReto("Otra cantonera tiene " + N2 + " bocas iguales y los mismos derechos. ¿Cuántas bocas corresponden a cada finca?", respE5, responderE5);
-        else ponerReto(faseE5 === "repartir" ? "Reparte el agua según los derechos: haz pinza sobre una boca para cambiar su finca." : "Cada finca recibe tantas bocas como derechos tiene.", []);
+        else ponerReto(faseE5 === "repartir" ? "Reparte el agua según los derechos: haz pinza sobre una boca para cambiar su finca." : "El agua, bien repartida, riega las tres fincas: los cultivos crecen y cada una recibe su parte.", faseE5 === "hecho" ? [["Terminar el capítulo →", null]] : [], () => abrirPanel("panel-final"));
       }
       function construirAltE5() {
         ctrls.length = 0;
@@ -2061,7 +2112,7 @@
           etiqueta("acequiero", "", () => (acequiero.lista ? [3.1, 1.95, 0.9] : null));
           etiqueta("cantonera · 8 bocas iguales", "", () => [0, 2.15]);
           etiqueta("agua de la galería", "agua", () => [-2.75, 2.95]);
-          NOMBRES.forEach((n, i) => etiqueta(n + " · " + FRAC[i], "geo abajo", () => [XS[i], -0.1, Z_FINCA + 0.2]));
+          NOMBRES.forEach((n, i) => etiqueta(n + " · " + FRAC[i], "geo abajo", () => [XS[i], -0.1, Z_FINCA + 1.35]));
           XB.forEach((x, k) => { const e = etiqueta("", "agua", () => { e.texto = LETRA[dest[k]]; return [x, 1.15, 0.5]; }); });
           mostrarRetoE5();
           geom(); if (hecho) estado("Reparto conseguido: 4, 2 y 2 bocas (1/2, 1/4 y 1/4).", "status-ok", "e5-ok");
@@ -2076,6 +2127,7 @@
         move() {},
         up() {},
         tick(dt) {
+          if (hecho) { tf += dt; crecer(MOV_REDUCIDO ? 1 : clamp((tf - 0.8) / 3.5, 0, 1)); }
           // cada gota sale por una boca y avanza hacia la acequia de la finca elegida
           for (let i = 0; i < N_GOTAS; i++) {
             const gt = gotas[i];
@@ -2152,7 +2204,7 @@
       if (!disponible(i) || i === actual) return;
       if (etapa) { etapa.grupo.visible = false; etapa.up && etapa.up(); }
       captura = false; agarre = null;
-      actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
+      efectos.length = 0; actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
       limpiarEtiquetas();

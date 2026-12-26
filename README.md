@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.21 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.22 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -40,13 +40,23 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
 
+## Novedades de la v3.22 (26-12-2026): para qué servía cada obra (los cinco capítulos)
+
+- **Todos los finales de etapa muestran ya la utilidad de lo aprendido**, en lugar del confeti. Con el movimiento reducido se ve el resultado sin animación.
+  - *Prehistoria:* el bifaz abre una piel, aparecen más manos en la pared, la vasija guarda grano, el sol ilumina la cámara del dolmen y el sello repite su dibujo.
+  - *Misión Roma:* el agua cruza el valle, llena la fuente, pasa por un acueducto cada vez más largo, corre con la pendiente real y riega las tres fincas.
+  - *Edad Media:* la latitud se lleva a un mapa, los arcos forman una nave, la vidriera ilumina el suelo, la lacería cubre la pared y un barco viaja a Lanzarote.
+  - *Edad Moderna:* la carabela navega, el cuadro queda terminado, los baluartes vigilan los muros, los triángulos forman una cadena y el ingenio da panes de azúcar.
+- **Lo que no se sabe, se dice.** En las manos de la cueva y en las pintaderas, el final recuerda que su función sigue en estudio.
+- **El capítulo termina cuando se quiere** en los cinco: un botón sustituye al panel que se abría solo.
+- **Comprobado** en Chromium sin interfaz: las veinte etapas completas en cinco tamaños de pantalla y otra vez con el movimiento reducido; las acciones principales con el ratón; axe, sin infracciones en dos tamaños. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
+
 ## Novedades de la v3.21 (26-12-2026): para qué servía cada obra (Edad Contemporánea)
 
 - **Al terminar una etapa, la escena muestra para qué sirvió la obra**, en lugar del confeti: el mismo metro en tres lugares, la barquilla que cruza la ría, el barco que ve de noche los destellos, la barra de 1900 repetida dentro de la de 2001 y las casas de El Hierro con luz. Quien tiene activado el movimiento reducido ve el resultado sin animación.
 - **Cada cosa en su sitio.** El barco del faro está en el mar y el Puente de Vizcaya cruza una ría con agua; antes los dos estaban sobre tierra.
 - **Los depósitos de Gorona se entienden mejor.** Un corte de la ladera muestra el agua en el depósito de arriba y en el de abajo, y la tubería por la que sube o baja. El tercer momento del día es de noche.
 - **El capítulo termina cuando se quiere.** El último panel ya no se abre solo: hay un botón para terminar, después de ver el final.
-- **Pendiente:** los finales de los otros cuatro capítulos, que conservan el confeti.
 - **Comprobado** en Chromium sin interfaz: las cinco etapas completas en cinco tamaños de pantalla y sus acciones con el ratón; axe, sin infracciones en dos tamaños. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.20 (26-12-2026): pantalla de obra en Edad Contemporánea

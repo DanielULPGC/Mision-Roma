@@ -441,10 +441,10 @@
     }
     function onda(x, y, tipo) { efectos.push({ tipo, x, y, t: 0, dur: tipo === "ok" ? 0.35 : 0.5 }); }
     function celebrar(i) {
-      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", t: 0, dur: 1.8 });
-      if (MOV_REDUCIDO) return;
-      const W = escena.clientWidth, COL = ["#c2843a", "#4ade80", "#38bdf8", "#facc15", "#f87171", "#faf7f2"];
-      for (let k = 0; k < 90; k++) efectos.push({ tipo: "confeti", x: W * (0.2 + Math.random() * 0.6), y: escena.clientHeight * 0.32, vx: (Math.random() - 0.5) * 520, vy: -220 - Math.random() * 380, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: COL[k % COL.length], t: 0, dur: 1.6 + Math.random() * 0.5 });
+      // v3.22: sin confeti. La escena muestra para qué servía la obra; el rótulo sale arriba para no taparla
+      const W = escena.clientWidth, h = $("hud").getBoundingClientRect(), lado = W < 1100 && h.right < W * 0.7;   // móvil apaisado: el panel ocupa la izquierda
+      const x0 = lado ? h.right : 0, y = lado || W >= 700 ? Math.max(lado ? 40 : 76, escena.clientHeight * 0.13) : h.bottom + 34;
+      efectos.push({ tipo: "rotulo", texto: "¡Etapa " + (i + 1) + " completada!", x: (x0 + W) / 2, ancho: W - x0, y, t: 0, dur: 1.8 });
     }
     function calcularAnillos() {
       anillosPantalla = [];
@@ -476,16 +476,12 @@
           ctxE.globalAlpha = 1 - f; ctxE.lineWidth = 4; ctxE.strokeStyle = e.tipo === "ok" ? "#4ade80" : "#fb923c";
           if (e.tipo === "fallo") ctxE.setLineDash([5, 6]);
           ctxE.beginPath(); ctxE.arc(e.x, e.y, r, 0, Math.PI * 2); ctxE.stroke(); ctxE.setLineDash([]);
-        } else if (e.tipo === "confeti") {
-          e.vy += 900 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.r += e.vr * dt;
-          ctxE.globalAlpha = 1 - Math.max(0, (f - 0.7) / 0.3);
-          ctxE.save(); ctxE.translate(e.x, e.y); ctxE.rotate(e.r); ctxE.fillStyle = e.c; ctxE.fillRect(-5, -3, 10, 6); ctxE.restore();
         } else if (e.tipo === "rotulo") {
           ctxE.globalAlpha = f < 0.15 ? f / 0.15 : f > 0.75 ? (1 - f) / 0.25 : 1;
-          const fs = Math.round(Math.min(W / 14, 46));
+          const fs = Math.round(Math.min(e.ancho / 14, 46));
           ctxE.font = "800 " + fs + "px system-ui, sans-serif"; ctxE.textAlign = "center"; ctxE.textBaseline = "middle";
-          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, W / 2, H * 0.42);
-          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, W / 2, H * 0.42);
+          ctxE.lineWidth = 6; ctxE.strokeStyle = "rgba(28,25,23,.85)"; ctxE.strokeText(e.texto, e.x, e.y);
+          ctxE.fillStyle = "#4ade80"; ctxE.fillText(e.texto, e.x, e.y);
         }
         ctxE.globalAlpha = 1;
         if (e.t >= e.dur) efectos.splice(i, 1);
@@ -1130,7 +1126,7 @@
       function poner(et) {
         tipo = et.fondo || null;
         if (!tipo || !CFG[tipo]) { grupo.visible = false; scene.fog = null; hemi.color.copy(base.hc); hemi.groundColor.copy(base.hg); hemi.intensity = base.hi; luz.color.copy(base.lc); luz.intensity = base.li; return; }
-        const cf = CFG[tipo];
+        const cf = CFG[tipo]; telon.material.color.setHex(0xffffff);
         caja.setFromObject(et.grupo); sueloY = Math.min(0, isFinite(caja.min.y) ? caja.min.y : 0) - 0.004;
         telon.material.map = textura(tipo); telon.material.needsUpdate = true;
         if (tipo === "cenital") { suelo.visible = false; scene.fog = null; }
@@ -1161,7 +1157,15 @@
       }
       // Con la imagen de la cámara visible, el decorado se retira para ver el aula (realidad aumentada)
       function ocultar(v) { oculto = v; grupo.visible = !v && !!tipo; if (v) scene.fog = null; else if (tipo && tipo !== "cenital") { scene.fog = new THREE.Fog(CFG[tipo].niebla, 10, 40); ajustar(); } }
-      return { poner, ajustar, ocultar };
+      // v3.22 · Noche: 0, de día; 1, de noche. Al cambiar de etapa vuelve el día
+      function noche(f) {
+        if (!tipo || !CFG[tipo] || tipo === "cenital") return;
+        const cf = CFG[tipo];
+        telon.material.color.setRGB(1 - 0.86 * f, 1 - 0.82 * f, 1 - 0.7 * f);
+        hemi.intensity = cf.hi * (1 - 0.45 * f); luz.intensity = cf.li * (1 - 0.88 * f); luz.color.setHex(cf.luz).lerp(new THREE.Color(0x9db8ff), f);
+        if (scene.fog) scene.fog.color.setHex(cf.niebla).lerp(new THREE.Color(0x141c2c), f);
+      }
+      return { poner, ajustar, ocultar, noche };
     })();
 
     // Arco de medio punto: intradós de radio r (la luz es el diámetro)
@@ -1454,7 +1458,21 @@
       function mostrarRetoM1() {
         if (actual !== 0) return;
         if (fase === "pregunta") ponerReto("El sol está a 50° de altura. ¿Cuántos grados le faltan para llegar a 90°?", OPC.map((o) => [o[0], o[1] === 40 ? null : "mal"]), (i) => responder(OPC[i][1]));
-        else ponerReto(fase === "medir" ? "Mide la altura del sol: haz pinza sobre el astrolabio y gira la mano hasta que la luz pase por los dos agujeros." : "50° y 40° son ángulos complementarios: suman 90°.", []);
+        else ponerReto(fase === "medir" ? "Mide la altura del sol: haz pinza sobre el astrolabio y gira la mano hasta que la luz pase por los dos agujeros." : "Midiendo el sol se sabe la latitud de un lugar: Toledo está a unos 40° al norte del ecuador.", []);
+      }
+      // v3.22 · Final: la medida se lleva a un mapa. Contorno de la península muy simplificado, el mismo de la etapa 5
+      const cm = document.createElement("canvas"); cm.width = 640; cm.height = 760; const ctxM = cm.getContext("2d"), texM = nitida(new THREE.CanvasTexture(cm));
+      const mapa = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 1.378), new THREE.MeshBasicMaterial({ map: texM, toneMapped: false })); mapa.position.set(1.58, 0.98, 0.3); mapa.visible = false; g.add(mapa);
+      let tf = 0, uMapa = -1;
+      function pintarMapa(u) {
+        if (u === uMapa) return; uMapa = u; mapa.visible = true; const c = ctxM, X = (lo) => 130 + (lo + 10) * 36, Y = (la) => 640 - (la - 35) * 50;
+        TX.pintarFondo(c, "pergamino", 640, 760); c.strokeStyle = "#6b4f22"; c.lineWidth = 6; c.strokeRect(3, 3, 634, 754);
+        c.beginPath(); [[-9.3, 43.1], [-8.0, 43.7], [-5.8, 43.6], [-3.8, 43.5], [-1.8, 43.4], [1.5, 42.6], [3.2, 42.3], [3.2, 41.9], [0.9, 41.0], [-0.3, 39.5], [0.2, 38.8], [-0.9, 37.6], [-2.0, 36.8], [-4.4, 36.7], [-5.6, 36.0], [-6.3, 36.6], [-7.4, 37.2], [-8.9, 37.0], [-8.9, 38.0], [-9.5, 38.7], [-8.7, 40.6], [-8.8, 41.9]].forEach(([lo, la], i) => (i ? c.lineTo(X(lo), Y(la)) : c.moveTo(X(lo), Y(la)))); c.closePath(); c.fillStyle = "#cfa968"; c.fill(); c.lineWidth = 4; c.stroke();
+        c.font = "bold 48px system-ui"; c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = "#3a2a0c";
+        for (const la of [36, 44]) { c.strokeStyle = "rgba(60,42,12,.45)"; c.lineWidth = 2; c.beginPath(); c.moveTo(125, Y(la)); c.lineTo(625, Y(la)); c.stroke(); c.fillText(la + "°", 16, Y(la)); }
+        if (u > 0) { c.strokeStyle = "#9b2d20"; c.lineWidth = 7; c.beginPath(); c.moveTo(140, Y(40)); c.lineTo(140 + 485 * u, Y(40)); c.stroke(); c.fillStyle = "#9b2d20"; c.font = "bold 66px system-ui"; c.fillText("40°", 12, Y(40)); }
+        if (u >= 1) { c.fillStyle = "#1c1917"; c.beginPath(); c.arc(X(-4.02), Y(39.86), 12, 0, 6.283); c.fill(); c.font = "bold 74px Georgia, serif"; c.textAlign = "center"; c.fillText("Toledo", X(-3.9), Y(39.86) + 62); }
+        c.fillStyle = "#3a2a0c"; c.font = "bold 54px Georgia, serif"; c.textAlign = "center"; c.fillText("latitud norte", 340, 708); texM.needsUpdate = true;
       }
       let ang = 15, fase = "medir", arrastre = false, hecho = false, ctrl = null, luz = 0;
       function poner(v) {
@@ -1508,6 +1526,7 @@
         giroMano(d) { if (!arrastre) return; if (d === null) { this._b = ang; return; } poner(this._b - d); },
         up() { arrastre = false; },
         tick(dt) {
+          if (hecho) { tf += dt; pintarMapa(MOV_REDUCIDO ? 1 : Math.round(clamp((tf - 1) / 2, 0, 1) * 40) / 40); }
           luz = clamp(luz + (ang === SOL ? dt : -dt) * 1.5, 0, 0.7);
           const t = SOL * Math.PI / 180, L = DS + R;
           rayo3.scale.x = L; rayo3.rotation.z = t;
@@ -1555,7 +1574,7 @@
         }
       }
       const maestro = figura("maestro", g, 2.12, 0.25);
-      const RETO2 = { romanico: "Románico: traza media circunferencia de A a B. ¿En qué punto de la línea clavarías el compás?", gotico: "Gótico: traza el arco apuntado. Clava el compás en A y en B, con la abertura de toda la luz.", hecho: "A, B y la clave forman un triángulo equilátero." };
+      const RETO2 = { romanico: "Románico: traza media circunferencia de A a B. ¿En qué punto de la línea clavarías el compás?", gotico: "Gótico: traza el arco apuntado. Clava el compás en A y en B, con la abertura de toda la luz.", hecho: "Un arco detrás de otro forman la nave de una iglesia, más alta que con arcos de medio punto." };
       function mostrarRetoM2() { if (actual === 1) ponerReto(RETO2[fase], []); }
       function animar(c, r, a0, a1, alAcabar) { dibujando = { c, r, a0, a1, t: 0, t0: performance.now(), alAcabar }; compas.visible = true; }
       function clavar(px) {
@@ -1593,6 +1612,23 @@
           });
         }
       }
+      // v3.22 · Final: el mismo arco, repetido hacia el fondo, y las nervaduras que los unen
+      const nave = []; let tf = 0;
+      function levantarNave(dt) {
+        if (!nave.length) {
+          const alto = Y + Math.sqrt(3) + 0.12, piso = caja(3.4, 0.06, 7.2, M.suelo); piso.position.set(0, 0.0, -3.5); g.add(piso);
+          for (let k = 1; k <= 5; k++) {
+            const t = new THREE.Group(); t.position.z = -1.25 * k;
+            for (const x of [-1.15, 1.15]) { const j = caja(0.3, Y, 0.5, matPiedra); j.position.set(x, Y / 2, 0); t.add(j); }
+            for (const [c, a0, a1] of [[A, 0, Math.PI / 3], [B, Math.PI, (2 * Math.PI) / 3]]) for (let i = 0; i < 6; i++) { const a = a0 + (a1 - a0) * ((i + 0.5) / 6), d = caja(0.26, (Math.PI / 3 * 2) / 6 - 0.025, 0.45, matDovela); d.position.set(c.x + Math.cos(a) * 2.13, c.y + Math.sin(a) * 2.13, 0); d.rotation.z = a; t.add(d); }
+            const n = caja(0.16, 0.16, 1.25, matPiedra); n.position.set(0, alto + 0.06, 0.62); t.add(n);
+            for (const x of [-1.15, 1.15]) { const v = caja(0.2, 0.16, 1.25, matPiedra); v.position.set(x, Y - 0.08, 0.62); t.add(v); }
+            t.visible = false; g.add(t); nave.push(t);
+          }
+          prepararSombras(g);
+        }
+        tf += dt; nave.forEach((t, i) => (t.visible = MOV_REDUCIDO || tf > 1.5 + i * 0.6));
+      }
       function refrescar() {
         if (actual !== 1) return;
         metricas(["Luz (de A a B): 2 m", fase === "romanico" ? "Arco de medio punto" : "Arco apuntado", "Alto del medio punto: 1 m", "Alto del apuntado: " + (hecho ? fmt(Math.sqrt(3), 2) + " m" : "—")]);
@@ -1628,6 +1664,7 @@
         },
         move() {}, up() {},
         tick(dt) {
+          if (hecho) levantarNave(dt);
           if (!dibujando) return;
           const d = dibujando; d.t = Math.min(1, (performance.now() - d.t0) / (MOV_REDUCIDO ? 300 : 800));
           const a = d.a0 + (d.a1 - d.a0) * d.t, px = d.c.x + Math.cos(a) * d.r, py = d.c.y + Math.sin(a) * d.r;
@@ -1662,7 +1699,7 @@
       let lineaAbr = null;
       const puntaAbr = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8, depthTest: false })); puntaAbr.renderOrder = 8; g.add(puntaAbr);
       const obrera = figura("obrera", g, 2.15, 0.35);
-      const RETO3 = { abrir: "Abre el compás tanto como el radio: haz pinza en su punta azul y llévala hasta la circunferencia.", compas: "Da la vuelta a la circunferencia con esa abertura: haz pinza en el último punto para marcar el siguiente.", color: "Pon vidrio de color al rosetón: haz pinza en cada pétalo.", hecho: "El radio cabe seis veces en la circunferencia." };
+      const RETO3 = { abrir: "Abre el compás tanto como el radio: haz pinza en su punta azul y llévala hasta la circunferencia.", compas: "Da la vuelta a la circunferencia con esa abertura: haz pinza en el último punto para marcar el siguiente.", color: "Pon vidrio de color al rosetón: haz pinza en cada pétalo.", hecho: "Cuando le da el sol, la vidriera llena de luz de colores el interior de la iglesia." };
       function mostrarRetoM3() { if (actual === 2) ponerReto(RETO3[fase], []); }
       function ponerAbertura(v) {
         abertura = clamp(v, 0.2, 1.6); if (Math.abs(abertura - r) <= 0.05) abertura = r;
@@ -1715,6 +1752,23 @@
         else if (hecho) estado(alterna ? "Dos colores alternos: simetría de orden 3 (giros de 120°)." : colores.every((c) => c === colores[0]) ? "Un solo color: simetría de orden 6 (giros de 60°)." : "Prueba a alternar dos colores para obtener simetría de orden 3.", "status-ok", "m3-sim-" + colores.join(""));
         refrescar();
       }
+      // v3.22 · Final: la nave en penumbra y la luz del sol, que atraviesa cada pétalo y cae en el suelo con su color
+      const haces = []; let tf = 0;
+      function iluminar(dt) {
+        if (!haces.length) for (let i = 0; i < 6; i++) {
+          const pts = lente(i), n = pts.length, P = [], I = [], col = [];
+          const suelo3 = (p) => [p.x * 1.25, 0.03, 1.55 - (p.y - C.y) * 0.95];
+          for (const p of pts) { P.push(p.x, p.y, 0.08, ...suelo3(p)); col.push(0.5, 0.5, 0.5, 0.12, 0.12, 0.12); }
+          for (let k = 0; k < n; k++) { const a = 2 * k, b = 2 * ((k + 1) % n); I.push(a, a + 1, b, b, a + 1, b + 1); }
+          const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(I);
+          const op = { transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false };
+          const haz = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, ...op })); haz.renderOrder = 8;
+          const gm = new THREE.ShapeGeometry(new THREE.Shape(pts)), q = gm.attributes.position; for (let k = 0; k < q.count; k++) q.setXYZ(k, ...suelo3({ x: q.getX(k), y: q.getY(k) }));
+          const mancha = new THREE.Mesh(gm, new THREE.MeshBasicMaterial(op)); mancha.renderOrder = 7; mancha.userData.sinSombra = haz.userData.sinSombra = true; g.add(haz, mancha); haces.push([haz, mancha]);
+        }
+        tf += dt; const u = MOV_REDUCIDO ? 1 : clamp((tf - 0.8) / 2.5, 0, 1); DEC.noche(0.55 * u);
+        haces.forEach(([h, m], i) => { const c = VIDRIO[colores[i]]; h.material.color.setHex(c); m.material.color.setHex(c); h.material.opacity = 0.34 * u; m.material.opacity = 0.85 * u; petalos[i].material.emissive.setHex(c).multiplyScalar(0.55 + 0.2 * u); });
+      }
       function refrescar() {
         if (actual !== 2) return;
         metricas(fase === "abrir" ? ["Radio: " + fmt(r, 1) + " m", "Abertura del compás: " + fmt(abertura, 2) + " m", "Clavado en: el centro", "Objetivo: abertura = radio"] : ["Radio: " + fmt(r, 1) + " m", "Puntos marcados: " + Math.min(pasos + 1, 6) + " de 6", "Lado del hexágono = radio", "Pétalos con vidrio: " + colores.filter((c) => c >= 0).length + " de 6"]);
@@ -1746,6 +1800,7 @@
         move(x, y) { if (!arrAbr) return; const p = enPlano(x, y); if (p) ponerAbertura(Math.hypot(p.x - C.x, p.y - C.y)); },
         up() { arrAbr = false; },
         tick(dt) {
+          if (hecho) iluminar(dt);
           if (!anim) return;
           anim.t = Math.min(1, (performance.now() - anim.t0) / (MOV_REDUCIDO ? 250 : 600));
           if (anim.l) { trazos.remove(anim.l); liberar(anim.l); }
@@ -1782,7 +1837,23 @@
       function mostrarRetoM4() {
         if (actual !== 3) return;
         if (faseM4 === "preguntas") ponerReto("¿Cuántos grados has girado el cuadrado " + (qM4 + 1) + " y qué tipo de ángulo es ese giro?", respM4, responderM4);
-        else ponerReto(faseM4 === "girar" ? "Forma cuatro estrellas de ocho puntas: haz pinza sobre cada cuadrado azul y gira la mano como una llave." : "Estrellas y cruces encajan sin huecos: es un teselado.", []);
+        else ponerReto(faseM4 === "girar" ? "Forma cuatro estrellas de ocho puntas: haz pinza sobre cada cuadrado azul y gira la mano como una llave." : "El mismo dibujo se repite sin huecos ni final: así se cubrieron los zócalos de la Alhambra.", []);
+      }
+      // v3.22 · Final: el módulo se repite a los lados y hacia arriba
+      const MARCO_M4 = { ancho: 3.9, alto: 3.8, cy: 1.55 }; let tf = 0, rep = null;
+      function repetir(dt) {
+        if (!rep) {
+          const q = [], o = new THREE.Object3D(); for (let i = -5; i <= 6; i++) for (let j = 0; j <= 2; j++) if (i < 0 || i > 1 || j > 1) q.push([-0.85 + 1.7 * i, 0.7 + 1.7 * j]);
+          const d2 = ([x, y]) => x * x + (y - 1.55) ** 2; q.sort((a, b) => d2(a) - d2(b));
+          const cr = [];                                  // las mismas cruces, entre cada cuatro estrellas
+          for (let i = -5; i <= 6; i++) for (let j = -1; j <= 2; j++) if (!(i === 0 && j <= 1) && !(j === 0 && (i === -1 || i === 1))) cr.push([1.7 * i, 1.55 + 1.7 * j]); cr.sort((a, b) => d2(a) - d2(b));
+          const inst = (geo, mat, l, giro, prof) => { const m = new THREE.InstancedMesh(geo, mat, l.length); l.forEach(([x, y], k) => { o.position.set(x, y, prof); o.rotation.z = giro; o.updateMatrix(); m.setMatrixAt(k, o.matrix); }); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; g.add(m); return m; };
+          const pared = caja(20.2, 5.4, 0.1, fondo.material); pared.position.set(0, 2.5, -0.1); g.add(pared);
+          rep = [inst(geoCuad, matFijo, q, 0, 0), inst(geoCuad, matSuelto, q, Math.PI / 4, 0.04), inst(geoCaja(0.42, 0.13, 0.05), matCruz, cr, 0, 0.0), inst(geoCaja(0.13, 0.42, 0.05), matCruz, cr, 0, 0.0)]; rep.n = [q.length, q.length, cr.length, cr.length];
+        }
+        tf += dt; const u = MOV_REDUCIDO ? 1 : clamp((tf - 1.2) / 3.5, 0, 1), e = u * u * (3 - 2 * u); rep.forEach((m, i) => (m.count = Math.round(rep.n[i] * u)));
+        piezas.forEach((p) => (p.material = matSuelto));
+        if (MARCO_M4.ancho !== 3.9 + 3.6 * e) { MARCO_M4.ancho = 3.9 + 3.6 * e; MARCO_M4.alto = 3.8 + 1.4 * e; MARCO_M4.cy = 1.55 + 0.85 * e; encuadrar(); }
       }
       const tipoAng = (a) => (a < 90 ? "agudo" : a === 90 ? "recto" : a < 180 ? "obtuso" : "llano");
       // Giro realizado por el cuadrado k: diferencia más corta entre su giro final y el inicial
@@ -1823,14 +1894,14 @@
       }
       elegir(0);
       return {
-        nombre: "La lacería de la Alhambra", grupo: g, obra: true, marco: { ancho: 3.9, alto: 3.8, cy: 1.55 }, fondo: "alhambra",
+        nombre: "La lacería de la Alhambra", grupo: g, obra: true, marco: MARCO_M4, fondo: "alhambra",
         pistas: ["Haz pinza sobre un cuadrado azul y gira la mano como si giraras una llave. La estrella sale cuando el azul queda girado 45° (o 135°) respecto al verde.", "Para las preguntas: el giro que has hecho es la diferencia entre el giro final y el inicial de cada cuadrado (lo ves en el panel). Menos de 90° es agudo; 90°, recto; entre 90° y 180°, obtuso."],
         agarres() { return faseM4 === "girar" ? CENT.filter((c, i) => !correcta(piezas[i].userData.ang)).map(([x, y]) => [x + 0.32, y + 0.32, 0.1]) : []; },
         contexto: { epoca: "Reino nazarí de Granada · siglos XIII-XV", titulo: "Estrellas que se repiten",
           texto: "<p>En la <strong>Alhambra</strong> de Granada, los alicatados (mosaicos de piezas de cerámica vidriada) cubren las paredes con <strong>lacerías</strong>: dibujos de líneas que se entrelazan y forman estrellas que se repiten sin fin.</p><p>Muchas de esas estrellas se construyen con <strong>giros</strong>. Por ejemplo, dos cuadrados iguales, uno girado 45° respecto al otro, forman una estrella de ocho puntas (360° : 8 = 45°).</p><p class=\"reto\"><strong>Tu reto:</strong> gira cada cuadrado azul hasta formar las cuatro estrellas de ocho puntas. Cada cuadrado empieza con un giro distinto: al final tendrás que decir cuántos grados has girado cada uno y qué tipo de ángulo es ese giro.</p>" },
         nota: "Patrón simplificado inspirado en los alicatados nazaríes: dos cuadrados iguales, uno girado 45°, forman una estrella de ocho puntas.",
         entrar() {
-          CENT.forEach(([x, y], i) => etiqueta(String(i + 1), "geo", () => [x - 0.62, y + 0.55, 0.2]));
+          CENT.forEach(([x, y], i) => etiqueta(String(i + 1), "geo", () => (hecho ? null : [x - 0.62, y + 0.55, 0.2])));
           mostrarRetoM4();
           if (faseM4 === "girar") estado("Fíjate en cuántos grados giras cada cuadrado: luego te lo preguntaremos.", "status-warn", "m4-ini");
           else if (faseM4 === "preguntas") preguntarM4();
@@ -1855,7 +1926,7 @@
         // Con la cámara: el cuadrado gira lo mismo que la muñeca, como una llave
         giroMano(d) { if (!arrastre) return; if (d === null) { this._b = piezas[sel].userData.ang; return; } girar(sel, this._b - d); },
         up() { arrastre = null; },
-        tick() {}
+        tick(dt) { if (hecho) repetir(dt); }
       };
     })();
 
@@ -1928,7 +1999,22 @@
       function mostrarRetoM5() {
         if (actual !== 4) return;
         if (fase === "distancia") ponerReto("¿Cuántos kilómetros hay, más o menos, de Mallorca a Lanzarote?", respM5, responder);
-        else ponerReto({ rumbo: "Encuentra el rumbo de Mallorca a Lanzarote: haz pinza sobre el mapa y gira la regla.", medir: "Mide la distancia: haz pinza sobre el mapa para dar pasos de 500 km con el compás de puntas.", hecho: "Con la carta, la regla y el compás se conocen el rumbo y la distancia." }[fase], []);
+        else ponerReto({ rumbo: "Encuentra el rumbo de Mallorca a Lanzarote: haz pinza sobre el mapa y gira la regla.", medir: "Mide la distancia: haz pinza sobre el mapa para dar pasos de 500 km con el compás de puntas.", hecho: "El rumbo es la línea recta. El barco bordea la costa, cruza el Estrecho y llega a Lanzarote." }[fase], fase === "hecho" ? [["Terminar el capítulo →", null]] : [], () => abrirPanel("panel-final"));
+      }
+      // v3.22 · Final: el barco hace el viaje por mar. La ruta es orientativa
+      const RUTA = [PALMA, [2.0, 39.1], [0.6, 37.6], [-1.6, 36.3], [-3.6, 36.1], [-5.5, 35.96], [-6.9, 35.5], [-8.4, 34.2], [-10.4, 32.2], [-11.8, 30.4], LANZA].map(P3), curva = new THREE.CatmullRomCurve3(RUTA, false, "centripetal");
+      const estela = Array.from({ length: 34 }, (_, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.018, 12), new THREE.MeshBasicMaterial({ color: 0x1d4ed8, depthTest: false })); m.position.copy(curva.getPointAt((i + 0.5) / 34)); m.position.z = 0.08; m.renderOrder = 9; m.visible = false; g.add(m); return m; });
+      const barco = (() => {
+        const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 256; const c = cv2.getContext("2d"); c.lineJoin = "round"; c.strokeStyle = "#2a1a0c"; c.lineWidth = 7;
+        c.fillStyle = "#7a4a22"; c.beginPath(); c.moveTo(28, 158); c.quadraticCurveTo(52, 222, 92, 222); c.lineTo(172, 222); c.quadraticCurveTo(214, 218, 232, 148); c.quadraticCurveTo(130, 186, 28, 158); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(132, 172); c.lineTo(132, 22); c.stroke();
+        c.fillStyle = "#fbf3dc"; c.beginPath(); c.moveTo(74, 44); c.lineTo(190, 44); c.quadraticCurveTo(216, 92, 190, 142); c.lineTo(74, 142); c.quadraticCurveTo(98, 92, 74, 44); c.closePath(); c.fill(); c.stroke();
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.52), new THREE.MeshBasicMaterial({ map: nitida(new THREE.CanvasTexture(cv2)), transparent: true, depthTest: false, toneMapped: false })); m.renderOrder = 11; m.visible = false; g.add(m); return m;
+      })();
+      let tf = 0;
+      function navegar(dt) {
+        tf += dt; const u = MOV_REDUCIDO ? 1 : clamp((tf - 1) / 6, 0, 1), p = curva.getPointAt(u); puntas.visible = false; barco.visible = true;
+        barco.position.set(p.x, p.y + 0.12, 0.2); barco.scale.x = -1; barco.rotation.z = u < 1 ? 0.07 * Math.sin(tf * 3) : 0; estela.forEach((m, i) => (m.visible = (i + 0.5) / 34 < u));
       }
       let respM5 = [];
       function darPaso() {
@@ -1980,7 +2066,6 @@
         if (mal) { estado(mal, "status-error", "m5-mal-" + i); return; }
         hecho = true; fase = "hecho"; mostrarRetoM5();
         completar(4, "¡Bien calculado! " + N_PASOS + " pasos de 500 km son " + N_PASOS * 500 + " km, pero el último se pasa un poco: hay unos " + Math.round(distKm / 100) * 100 + " km. Así estimaban las distancias los marinos con la carta y el compás.");
-        abrirPanel("panel-final");
       }
       function refrescar() {
         if (actual !== 4) return;
@@ -2011,7 +2096,7 @@
         },
         move(x, y) { if (!arrastre) return; const p = enPlano(x, y); if (p) poner(THREE.MathUtils.radToDeg(Math.atan2(p.x - pMallorca.x, p.y - pMallorca.y))); },
         up() { arrastre = false; },
-        tick() {}
+        tick(dt) { if (hecho) navegar(dt); }
       };
     })();
 
@@ -2078,7 +2163,7 @@
       if (!disponible(i) || i === actual) return;
       if (etapa) { etapa.grupo.visible = false; etapa.up && etapa.up(); }
       captura = false; agarre = null;
-      actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
+      efectos.length = 0; actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
       montarObra(!!etapa.obra);
