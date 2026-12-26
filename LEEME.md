@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.29 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.30 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,15 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.30 (26-12-2026): pinza con la cámara
+
+- **La pinza se reconoce mejor.** La separación entre el pulgar y el índice se mide ahora en la imagen. Desde la v3.12 se usaban las coordenadas 3D del detector, que a menudo separan las yemas cuando se tocan. Con 150 fotografías reales de dedos juntos, el cálculo anterior reconocía el 25 % y el nuevo, el 96 % (`docs/registro-decisiones.md`).
+- **No se suelta sola.** Una imagen dudosa, o perder la mano menos de medio segundo, ya no suelta la pieza. Un botón no se pulsa dos veces si la pinza tiembla.
+- **Más fácil acertar.** El círculo está en el punto exacto que agarra y se encoge al juntar los dedos. Si la pinza se cierra un poco fuera de un anillo azul, o un poco antes de llegar, también agarra.
+- **Comprobar cámara y manos.** La prueba dura 12 segundos, cuenta las pinzas y muestra la separación mínima y máxima. Si la tarjeta gráfica da problemas, `?manos=cpu` en la dirección la evita.
+- **Portulano.** El anillo inicial de la regla quedaba fuera del mapa y no se podía agarrar.
+- **Comprobado** en Chromium sin interfaz, con fotografías de manos reales y con manos simuladas. **Sin comprobar:** la cámara con manos en directo y los equipos del aula. Un puño cerrado puede contar como pinza.
 
 ## Novedades de la v3.29 (26-12-2026): inicio, mapa de Canarias y enunciado de las velas
 
