@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.25 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.26 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,15 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.26 (26-12-2026): la veta de la madera
+
+- **Madera más fiel.** La textura anterior parecía formada por ondas. Ahora tiene anillos de anchura irregular y fibras finas, y la veta corre a lo largo de cada tabla, viga o mástil. Se nota sobre todo en las ruedas del ingenio, el casco de la carabela y el corobate.
+- **Suelos de tablas.** Los suelos de madera del puerto y del taller se ven como tablas con sus juntas.
+- **Cuaderno de la carabela.** Al terminar la etapa, el cuaderno muestra las dos áreas en lugar de seguir pidiendo que se calculen.
+- **Avisos al día.** Se retiran tres avisos ya resueltos: la fecha de la Heredad de Aguas de Arucas y Firgas y, en dos lugares, el cotejo de los códigos curriculares con el BOC.
+- **Alcance.** La veta es un dibujo generado en el navegador: no representa una especie concreta ni reconstruye cómo se ensamblaban las ruedas de un ingenio. No cambia ninguna actividad.
+- **Comprobado** en Chromium sin interfaz, a 1024 × 768: doce etapas de los cinco capítulos, sin errores de página, y la etapa de la carabela completa. **Sin comprobar:** la fluidez en los equipos del aula.
 
 ## Novedades de la v3.25 (26-12-2026): predecir antes de actuar
 
@@ -402,7 +411,7 @@ Todas las etapas se pueden hacer de tres formas:
 - UNESCO, «Old Town of Segovia and its Aqueduct», inscrito en 1985: https://whc.unesco.org/en/list/311
 - Real Academia Española, *Tesoro de los diccionarios históricos de la lengua española*, entrada «cantonera»: https://www.rae.es/tdhle/cantonera
 - Las fuentes de los capítulos de la Edad Moderna y de la Edad Contemporánea figuran en el panel «Saber más» de cada etapa y en [`docs/matriz-evidencias.md`](docs/matriz-evidencias.md).
-- Heredad de Aguas de Arucas y Firgas. Se cita sin fecha porque solo se ha consultado una fuente secundaria; conviene contrastarla con la bibliografía del Archivo Histórico Provincial o de la propia Heredad.
+- Heredad de Aguas de Arucas y Firgas. La propia Heredad sitúa su fundación en 1505, según Alemán Ruiz et al. (2017); no se ha localizado el documento fundacional. Las fuentes están en [`docs/matriz-evidencias.md`](docs/matriz-evidencias.md).
 
 ### Encaje curricular (Decreto 211/2022, Canarias)
 
@@ -411,7 +420,7 @@ La matriz completa está en [`docs/alineacion-curricular.md`](docs/alineacion-cu
 - **Conocimiento del Medio:** el currículo canario sitúa la Prehistoria y la Edad Antigua en el **segundo ciclo** (saberes III.2.3-2.5). En el tercer ciclo están la Edad Media, la Moderna y la Contemporánea, y la sociedad indígena canaria (III.2.1; criterio 7.2).
   - En 5.º y 6.º, la pintadera y el capítulo de la Edad Media encajan de lleno.
   - Las demás etapas de la Prehistoria y de Roma sirven para activar conocimientos previos y dar contexto a la geometría. También pueden usarse en 3.º y 4.º.
-- Los códigos proceden del Anexo 2 que publica la Consejería; conviene cotejarlos con el texto del BOC.
+- Los códigos se cotejaron con el texto oficial del BOC n.º 231, de 23 de noviembre de 2022 (29-10-2026).
 
 ### Documentación del protocolo ARQ-3D-01 (adopción parcial)
 - [`docs/matriz-evidencias.md`](docs/matriz-evidencias.md): qué está documentado, qué es interpretación y qué es modelo didáctico.
@@ -512,5 +521,5 @@ Su uso con menores debe valorarse con el delegado o la delegada de protección d
 - Prueba de la pinza real con alumnado y en las tabletas del aula.
 - Revisión de Safari para iPad.
 - Comprobar en las tabletas del aula si salta el modo ligero automático; si va lenta, usar `?calidad=ligera`.
-- Cotejar la matriz curricular con el texto oficial del BOC y concretar la situación de aprendizaje.
+- Concretar la situación de aprendizaje.
 - Revisión humana de los contenidos.

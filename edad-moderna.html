@@ -583,7 +583,25 @@
         granito: () => { const n = fbm(11, 8, 5), m = fbm(29, 32, 3), az = prng(5); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = 150 + (k - 0.5) * 70 + (s - 0.5) * 40 + (p > 0.985 ? -70 : p < 0.02 ? 45 : 0); return [g + 6, g + 2, g - 6, 0.35 + k * 0.4 + (s - 0.5) * 0.3]; }; },
         caliza: () => { const n = fbm(41, 4, 6), m = fbm(7, 24, 3); return (u, v) => { const k = n(u, v), s = m(u, v); return [205 + (k - 0.5) * 40, 196 + (k - 0.5) * 38, 172 + (k - 0.5) * 30 - s * 10, 0.4 + k * 0.45 + s * 0.15]; }; },
         tierra: () => { const n = fbm(3, 6, 6), m = fbm(17, 40, 2), az = prng(9); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = (k - 0.5) * 60; let c = [128 + g, 102 + g * 0.9, 72 + g * 0.7]; if (p > 0.993) c = [175, 165, 150]; return [c[0] - s * 18, c[1] - s * 16, c[2] - s * 12, k * 0.7 + s * 0.3 + (p > 0.993 ? 0.3 : 0)]; }; },
-        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 16 + n(u, v) * 2.2) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(130, 152, w) - k * 25, mezcla(85, 99, w) - k * 18, mezcla(46, 55, w) - k * 12, w * 0.6 + k * 0.4]; }; },
+        // v3.26 · Madera aserrada: anillos de anchura irregular, con el borde oscuro bien marcado, y fibras finas a lo largo de la pieza (eje v)
+        madera: () => {
+          const ondas = fbm(23, 2, 3), claros = fbm(61, 3, 3), hilo = capa(128, 77);
+          const fibra = (u, v) => mezcla(hilo(u * 128, v * 5), hilo(u * 128, v * 5 - 5), v);
+          return (u, v) => {
+            const a = (u * 20 + ondas(u, v) * 3) % 1, anillo = a < 0.86 ? (a / 0.86) ** 3 : (1 - a) / 0.14;
+            const k = claros(u, v) - 0.5, h = fibra(u, v) - 0.5, l = 1 - anillo * 0.17 + k * 0.2 + h * 0.2;
+            return [138 * l, 90 * l * (1 - anillo * 0.05), 50 * l * (1 - anillo * 0.1), 0.62 - anillo * 0.22 + h * 0.4];
+          };
+        },
+        // Suelo de tablas: ocho por losa de textura, cada una con su tono y su trozo de veta, y juntas oscuras
+        entablado: () => {
+          const veta = recetas.madera(), tono = prng(83), tablas = Array.from({ length: 8 }, () => [0.9 + tono() * 0.2, tono()]);
+          return (u, v) => {
+            const i = Math.floor(u * 8) % 8, e = (u * 8) % 1, [t, s] = tablas[i], junta = e < 0.03 || e > 0.97;
+            const c = veta((e * 0.3 + s) % 1, (v + s) % 1), l = junta ? 0.45 : t;
+            return [c[0] * l, c[1] * l, c[2] * l, junta ? 0 : c[3]];
+          };
+        },
         barro: () => { const n = fbm(13, 6, 5), az = prng(21); return (u, v) => { const k = n(u, v), p = az(); return [168 + (k - 0.5) * 50, 110 + (k - 0.5) * 36, 72 + (k - 0.5) * 26, 0.5 + (k - 0.5) * 0.6 - (p > 0.99 ? 0.35 : 0)]; }; },
         silex: () => { const n = fbm(31, 3, 6), m = fbm(77, 10, 3); return (u, v) => { const k = n(u, v), s = m(u, v), b = Math.abs(Math.sin((k * 9 + s * 2) * Math.PI)); return [118 + b * 38 + (s - 0.5) * 30, 112 + b * 34 + (s - 0.5) * 26, 100 + b * 28 + (s - 0.5) * 20, b * 0.6 + s * 0.4]; }; },
         laton: () => { const n = fbm(5, 64, 2), m = fbm(91, 4, 4); return (u, v) => { const k = n(u * 0.05, v), s = m(u, v); return [196 + (k - 0.5) * 40 - s * 30, 152 + (k - 0.5) * 30 - s * 26, 70 + (k - 0.5) * 18 - s * 14, k * 0.5 + s * 0.2]; }; },
@@ -602,6 +620,8 @@
         for (const x of [map, bump]) { x.repeat.set(rep, rep); x.needsUpdate = true; }
         const Cls = o.fisico ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
         const m = new Cls({ map, bumpMap: bump, bumpScale: o.relieve ?? 2, color: o.color ?? 0xffffff, roughness: o.rugosidad ?? 0.85, metalness: o.metal ?? 0, ...(o.extra || {}) });
+        if (o.giro) map.rotation = bump.rotation = o.giro;
+        m.userData.veta = nombre === "madera";
         return m;
       }
       // Fondo procedural para lienzos 2D (paredes, mapas, sellos): dibuja la textura sobre un contexto existente
@@ -639,7 +659,20 @@
       g.translate(0, 0, -(d - 2 * b) / 2);
       return g;
     }
-    const caja = (w, h, d, mat) => new THREE.Mesh(geoCaja(w, h, d), mat);
+    // v3.26 · La veta corre a lo largo de cada tabla. Se recalculan las coordenadas de la textura según el lado más largo
+    let nTabla = 0;
+    function vetear(geo, w, h, d) {
+      const lados = [w, h, d], largo = lados.indexOf(Math.max(w, h, d)), salto = (nTabla++ * 0.37) % 1;
+      const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv;
+      for (let i = 0; i < P.count; i++) {
+        const p = [P.getX(i), P.getY(i), P.getZ(i)], n = [N.getX(i), N.getY(i), N.getZ(i)].map(Math.abs);
+        const cara = n.indexOf(Math.max(...n)), resto = [0, 1, 2].filter((e) => e !== cara), testa = cara === largo;
+        const v = testa ? resto[1] : largo, u = resto.find((e) => e !== v);
+        U.setXY(i, p[u] * 0.8 + salto, p[v] * 0.4 + salto);
+      }
+      return geo;
+    }
+    const caja = (w, h, d, mat) => new THREE.Mesh(mat.userData.veta ? vetear(geoCaja(w, h, d), w, h, d) : geoCaja(w, h, d), mat);
     // Trazos: tubos con grosor real en lugar de líneas de 1 píxel
     const matTrazo = new WeakMap();
     function aMalla(mat) {
@@ -1081,12 +1114,12 @@
         obra: { niebla: 0xd8d0bf, cielo: 0xe6eef4, suelo: 0x7a6a48, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "caliza", tc: 0xd8ccb4 },
         nave: { zb: 8, alto: 1.25, niebla: 0x4a4240, cielo: 0xd8d0e0, suelo: 0x4a4038, hi: 0.5, luz: 0xffe6c4, li: 2.3, tx: "caliza", tc: 0x9a8c7c },
         alhambra: { zb: 10, alto: 0.95, niebla: 0xe6d9c0, cielo: 0xeef0f2, suelo: 0x8a7458, hi: 0.62, luz: 0xfff0dc, li: 2.4, tx: "estuco", tc: 0xe2d2b6 },
-        puerto: { niebla: 0xcfd6d6, cielo: 0xe6eef4, suelo: 0x6a6a5a, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "madera", tc: 0xc8b090 },
-        gomera: { niebla: 0xd8dcd8, cielo: 0xe6eef4, suelo: 0x6a5a48, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "madera", tc: 0xc8b090 },
+        puerto: { niebla: 0xcfd6d6, cielo: 0xe6eef4, suelo: 0x6a6a5a, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "entablado", tc: 0xc8b090 },
+        gomera: { niebla: 0xd8dcd8, cielo: 0xe6eef4, suelo: 0x6a5a48, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "entablado", tc: 0xc8b090 },
         florencia: { niebla: 0xe4dac4, cielo: 0xeef0f2, suelo: 0x8a7458, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "estuco", tc: 0xe0d0b4 },
         andes: { niebla: 0xd8d6c4, cielo: 0xe6eef4, suelo: 0x6f7048, hi: 0.6, luz: 0xfff2e0, li: 2.4, tx: "tierra", tc: 0xc4c098 },
         canaveral: { niebla: 0xd9d4bc, cielo: 0xe6eef4, suelo: 0x6a6a40, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "tierra", tc: 0xc8b890 },
-        taller: { zb: 8, alto: 1.2, niebla: 0x6a5440, cielo: 0xe0d4c0, suelo: 0x5a4632, hi: 0.55, luz: 0xffe8c8, li: 2.3, tx: "madera", tc: 0xc8a882 },
+        taller: { zb: 8, alto: 1.2, niebla: 0x6a5440, cielo: 0xe0d4c0, suelo: 0x5a4632, hi: 0.55, luz: 0xffe8c8, li: 2.3, tx: "entablado", tc: 0xc8a882 },
         ria: { niebla: 0xcfd2cc, cielo: 0xe2e8ec, suelo: 0x6a6a5a, hi: 0.6, luz: 0xfff0dc, li: 2.3, tx: "tierra", tc: 0xb8b09a },
         maspalomas: { niebla: 0xe8dcc0, cielo: 0xe8f0f4, suelo: 0xa08a60, hi: 0.62, luz: 0xfff2e0, li: 2.5, tx: "tierra", tc: 0xf0dcae },
         ciudad_moderna: { niebla: 0xd8dcd8, cielo: 0xe6eef4, suelo: 0x6a6a5a, hi: 0.6, luz: 0xfff0dc, li: 2.4, tx: "estuco", tc: 0xd8d4cc },
@@ -1427,7 +1460,7 @@
         s.moveTo(-2.5, 1.05); s.lineTo(2.3, 1.05); s.quadraticCurveTo(2.25, 0.45, 1.6, 0.18); s.lineTo(-1.6, 0.18); s.quadraticCurveTo(-2.35, 0.3, -2.5, 1.05);
         const geo = new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 2, curveSegments: 24 });
         geo.translate(0, 0, -0.45);
-        const m = new THREE.Mesh(geo, TX.mat("madera", { color: 0xe2b68a, rugosidad: 0.8, relieve: 0.8, rep: 0.35 })); return m;
+        const m = new THREE.Mesh(geo, TX.mat("madera", { color: 0xe2b68a, rugosidad: 0.8, relieve: 0.8, rep: 0.35, giro: Math.PI / 2 })); return m;
       })();
       const popa = caja(1.0, 0.45, 0.9, TX.mat("madera", { color: 0xc99866, rugosidad: 0.8, relieve: 1 })); popa.position.set(-1.9, 1.28, 0);
       const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.75, 16), TX.mat("madera", { color: 0xc08e5e, rugosidad: 0.7 })); mastil.position.set(XM, 1.05 + 1.375, 0.2);
@@ -1482,7 +1515,7 @@
         const op = PREG_N1[qN1].ops[i]; if (!op) return;
         if (op[1]) { estado(op[1], "status-error", "n1-mal-" + qN1 + "-" + i); return; }
         if (qN1 < 2) { const bien = PREG_N1[qN1].bien; qN1++; mostrarRetoN1(); estado(bien, "status-ok", "n1-q" + qN1); return; }
-        hecho = true; fase = "hecho"; mostrarRetoN1();
+        hecho = true; fase = "hecho"; mostrarRetoN1(); refrescar();
         completar(0, "¡Correcto! 56 : 28 = 2: la vela rectangular tiene el doble de tela, porque el triángulo es la mitad del rectángulo con la misma base y altura. Con más tela, la vela redonda aprovecha mejor el viento que sopla por detrás.");
       }
       function construirAltN1() {
@@ -1490,7 +1523,7 @@
       }
       function refrescar() {
         if (actual !== 0) return;
-        metricas(["Base de la vela: 8 m", "Altura de la vela: 7 m", "Vela " + (t === 0 ? "triangular (latina)" : t === B ? "rectangular («redonda»)" : "cambiando…"), "Las áreas: ¡calcúlalas tú!"]);
+        metricas(["Base de la vela: 8 m", "Altura de la vela: 7 m", "Vela " + (t === 0 ? "triangular (latina)" : t === B ? "rectangular («redonda»)" : "cambiando…"), hecho ? "Áreas: 28 m² y 56 m²" : "Las áreas: ¡calcúlalas tú!"]);
       }
       // v3.22 · Final: el barco sale a la mar con la vela hinchada
       let nave = null, mar = null, tf = 0;
@@ -2012,7 +2045,9 @@
       // Rueda hidráulica de paletas
       const RX = -1.75, RY = 1.62, RR = 1.36;   // v3.19: la rueda hidráulica es mayor que la dentada, para que se vean las dos
       const rueda = new THREE.Group(); rueda.position.set(RX, RY, -0.35);
-      rueda.add(new THREE.Mesh(new THREE.TorusGeometry(RR, 0.06, 10, 48), matMadera));
+      const aro = new THREE.TorusGeometry(RR, 0.06, 10, 48), uvAro = aro.attributes.uv;
+      for (let i = 0; i < uvAro.count; i++) uvAro.setXY(i, uvAro.getY(i), uvAro.getX(i) * 4);   // la veta sigue el aro
+      rueda.add(new THREE.Mesh(aro, matMadera));
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, rayoR = caja(RR, 0.06, 0.06, matMadera); rayoR.position.set(Math.cos(a) * RR / 2, Math.sin(a) * RR / 2, 0); rayoR.rotation.z = a; rueda.add(rayoR); const pal = caja(0.34, 0.08, 0.5, matMadera); pal.position.set(Math.cos(a) * RR, Math.sin(a) * RR, 0); pal.rotation.z = a; rueda.add(pal); }
       g.add(rueda);
       // Acequia elevada y compuerta

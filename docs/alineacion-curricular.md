@@ -6,7 +6,7 @@ Marco: Decreto 211/2022, de 10 de noviembre, por el que se establece la ordenaci
 - Conocimiento del Medio Natural, Social y Cultural: `anexo_2__curriculo-conocimiento_medio.pdf`, carpeta `borrador_curriculo_2023`.
 - Matemáticas: `curriculo-educacion-PRIMARIA_Matematicas.pdf`, carpeta `borrador_curriculo_2022`.
 
-La Consejería los presenta como el Anexo 2 del decreto, pero los nombres de las carpetas dicen «borrador». Antes de usar esta matriz en una programación o en un documento institucional, conviene cotejar cada código con el texto oficial del BOC.
+La Consejería los presenta como el Anexo 2 del decreto, pero los nombres de las carpetas dicen «borrador». Por eso se cotejaron con el texto oficial.
 
 **Cotejo con el BOC (29-10-2026).** Todos los códigos de esta matriz se han cotejado con el texto oficial: BOC n.º 231, de 23 de noviembre de 2022, anuncio 3533, pp. 45514-45859. Existen todos y corresponden al ciclo indicado. Confirma también el reparto por ciclos de la competencia específica 7 de Conocimiento del Medio: desde la Prehistoria hasta la Edad Antigua en el segundo ciclo y desde la Edad Media hasta la actualidad en el tercero. Algunas etiquetas de la matriz son aplicaciones didácticas del saber y no su texto literal:
 - «ángulos complementarios» dentro de II.2.10;
