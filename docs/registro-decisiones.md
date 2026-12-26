@@ -73,3 +73,9 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.14 | La pinza no atraviesa los paneles y desplaza sus textos | Con la cámara no se podía leer un texto largo sin tocar la pantalla, y la escena se movía detrás | Botones «subir» y «bajar» |
 | 3.14 | Retirar los resultados de `docs/alineacion-curricular.md` y remitir a la «Máquina del tiempo» | Indicación de la usuaria: el documento es público y daba las soluciones que el área docente publica cifradas | Mantener los valores en la columna de evidencias |
 | 3.14 | Conservar el foco del teclado al rehacer los controles | Se perdía hasta 13 veces en una etapa (cantonera) | Obligar a recorrer de nuevo la página |
+| 3.15 | El encuadre incluye las tablillas de respuesta visibles | El panel tapaba una respuesta en Roma E2 y E3 | Mover a mano cada tablilla: volvería a fallar con otra pantalla |
+| 3.15 | El rótulo del giro del dolmen muestra los grados solo después de acertarlos | Coherencia con la decisión 3.11 (sin respuestas a la vista) | Quitar el rótulo |
+| 3.15 | «Haz pinza» solo con la cámara; «pulsa» y «arrastra» en los demás modos | La instrucción debe describir la acción real | Escribir cada texto dos veces |
+| 3.15 | Diseño nuevo solo en Roma E3, como piloto | Valorarlo con el alumnado antes de extenderlo | Rediseñar las 25 etapas a la vez |
+| 3.15 | En el piloto, respuestas en botones junto a la pregunta, sin tablillas en la escena | Pregunta y respuestas juntas, legibles en el móvil; la construcción sigue haciéndose con las manos | Mantener las dos formas a la vez (duplicadas) |
+| 3.15 | Figura de 1,65 m junto al pilar, rotulada «para comparar» | Da escala; la estatura es supuesta | Presentarla como estatura romana media, sin fuente |
