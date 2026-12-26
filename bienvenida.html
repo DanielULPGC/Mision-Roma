@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bienvenida · Las manos que construyeron la historia</title>
+  <meta name="author" content="Daniel Becerra Romero, Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez">
   <meta name="description" content="Deja tu mano en la pared de la cueva y empieza tu pasaporte del aprendiz: cinco edades de la historia que se construyen con las manos.">
   <!--
     Bienvenida · proyecto «Las manos que construyeron la historia» (v3.9)
@@ -142,10 +143,74 @@
     .valora label{font-size:.84rem;font-weight:700;display:block;margin-top:2px}
     .peligro{border-color:#f87171!important;color:#fecaca!important}
     .peligro.confirmar{background:#7f1d1d!important;color:#fff!important}
+    /* ---------- v3.29 · El mismo lenguaje visual de las etapas: barra granate, fichas de papel y botones de papel ---------- */
+    :root{--granate:#6b1f17;--barra:54px}
+    body{background:#e9dfcc;color:var(--tinta)}
+    button,.boton{background:var(--papel);color:var(--tinta);border-color:#8a7350;border-radius:10px}
+    .principal{background:var(--granate);color:var(--papel);border-color:var(--granate)}
+    :is(a,button,.boton,input,textarea):focus-visible{outline:3px solid #0369a1;outline-offset:3px}
+    #barra{position:sticky;top:0;z-index:5;min-height:var(--barra);background:var(--granate);color:var(--papel);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:7px 16px}
+    #barra p{margin:0;font-family:var(--serif);font-weight:700;font-size:1.2rem}
+    #barra nav{display:flex;gap:6px}
+    #barra a{font-size:.86rem;font-weight:700;text-decoration:none;color:var(--papel);border:1px solid rgba(246,239,225,.55);border-radius:10px;padding:7px 12px}
+    #barra a[aria-current]{background:var(--papel);color:var(--granate)}
+    #barra a:focus-visible{outline-color:#7dd3fc}
+    #cueva{min-height:calc(100vh - var(--barra));min-height:calc(100svh - var(--barra));scroll-margin-top:var(--barra)}
+    #pasaporte{scroll-margin-top:var(--barra)}
+    .ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .rotulo{left:14px;top:14px;max-width:min(430px,calc(100% - 28px));padding:14px 18px}
+    .antetitulo{color:#7c4a1e;letter-spacing:.08em}
+    h1{font-size:clamp(1.45rem,3.4vw,2.1rem);line-height:1.12;color:var(--granate);text-shadow:none}
+    .rotulo p{font-size:1rem;margin:8px 0 0;text-shadow:none} .rotulo .antetitulo{font-size:.74rem;margin:0 0 4px}
+    #indicacion{color:var(--texto)}
+    #panel-cueva{width:min(1000px,calc(100% - 28px));background:none;border:0;border-radius:0;box-shadow:none;padding:0;bottom:14px}
+    #panel-cueva .ficha{padding:12px 18px} #panel-cueva .botones{justify-content:center;margin-top:10px}
+    #mensaje-cueva{margin:0!important;font-family:var(--serif);font-weight:700;font-size:1.3rem;line-height:1.3}
+    #mensaje-cueva strong{color:var(--granate)}
+    #progreso-soplo{background:#d9d2c3} #progreso-soplo span{background:var(--granate)}
+    .fuente,.tapa .fuente{opacity:1;font-size:.8rem;color:#55463a}
+    #pasaporte{background:linear-gradient(#cfe3ec 0%,#e9dfcc 45%,#cdb48e 100%);padding-top:28px}
+    .presenta{padding:16px 20px;margin:0 0 20px} #pasaporte h2{color:var(--granate);font-size:clamp(1.5rem,3.6vw,2.1rem)} .intro{margin:0;max-width:60em;font-size:1rem;opacity:1} .intro a{color:var(--granate);font-weight:700}
+    .pagina,.tapa{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;box-shadow:0 3px 14px rgba(40,25,10,.35);padding:18px 20px}
+    .pagina h3{color:var(--granate)} .edad{color:#7c4a1e} .fecha{opacity:1;color:#55463a} .numero{color:var(--granate);opacity:.28}
+    .hueco{color:#55463a;border-color:#8a7350} .idea{border-top-color:#b79a6b}
+    .opciones button{background:#d9d2c3;border:2px solid #6b6254;border-radius:6px}
+    .opciones button[aria-pressed="true"]{background:var(--granate);color:var(--papel);border-color:var(--granate)}
+    .pagina .boton{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .pagina .boton.principal{background:var(--granate);color:var(--papel);border-color:var(--granate)}
+    .descubierto{background:#dfe8d8;border-left-color:#14532d} .registro{background:var(--papel-2)} .valora{border-color:#b79a6b} .valora textarea{background:#fffaf0;border-color:#6b6254}
+    .tapa{background:var(--granate);color:var(--papel);border-color:var(--granate)} .tapa .fuente{color:#f0dfc6}
+    .tapa .marca div{border-radius:6px;border-color:rgba(246,239,225,.55);color:var(--papel)}
+    .tapa input[type=text]{background:var(--papel);color:var(--tinta);border-color:var(--papel);border-radius:6px}
+    .tapa input[type=text]:focus-visible,.tapa button:focus-visible{outline-color:#7dd3fc}
+    .tapa button{background:var(--papel);color:var(--granate);border-color:var(--papel)} .tapa .secundario{background:transparent;color:var(--papel);border-color:rgba(246,239,225,.6)}
+    #completo{color:var(--granate);font-weight:700}
+    footer{background:var(--papel-2);border-top:1px solid #b79a6b} footer a:not(.boton){color:var(--granate)} footer .botones{display:flex;flex-wrap:wrap;gap:8px}
+    .peligro{border-color:#991b1b!important;color:#991b1b!important} .peligro.confirmar{background:#991b1b!important}
+    @media (max-width: 760px){ #barra{justify-content:center} #barra p{display:none} }
+    @media (max-width: 560px){
+      #barra{padding:7px 8px} #barra a{padding:7px 9px;font-size:.82rem}
+      .rotulo{padding:10px 14px} .rotulo p:not(.antetitulo){font-size:.9rem;margin-top:5px} .rotulo .antetitulo{font-size:.64rem} h1{font-size:1.3rem}
+      #indicacion{top:54%} #panel-cueva{padding:0} #panel-cueva .ficha{padding:10px 12px} #mensaje-cueva{font-size:1.02rem} #panel-cueva .botones{gap:6px;margin-top:8px} #panel-cueva .botones>*{padding:8px 10px;font-size:.84rem}
+    }
+    @media (orientation: landscape) and (max-height: 520px){
+      :root{--barra:44px} #barra{padding:4px 12px} #barra a{padding:5px 10px}
+      .rotulo{max-width:44%;padding:8px 12px} h1{font-size:1.1rem} .rotulo p:not(.antetitulo){font-size:.84rem;margin-top:4px}
+      #indicacion{left:72%;top:40%} #indicacion .circulo{width:64px;height:64px}
+      #panel-cueva{bottom:8px} #panel-cueva .ficha{padding:6px 12px} #mensaje-cueva{font-size:.95rem} #panel-cueva .botones{margin-top:6px;gap:6px} #panel-cueva .botones>*{padding:6px 10px;font-size:.82rem}
+    }
     [hidden]{display:none!important}
   </style>
 </head>
 <body>
+  <header id="barra">
+    <p id="titulo-barra">Bienvenida · Tu mano en la cueva</p>
+    <nav aria-label="Secciones">
+      <a href="#cueva" aria-current="true">Mi mano</a>
+      <a href="#pasaporte">Mi pasaporte</a>
+      <a href="index.html#linea">Línea del tiempo</a>
+    </nav>
+  </header>
   <main>
     <section id="cueva" aria-labelledby="t-cueva">
       <canvas id="lienzoRoca" aria-hidden="true"></canvas>
@@ -153,15 +218,17 @@
       <canvas id="lienzoMano" aria-hidden="true"></canvas>
       <div id="luz" aria-hidden="true"></div>
       <video id="video-mano" playsinline muted aria-hidden="true"></video>
-      <div class="rotulo">
+      <div class="rotulo ficha">
         <p class="antetitulo">Geometría, patrimonio y realidad aumentada</p>
         <h1 id="t-cueva">Las manos que construyeron la historia</h1>
         <p>Antes de que existiera la escritura, alguien apoyó la mano en la pared de una cueva y sopló pigmento a su alrededor. Haz tú lo mismo.</p>
       </div>
       <div id="indicacion" aria-hidden="true"><div class="circulo"></div>Mantén pulsado aquí<br>para soplar el pigmento</div>
       <div id="panel-cueva">
+        <div class="ficha">
         <div id="progreso-soplo" aria-hidden="true"><span></span></div>
         <p id="mensaje-cueva" role="status" aria-live="polite">Apoya tu mano en la pared: mantén pulsado con el dedo o el ratón.</p>
+        </div>
         <div class="botones">
           <button type="button" id="btn-camara">Usar mi mano real (cámara)</button>
           <button type="button" id="btn-teclado">Dejar mi mano con el teclado</button>
@@ -172,9 +239,11 @@
 
     <section id="pasaporte" aria-labelledby="t-pasaporte">
       <div class="contenedor">
+        <div class="presenta ficha">
         <p class="antetitulo">Cinco edades, cinco sellos</p>
         <h2 id="t-pasaporte">Pasaporte del aprendiz</h2>
         <p class="intro">Tu mano va a viajar por la historia, desde la Prehistoria hasta hoy. En cada edad construirás algo con tus manos y descubrirás la geometría que hay detrás. Antes de entrar, apunta qué crees: al terminar el capítulo podrás comprobarlo. Cada capítulo completo estampa un sello en tu pasaporte. <a href="index.html#linea">Ver todas las edades en la línea del tiempo</a>.</p>
+        </div>
         <div class="libro" id="libro">
           <article class="tapa" aria-labelledby="t-tapa">
             <h3 id="t-tapa">PASAPORTE DEL APRENDIZ</h3>
@@ -201,6 +270,7 @@
   <footer>
     <div class="contenedor">
       <div>
+        <p id="autoria"><strong>Autoría.</strong> Daniel Becerra Romero, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC). Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez, Departamento de Matemáticas, área de Didáctica de las Matemáticas, ULPGC.</p>
         <p><strong>Privacidad.</strong> La cámara solo se enciende si pulsas «Usar mi mano real»: la imagen se procesa en este dispositivo para localizar la mano y nunca se graba ni se envía. El dibujo de tu mano, tu código, tus ideas, tus valoraciones y los datos de cada etapa (tiempo, intentos y pistas) se guardan solo en este navegador. Salen de él únicamente si descargas tu pasaporte para entregarlo.</p>
         <p class="fuente">La mano más antigua fechada en la cueva de El Castillo (Puente Viesgo, Cantabria) tiene al menos 37 300 años: Pike, A. W. G. et al. (2012). U-series dating of Paleolithic art in 11 caves in Spain. <em>Science</em>, 336(6087), 1409-1413. <a href="https://doi.org/10.1126/science.1219957">https://doi.org/10.1126/science.1219957</a>.</p>
         <p class="fuente">«Empezar de cero» borra en este navegador el pasaporte y el progreso de los cinco capítulos, para que otra persona (o tú misma) pueda repetir la experiencia desde el principio.</p>
@@ -578,9 +648,15 @@
     });
     const parar = () => { if (pulsando && activa) $("mensaje-cueva").textContent = "Todavía falta pigmento. Vuelve a pulsar para seguir soplando."; pulsando = false; };
     cvP.addEventListener("pointerup", parar); cvP.addEventListener("pointercancel", parar);
+    // v3.29 · Centro del hueco que dejan la ficha del título y la del mensaje
+    function sitioLibre() {
+      const c = cueva.getBoundingClientRect(), t = document.querySelector(".rotulo").getBoundingClientRect(), p = $("panel-cueva").getBoundingClientRect();
+      const alLado = t.width < c.width * 0.6, y0 = alLado ? 0 : t.bottom - c.top, y1 = p.top - c.top - (alLado ? 0 : 60);
+      return [alLado ? (W < 1000 ? W * 0.72 : W * 0.56) : W / 2, y0 + (y1 - y0) * 0.58];
+    }
     $("btn-teclado").addEventListener("click", () => {
       if (activa && !automatica) { automatica = true; }
-      else if (!activa) { nuevaMano(W * (0.38 + Math.random() * 0.24), H * (0.5 + Math.random() * 0.12)); automatica = true; }
+      else if (!activa) { const [x, y] = sitioLibre(); nuevaMano(x + W * (Math.random() - 0.5) * 0.16, y); automatica = true; }
       $("mensaje-cueva").textContent = "Soplando pigmento alrededor de la mano…";
       if (MOV_REDUCIDO) soplar(2.3);
     });
@@ -721,8 +797,8 @@
         respuesta: "Exactamente 6 veces: los puntos forman un hexágono regular, la base de muchos rosetones." },
       { edad: "Edad Moderna", fecha: "Del 1492 al 1789", titulo: "Nuevos horizontes", url: "edad-moderna.html", etapas: ["Las velas de la carabela", "La perspectiva del Renacimiento", "La ciudadela de Jaca", "La expedición al meridiano", "El ingenio de azúcar"], clave: "lasManos.edadModerna.progreso", color: "#14532d",
         manos: "Cambiarás las velas de una carabela en Gran Canaria, pintarás en perspectiva, trazarás una ciudadela, medirás con triángulos y moverás un ingenio de azúcar.",
-        pregunta: "Una vela triangular y otra rectangular tienen la misma base y la misma altura. ¿Cuál tiene más tela?", opciones: ["Tienen la misma", "La rectangular: el doble", "La triangular"], buena: 1,
-        respuesta: "La rectangular tiene el doble: el triángulo es la mitad del rectángulo con la misma base y altura." },
+        pregunta: "Dos velas miden 8 m de base y 7 m de altura. Una es triangular y la otra, rectangular. ¿Cuál tiene más tela?", opciones: ["Tienen la misma", "La rectangular: el doble", "La triangular"], buena: 1,
+        respuesta: "La rectangular tiene el doble: 8 × 7 = 56 m². El triángulo es la mitad de ese rectángulo: 28 m²." },
       { edad: "Edad Contemporánea", fecha: "Desde 1789 hasta hoy", titulo: "Hierro, luz y viento", url: "edad-contemporanea.html", etapas: ["El metro", "El Puente de Vizcaya", "El faro de Maspalomas", "La población de Canarias", "Gorona del Viento"], clave: "lasManos.edadContemporanea.progreso", color: "#0c4a6e",
         manos: "Medirás con varas y con metros, reforzarás un puente de hierro, ajustarás el faro de Maspalomas, dibujarás la población de Canarias y equilibrarás la energía de El Hierro.",
         pregunta: "¿Por qué los puentes de hierro están llenos de triángulos?", opciones: ["Por adorno", "Porque el triángulo no se deforma", "Porque así pesan menos"], buena: 1,
@@ -825,7 +901,7 @@
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.27", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.29", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
           return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean),
@@ -862,7 +938,7 @@
           '<p><strong>Valoración:</strong> retos ' + (c.valoracion.dificultad ? esc(c.valoracion.dificultad.toLowerCase()) : "—") + ' · le han gustado: ' + (c.valoracion.gusto ? esc(c.valoracion.gusto.toLowerCase()) : "—") + (c.valoracion.comentario ? '<br><em>«' + esc(c.valoracion.comentario) + '»</em>' : "") + '</p></section>';
       }).join("");
       const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pasaporte del aprendiz · ' + esc(d.alumno) + '</title>' +
-        '<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#2b211a;background:#f6efe1}h1{font-family:Georgia,serif;margin:0}h2{font-family:Georgia,serif;font-size:1.15rem;margin:22px 0 6px;border-bottom:2px solid #c2843a}' +
+        '<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#2b211a;background:#f6efe1}h1{font-family:Georgia,serif;margin:0;color:#6b1f17}h2{font-family:Georgia,serif;font-size:1.15rem;margin:22px 0 6px;color:#6b1f17;border-bottom:2px solid #b79a6b}' +
         'table{border-collapse:collapse;width:100%;font-size:.92rem;background:#fff}th,td{border:1px solid #d8c8a8;padding:5px 8px;text-align:left}thead th,tfoot th{background:#ece1c9}.ok{color:#1d7a46;font-size:.85rem}.nota{font-size:.82rem;opacity:.8}@media print{body{background:#fff}}</style></head><body>' +
         '<p class="nota">Las manos que construyeron la historia · Geometría, patrimonio histórico y realidad aumentada</p><h1>Pasaporte del aprendiz</h1>' +
         '<p><strong>Nombre o código:</strong> ' + esc(d.alumno) + ' · <strong>Descargado:</strong> ' + esc(fecha) + ' · <strong>Sellos:</strong> ' + d.capitulos.filter((c) => c.completo).length + ' de 5</p>' + filas +
@@ -880,6 +956,12 @@
       descargar(nombreArchivo("csv"), "\ufeff" + lineas.join("\r\n"), "text/csv;charset=utf-8");
       avisoTapa("Datos descargados en formato CSV (se abren con una hoja de cálculo).");
     });
+
+    // v3.29 · La barra superior indica en qué parte de la página se está
+    new IntersectionObserver(([e]) => {
+      const enPasaporte = e.isIntersecting; $("titulo-barra").textContent = enPasaporte ? "Pasaporte del aprendiz" : "Bienvenida · Tu mano en la cueva";
+      document.querySelectorAll('#barra a[href^="#"]').forEach((a) => (a.hash === "#pasaporte") === enPasaporte ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    }, { rootMargin: "-50% 0px -50% 0px" }).observe($("pasaporte"));
 
     // ---- Empezar de cero: borra pasaporte y progreso de los cinco capítulos (con confirmación) ----
     let confirmarHasta = 0;

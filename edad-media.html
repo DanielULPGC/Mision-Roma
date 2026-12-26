@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>El compás y la piedra · Las manos que construyeron la historia</title>
+  <meta name="author" content="Daniel Becerra Romero, Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez">
   <!--
     El compás y la piedra · Edad Media · capítulo del proyecto «Las manos que construyeron la historia»
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
@@ -187,6 +188,24 @@
       .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
+    /* v3.29 · La portada, la presentación y los paneles comparten el lenguaje visual de las etapas: papel, tinta y granate */
+    :root{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    #inicio,.panel{background:rgba(43,33,26,.6)}
+    body:has(#inicio:not([hidden])) :is(#hud,#controles){visibility:hidden}   /* aún no hay etapa: solo la presentación */
+    #portada{background:linear-gradient(#cfe3ec 0%,#e9dfcc 62%,#b89c78 100%)}
+    .tarjeta{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .tarjeta h2{font-family:var(--serif);font-size:1.45rem;line-height:1.2;color:var(--granate)}
+    .tarjeta h3{font-family:var(--serif);font-size:1.12rem;color:var(--granate)}
+    .tarjeta .antetitulo{color:#7c4a1e}
+    #cuerpo-contexto .reto{background:var(--papel-2);border-left-color:#7c4a1e}
+    .tarjeta :is(.privacidad,.fuente),#portada .fuente{opacity:1;color:#55463a;font-size:.8rem}
+    .tarjeta a,#portada .fuente a,.enlace-pasaporte{color:var(--granate)}
+    .tarjeta button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .tarjeta button.principal{background:var(--granate);color:var(--papel);border-color:var(--granate)}
+    .tarjeta :is(button,input,a):focus-visible{outline:3px solid #0369a1;outline-offset:2px}
+    .tarjeta .opcion input{accent-color:var(--granate)}
+    #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
+    #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
   </style>
 </head>
 <body>
@@ -1513,7 +1532,7 @@
         if (fase === "pregunta") ponerReto("El sol está a 50° de altura. ¿Cuántos grados le faltan para llegar a 90°?", OPC.map((o) => [o[0], o[1] === 40 ? null : "mal"]), (i) => responder(OPC[i][1]));
         else ponerReto(fase === "medir" ? "Mide la altura del sol: haz pinza sobre el astrolabio y gira la mano hasta que la luz pase por los dos agujeros." : "Midiendo el sol se sabe la latitud de un lugar: Toledo está a unos 40° al norte del ecuador.", []);
       }
-      // v3.22 · Final: la medida se lleva a un mapa. Contorno de la península muy simplificado, el mismo de la etapa 5
+      // v3.22 · Final: la medida se lleva a un mapa. Contorno de la península muy simplificado
       const cm = document.createElement("canvas"); cm.width = 640; cm.height = 760; const ctxM = cm.getContext("2d"), texM = nitida(new THREE.CanvasTexture(cm));
       const mapa = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 1.378), new THREE.MeshBasicMaterial({ map: texM, toneMapped: false })); mapa.position.set(1.58, 0.98, 0.3); mapa.visible = false; g.add(mapa);
       let tf = 0, uMapa = -1;
@@ -1998,9 +2017,13 @@
     // =====================================================================
     const M5 = (() => {
       const g = new THREE.Group();
-      const LON0 = -19.5, LON1 = 5.5, LAT0 = 25.5, LAT1 = 45.0, KX = Math.cos(34 * Math.PI / 180);
-      const W = 4.4, Hm = W * (LAT1 - LAT0) / ((LON1 - LON0) * KX);
-      const CWp = 1536, CHp = Math.round(CWp * Hm / W), K5m = CWp / 768;
+      const LON0 = -24, LON1 = 5.5, LAT0 = 25.5, LAT1 = 45.0, KX = Math.cos(34 * Math.PI / 180);
+      const COSTA = [[-14.84,25.2],[-14.47,26.19],[-13.56,26.75],[-13.17,27.68],[-12.97,27.91],[-12.06,28.09],[-11.49,28.33],[-11.06,28.75],[-10.58,28.99],[-10.25,29.3],[-9.65,30.13],[-9.61,30.41],[-9.89,30.65],[-9.81,30.83],[-9.85,31.4],[-9.28,32.2],[-9.26,32.58],[-8.53,33.27],[-7.53,33.63],[-6.82,34.04],[-6.29,34.88],[-5.91,35.8],[-5.28,35.91],[-5.32,35.7],[-5.07,35.42],[-4.77,35.24],[-4.38,35.15],[-3.92,35.27],[-3.79,35.21],[-3.7,35.29],[-3.36,35.19],[-3.08,35.29],[-2.97,35.45],[-2.86,35.13],[-2.75,35.12],[-2.88,35.25],[-2.67,35.11],[-2.42,35.15],[-1.96,35.08],[-1.36,35.32],[-1.03,35.68],[-0.8,35.77],[-0.63,35.72],[-0.48,35.89],[-0.35,35.91],[-0.08,35.8],[0.34,36.21],[1.05,36.49],[2.33,36.64],[2.6,36.6],[2.93,36.81],[3.14,36.74],[3.24,36.81],[3.46,36.77],[3.88,36.92],[4.79,36.9],[5.27,36.64],[5.8,36.83],[5.8,43.11],[5.35,43.22],[5.29,43.35],[5.03,43.34],[5.03,43.41],[5.22,43.5],[5.03,43.56],[5.05,43.43],[4.87,43.42],[4.85,43.34],[4.7,43.58],[4.82,43.37],[4.67,43.35],[4.51,43.46],[4.21,43.46],[3.99,43.55],[3.51,43.28],[3.32,43.26],[3.11,43.11],[3.04,42.94],[3.05,42.55],[3.14,42.52],[3.19,42.35],[3.32,42.32],[3.12,42.22],[3.23,41.97],[3.15,41.85],[2.3,41.47],[2.13,41.3],[1.02,41.05],[0.71,40.82],[0.86,40.69],[0.68,40.57],[0.59,40.58],[0.73,40.63],[0.56,40.59],[-0.32,39.52],[-0.12,38.95],[0.24,38.74],[-0.51,38.34],[-0.51,38.21],[-0.62,38.16],[-0.65,37.99],[-0.86,37.74],[-0.72,37.61],[-1.32,37.56],[-1.67,37.36],[-1.9,36.94],[-2.13,36.74],[-2.36,36.84],[-2.56,36.82],[-2.72,36.68],[-2.93,36.75],[-4.4,36.72],[-4.66,36.51],[-5.18,36.42],[-5.34,36.11],[-5.43,36.18],[-5.43,36.07],[-5.61,36.01],[-6.04,36.19],[-6.31,36.53],[-6.18,36.51],[-6.4,36.64],[-6.44,36.75],[-6.19,36.93],[-6.33,36.91],[-6.39,36.81],[-6.5,36.96],[-6.89,37.17],[-6.85,37.29],[-6.96,37.23],[-6.93,37.17],[-7.41,37.19],[-7.82,37],[-8.58,37.12],[-9,37.02],[-8.75,37.73],[-8.89,37.95],[-8.78,38.19],[-8.8,38.36],[-8.94,38.48],[-8.61,38.42],[-8.75,38.46],[-8.78,38.57],[-8.79,38.48],[-9.23,38.42],[-9.19,38.55],[-9.25,38.67],[-9.11,38.66],[-8.94,38.78],[-9.01,38.91],[-8.76,39.1],[-8.94,39.04],[-9.11,38.71],[-9.49,38.71],[-9.5,38.81],[-9.35,39.2],[-9.41,39.37],[-9.22,39.41],[-9.09,39.58],[-8.87,40.12],[-8.79,40.12],[-8.91,40.2],[-8.75,40.64],[-8.57,40.76],[-8.67,40.75],[-8.66,40.85],[-8.75,40.65],[-8.65,41.15],[-8.74,41.25],[-8.83,41.67],[-8.7,41.72],[-8.88,41.74],[-8.88,41.85],[-8.75,41.97],[-8.88,41.89],[-8.9,42.1],[-8.62,42.34],[-8.87,42.26],[-8.66,42.44],[-8.81,42.4],[-8.94,42.47],[-8.83,42.46],[-8.73,42.69],[-9.03,42.54],[-9.03,42.71],[-8.89,42.83],[-9.1,42.76],[-9.14,42.92],[-9.27,42.89],[-9.28,43.05],[-9.11,43.14],[-9.22,43.16],[-8.93,43.23],[-8.99,43.28],[-8.83,43.34],[-8.69,43.29],[-8.33,43.41],[-8.21,43.31],[-8.17,43.42],[-8.3,43.45],[-8.17,43.48],[-8.33,43.47],[-8.31,43.57],[-7.91,43.77],[-7.86,43.67],[-7.68,43.79],[-7.69,43.73],[-7.37,43.68],[-7.27,43.56],[-7.04,43.56],[-7.04,43.48],[-7,43.56],[-6.07,43.57],[-5.85,43.66],[-5.68,43.56],[-4.48,43.38],[-3.83,43.5],[-3.77,43.48],[-3.82,43.42],[-3.58,43.52],[-3.44,43.47],[-3.46,43.41],[-3.01,43.32],[-2.95,43.43],[-2.77,43.45],[-2.69,43.37],[-2.33,43.31],[-1.92,43.32],[-1.66,43.4],[-1.48,43.58],[-1.26,44.56],[-1.19,44.67],[-1.05,44.67],[-1.17,44.78],[-1.26,44.63],[-1.16,45.3],[-0.76,45.3],[-0.53,44.89],[-0.6,45.02],[-0.5,45],[-0.66,45.1],[-0.7,45.3],[5.8,45.3],[5.8,25.2]];
+      const ISLAS_MED = [[[1.52,38.68],[1.58,38.65],[1.46,38.68],[1.38,38.64],[1.43,38.76]],[[1.61,39.09],[1.62,39.03],[1.41,38.89],[1.4,38.83],[1.22,38.89],[1.22,38.95],[1.3,38.97],[1.29,39.03],[1.36,39.08],[1.52,39.12]],[[3.35,39.79],[3.48,39.75],[3.45,39.66],[3.25,39.39],[3.06,39.27],[2.96,39.36],[2.79,39.38],[2.72,39.54],[2.63,39.56],[2.49,39.47],[2.48,39.52],[2.39,39.52],[2.35,39.58],[2.81,39.87],[3.18,39.97],[3.1,39.91],[3.09,39.88],[3.21,39.89],[3.13,39.83],[3.14,39.79],[3.22,39.75]],[[4.3,39.93],[4.34,39.87],[4.3,39.89],[4.3,39.82],[4.25,39.82],[4.02,39.93],[3.83,39.94],[3.85,39.98],[3.8,40.02],[4.11,40.08]],[[-16.79,32.69],[-16.98,32.65],[-17.18,32.73],[-17.25,32.81],[-17.18,32.87],[-17.07,32.81],[-16.92,32.84],[-16.67,32.76]],[[-25.2,37.87],[-25.13,37.82],[-25.16,37.75],[-25.5,37.71],[-25.7,37.74],[-25.86,37.85],[-25.84,37.91],[-25.76,37.91],[-25.68,37.84],[-25.55,37.83]]];
+      const CANARIAS = { "El Hierro": [[-17.934,27.852],[-17.898,27.84],[-17.88,27.815],[-17.926,27.742],[-17.926,27.724],[-17.966,27.686],[-17.97,27.654],[-17.98,27.643],[-18.016,27.653],[-18.052,27.692],[-18.128,27.7],[-18.16,27.722],[-18.168,27.757],[-18.139,27.769],[-18.056,27.756],[-18.002,27.8],[-17.991,27.823]], "Gran Canaria": [[-15.392,28.031],[-15.363,28.009],[-15.378,27.958],[-15.363,27.935],[-15.392,27.899],[-15.381,27.886],[-15.378,27.852],[-15.406,27.838],[-15.453,27.791],[-15.54,27.766],[-15.579,27.734],[-15.608,27.751],[-15.687,27.764],[-15.781,27.838],[-15.817,27.901],[-15.817,27.995],[-15.748,28.036],[-15.709,28.082],[-15.712,28.105],[-15.698,28.132],[-15.705,28.168],[-15.46,28.134],[-15.435,28.141],[-15.439,28.174],[-15.41,28.18],[-15.399,28.164],[-15.417,28.141],[-15.41,28.075]], "La Gomera": [[-17.311,28.207],[-17.26,28.218],[-17.214,28.205],[-17.116,28.146],[-17.098,28.1],[-17.185,28.031],[-17.232,28.019],[-17.257,28.024],[-17.311,28.053],[-17.343,28.098],[-17.34,28.171]], "Tenerife": [[-16.429,28.149],[-16.548,28.024],[-16.58,28.031],[-16.677,27.997],[-16.692,28.001],[-16.706,28.022],[-16.702,28.034],[-16.72,28.044],[-16.728,28.078],[-16.782,28.127],[-16.796,28.166],[-16.828,28.196],[-16.846,28.262],[-16.908,28.335],[-16.915,28.355],[-16.839,28.391],[-16.782,28.365],[-16.663,28.401],[-16.584,28.401],[-16.566,28.416],[-16.508,28.424],[-16.486,28.438],[-16.422,28.49],[-16.407,28.521],[-16.324,28.553],[-16.317,28.571],[-16.202,28.565],[-16.141,28.583],[-16.119,28.571],[-16.126,28.544],[-16.231,28.489],[-16.296,28.418],[-16.357,28.38],[-16.368,28.362],[-16.357,28.315],[-16.418,28.212]], "Fuerteventura": [[-13.974,28.735],[-13.898,28.754],[-13.866,28.744],[-13.837,28.715],[-13.822,28.637],[-13.83,28.551],[-13.858,28.478],[-13.858,28.435],[-13.844,28.407],[-13.869,28.377],[-13.876,28.348],[-13.934,28.244],[-13.966,28.229],[-14.074,28.213],[-14.193,28.171],[-14.301,28.068],[-14.344,28.051],[-14.427,28.071],[-14.506,28.071],[-14.496,28.102],[-14.434,28.1],[-14.341,28.134],[-14.269,28.176],[-14.226,28.218],[-14.208,28.254],[-14.2,28.304],[-14.172,28.352],[-14.146,28.423],[-14.035,28.588],[-14.006,28.703]], "La Palma": [[-17.757,28.818],[-17.75,28.776],[-17.743,28.759],[-17.721,28.749],[-17.721,28.73],[-17.764,28.678],[-17.746,28.622],[-17.761,28.576],[-17.829,28.455],[-17.836,28.455],[-17.865,28.475],[-17.88,28.544],[-17.962,28.671],[-17.977,28.728],[-18.002,28.75],[-17.998,28.781],[-17.912,28.855],[-17.84,28.835],[-17.8,28.85]], "Lanzarote": [[-13.484,29.24],[-13.466,29.243],[-13.419,29.21],[-13.437,29.159],[-13.459,29.147],[-13.452,29.086],[-13.466,29.058],[-13.466,29.024],[-13.48,29],[-13.542,28.961],[-13.588,28.951],[-13.606,28.933],[-13.711,28.914],[-13.736,28.897],[-13.776,28.84],[-13.79,28.853],[-13.866,28.865],[-13.876,28.889],[-13.844,28.921],[-13.833,29],[-13.797,29.047],[-13.768,29.074],[-13.689,29.091],[-13.635,29.127],[-13.538,29.139]], "La Graciosa": [[-13.488,29.284],[-13.477,29.267],[-13.491,29.243],[-13.516,29.226],[-13.542,29.23],[-13.509,29.289]] };
+      const ROTULOS_CAN = [["La Palma", -17.66, 28.93], ["El Hierro", -17.66, 27.44], ["La Gomera", -17.2, 27.84], ["Tenerife", -16.75, 28.68], ["Gran Canaria", -15.75, 27.5], ["Fuerteventura", -14.2, 27.82], ["Lanzarote", -14.66, 29.0], ["La Graciosa", -14.4, 29.34]];
+      const W = 4.4 * (LON1 - LON0) / 25, Hm = W * (LAT1 - LAT0) / ((LON1 - LON0) * KX);
+      const CWp = Math.round(61.44 * (LON1 - LON0)), CHp = Math.round(CWp * Hm / W), K5m = 2;
       const aMapa = (lon, lat) => [(lon - LON0) / (LON1 - LON0) * W - W / 2, (lat - LAT0) / (LAT1 - LAT0) * Hm];      // coordenadas del plano (y desde abajo)
       const aPx = (lon, lat) => [(lon - LON0) / (LON1 - LON0) * CWp, (1 - (lat - LAT0) / (LAT1 - LAT0)) * CHp];
       const Y0 = 0.15;
@@ -2010,24 +2033,30 @@
       (() => {
         const c = cv.getContext("2d");
         TX.pintarFondo(c, "pergamino", CWp, CHp);
-        const poli = (pts, col, linea = "#6b4f22") => { c.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = aPx(lo, la); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath(); c.globalAlpha = 0.75; c.fillStyle = col; c.fill(); c.globalAlpha = 1; c.strokeStyle = linea; c.lineWidth = 2.2 * K5m; c.stroke(); };
-        // Esquema muy simplificado de costas (orientativo)
-        poli([[-9.3, 43.1], [-8.0, 43.7], [-5.8, 43.6], [-3.8, 43.5], [-1.8, 43.4], [1.5, 42.6], [3.2, 42.3], [3.2, 41.9], [0.9, 41.0], [-0.3, 39.5], [0.2, 38.8], [-0.9, 37.6], [-2.0, 36.8], [-4.4, 36.7], [-5.6, 36.0], [-6.3, 36.6], [-7.4, 37.2], [-8.9, 37.0], [-8.9, 38.0], [-9.5, 38.7], [-8.7, 40.6], [-8.8, 41.9]], "#d2b47a");
-        poli([[1.5, 42.6], [3.2, 42.3], [4.5, 43.4], [5.5, 43.2], [5.5, 45], [-1.3, 45], [-1.8, 43.4]], "#d2b47a");
-        poli([[-5.9, 35.8], [-5.3, 35.9], [-2.9, 35.3], [-1.0, 35.7], [3.0, 36.8], [5.5, 36.9], [5.5, 25.5], [-14.8, 25.5], [-14.5, 26.1], [-13.0, 27.6], [-11.0, 28.5], [-9.6, 30.4], [-9.8, 31.5], [-8.5, 33.3], [-6.8, 34.0]], "#d2b47a");
-        poli([[2.35, 39.55], [2.75, 39.95], [3.2, 39.9], [3.45, 39.7], [3.3, 39.35], [2.75, 39.35]], "#c9a364");
-        poli([[1.2, 38.9], [1.6, 39.1], [1.55, 38.85]], "#c9a364");
-        for (const [lo, la, rx, ry] of [[-13.6, 29.05, 0.28, 0.3], [-14.05, 28.4, 0.32, 0.4], [-15.6, 27.95, 0.3, 0.3], [-16.6, 28.3, 0.38, 0.28], [-17.2, 28.1, 0.13, 0.13], [-17.85, 28.65, 0.18, 0.28], [-18.0, 27.75, 0.15, 0.12]]) {
-          const [x, y] = aPx(lo, la), sx = rx / (LON1 - LON0) * CWp, sy = ry / (LAT1 - LAT0) * CHp;
-          c.beginPath(); c.ellipse(x, y, Math.max(sx, 3 * K5m), Math.max(sy, 3 * K5m), 0, 0, Math.PI * 2); c.fillStyle = "#c9a364"; c.fill(); c.stroke();
-        }
+        // Costas de Natural Earth (1:10 m, dominio público), simplificadas: son las actuales, no las que dibujó Dulcert
+        const trazo = (pts, px) => { c.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = px(lo, la); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath(); };
+        const tierra = (pts, px, col, ancho) => { trazo(pts, px); c.lineJoin = "round"; c.strokeStyle = "rgba(47,111,125,.3)"; c.lineWidth = ancho * 5; c.stroke(); c.fillStyle = col; c.fill(); c.strokeStyle = "#5b3f18"; c.lineWidth = ancho; c.stroke(); };
+        c.fillStyle = "rgba(120,170,180,.2)"; c.fillRect(0, 0, CWp, CHp);
+        for (const isla of [COSTA, ...ISLAS_MED]) tierra(isla, aPx, "#d8b87c", 3);
+        for (const n in CANARIAS) tierra(CANARIAS[n], aPx, n === "Lanzarote" ? "#b4552f" : "#c08f4a", 2);
         // Rosa de 16 vientos centrada en Mallorca, con sus rumbos prolongados (como en los portulanos)
         const [mx, my] = aPx(PALMA[0], PALMA[1]);
         for (let k = 0; k < 16; k++) {
-          const a = (k * 22.5) * Math.PI / 180, L2 = 900 * K5m;
+          const a = (k * 22.5) * Math.PI / 180, L2 = 1300 * K5m;
           c.strokeStyle = k % 4 === 0 ? "rgba(120,30,20,.55)" : k % 2 === 0 ? "rgba(30,90,40,.45)" : "rgba(60,60,60,.3)"; c.lineWidth = (k % 4 === 0 ? 1.6 : 1) * K5m;
           c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.sin(a) * L2, my - Math.cos(a) * L2); c.stroke();
         }
+        // Recuadro «de cerca»: a la escala del mapa las islas miden pocos píxeles y no se reconocería su forma
+        const Z = 2.5, RX = 30, RY = 34, RW = 838, RH = 520, [ox, oy] = aPx(-18.32, 29.5), lupa = (lo, la) => { const [x, y] = aPx(lo, la); return [RX + 26 + (x - ox) * Z, RY + 112 + (y - oy) * Z]; };
+        const [ax, ay] = aPx(-18.45, 29.6), [zx, zy] = aPx(-13.1, 27.4);
+        c.strokeStyle = "#6b1f17"; c.lineWidth = 3; c.strokeRect(ax, ay, zx - ax, zy - ay);
+        c.setLineDash([12, 9]); c.beginPath(); c.moveTo(ax, ay); c.lineTo(RX, RY + RH); c.moveTo(zx, ay); c.lineTo(RX + RW, RY + RH); c.stroke(); c.setLineDash([]);
+        c.fillStyle = "#e4e3d0"; c.fillRect(RX, RY, RW, RH); c.lineWidth = 5; c.strokeRect(RX, RY, RW, RH);
+        for (const n in CANARIAS) tierra(CANARIAS[n], lupa, n === "Lanzarote" ? "#b4552f" : "#c9a05c", 3);
+        c.textAlign = "center"; c.fillStyle = "#6b1f17"; c.font = "bold 50px Georgia, serif"; c.fillText("Las islas Canarias, de cerca", RX + RW / 2, RY + 56);
+        c.fillStyle = "#2b211a"; c.font = "bold 41px Georgia, serif";
+        for (const [n, lo, la] of ROTULOS_CAN) { const [x, y] = lupa(lo, la); c.fillText(n, x, y); }
+        c.textAlign = "left";
         // Barra de escala: 500 km
         const px500 = 500 * KM_U / W * CWp, bx = CWp - px500 - 40 * K5m, by = CHp - 28 * K5m;
         c.fillStyle = "#3a2a0c"; c.font = "bold " + 16 * K5m + "px system-ui";
@@ -2107,7 +2136,7 @@
       function ponerRegla() {
         const t = THREE.MathUtils.degToRad(rumbo), dx = Math.sin(t), dy = Math.cos(t);
         // La regla llega hasta el borde del mapa
-        const L2 = Math.max(0.3, Math.min(3.2, dx > 0 ? (W / 2 - pMallorca.x) / dx : dx < 0 ? (W / 2 + pMallorca.x) / -dx : 9, dy > 0 ? (Y0 + Hm - pMallorca.y) / dy : dy < 0 ? (pMallorca.y - Y0) / -dy : 9));
+        const L2 = Math.max(0.3, Math.min(9, dx > 0 ? (W / 2 - pMallorca.x) / dx : dx < 0 ? (W / 2 + pMallorca.x) / -dx : 9, dy > 0 ? (Y0 + Hm - pMallorca.y) / dy : dy < 0 ? (pMallorca.y - Y0) / -dy : 9));
         regla.scale.x = L2; regla.rotation.z = Math.PI / 2 - t;
         regla.position.set(pMallorca.x + Math.sin(t) * L2 / 2, pMallorca.y + Math.cos(t) * L2 / 2, 0.06);
       }
@@ -2136,11 +2165,11 @@
       }
       poner(rumbo);
       return {
-        nombre: "El portulano y Canarias", grupo: g, obra: true, marco: { ancho: 4.7, alto: Hm + 0.3, cy: Y0 + Hm / 2 }, fondo: "puerto",
+        nombre: "El portulano y Canarias", grupo: g, obra: true, marco: { ancho: W + 0.3, alto: Hm + 0.3, cy: Y0 + Hm / 2 }, fondo: "puerto",
         pistas: ["Haz pinza sobre el mapa y mueve la mano: la regla gira desde Mallorca. Haz que pase por Lanzarote.", "Para la distancia, da pasos con el compás de puntas (haz pinza sobre el mapa): cada paso mide 500 km. Cuenta los pasos hasta Lanzarote y multiplica."],
         contexto: { epoca: "Baja Edad Media · siglo XIV", titulo: "El camino hacia Canarias",
           texto: "<p>En el siglo XIV, marinos mallorquines, genoveses y portugueses navegaron hasta Canarias. Para orientarse usaban <strong>cartas portulanas</strong>: mapas dibujados en pergamino, cruzados por líneas de <strong>rumbo</strong> que salen de rosas de los vientos. En la carta del mallorquín Angelino Dulcert (1339) ya aparece la isla de Lanzarote.</p><p>Para navegar, el piloto buscaba la línea de rumbo que unía el puerto de salida con el de llegada. Para saber la distancia, abría un <strong>compás de puntas</strong> como la barra de escala de la carta y lo iba «caminando» sobre el mapa, paso a paso.</p><p class=\"reto\"><strong>Tu reto:</strong> gira la regla desde Mallorca hasta que pase por Lanzarote para encontrar el rumbo. Después mide la distancia dando pasos con el compás de puntas: cada paso mide 500 km.</p>" },
-        nota: "Esquema simplificado inspirado en las cartas portulanas; las costas son orientativas. Los rumbos se miden en el plano del mapa.",
+        nota: "Esquema simplificado inspirado en las cartas portulanas; las costas son las actuales. Los rumbos se miden en el plano del mapa.",
         entrar() {
           etiqueta("Mallorca", "", () => [pMallorca.x + 0.05, pMallorca.y + 0.22, 0.1]);
           etiqueta("Lanzarote", "agua", () => [pLanza.x + 0.2, pLanza.y + 0.24, 0.1]);
@@ -2538,7 +2567,7 @@
        <h3>Canarias en los mapas</h3><p>El mapa de Angelino Dulcert, de 1339, es uno de los primeros que dibujan islas de Canarias. Una de ellas lleva el nombre del navegante genovés Lanzarotto Malocello, del que procede, según la explicación más aceptada, el nombre de Lanzarote. Un estudio de 2023 propone que otro mapa del mismo autor, conservado en la British Library, podría ser anterior.</p>
        <h3>¿Un descubrimiento?</h3><p>Para los europeos fue un «redescubrimiento», pero las islas llevaban siglos habitadas por la población indígena. En 1402 comenzó en Lanzarote la conquista castellana, con Jean de Béthencourt y Gadifer de La Salle; no terminó hasta 1496, en Tenerife.</p>
        <h3>Rumbos y escala</h3><p>Una rosa de 16 vientos divide la vuelta completa en 16 partes iguales: 360° : 16 = 22,5°. La barra de escala permite pasar de la distancia en el mapa a la distancia real.</p>
-       <p class="fuente">Quartapelle, A. (2017), <em>Revista de Historia Canaria</em>, 199, 11-37 · Quartapelle, A. (2023), <em>Revista de Historia Canaria</em>, 205, 323-336, doi:10.25145/j.histcan.2023.205.13. El mapa de la actividad es un esquema simplificado, no una reproducción.</p>`
+       <p class="fuente">Quartapelle, A. (2017), <em>Revista de Historia Canaria</em>, 199, 11-37 · Quartapelle, A. (2023), <em>Revista de Historia Canaria</em>, 205, 323-336, doi:10.25145/j.histcan.2023.205.13. El mapa de la actividad es un esquema, no una reproducción: muestra las costas actuales (datos de Natural Earth, simplificados) y las ocho islas. La carta de 1339 solo dibuja Lanzarote, Lobos y Fuerteventura.</p>`
     ];
     let focoPrevio = null;
     // v3.14: el panel se abre por el principio (antes el foco iba al botón final y, en pantallas pequeñas, el texto empezaba por el final)

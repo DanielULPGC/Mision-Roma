@@ -1,6 +1,11 @@
-# Las manos que construyeron la historia · v3.27 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.29 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
+
+## Autoría
+
+- **Daniel Becerra Romero**, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC).
+- **Alejandro Santana Sánchez** y **Eduardo Quevedo Gutiérrez**, Departamento de Matemáticas, área de Didáctica de las Matemáticas, ULPGC.
 
 ## Marco del proyecto
 
@@ -39,6 +44,18 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.29 (26-12-2026): inicio, mapa de Canarias y enunciado de las velas
+
+- **Pantalla de inicio y pasaporte.** Tienen el mismo aspecto que las etapas: barra granate, fichas de papel y los mismos botones. La barra lleva a la mano, al pasaporte y a la línea del tiempo. La cueva sigue de fondo.
+- **Línea del tiempo y paneles.** La presentación de cada capítulo, «Contexto», «Saber más», la comprobación de la cámara y el final usan también ese aspecto.
+- **Portulano.** Las costas y las ocho islas Canarias tienen su forma real, y un recuadro las muestra de cerca con sus nombres. Son las costas actuales (Natural Earth, dominio público, simplificadas), no las que dibujó Dulcert. El rumbo y la distancia no cambian. La regla llega ahora hasta Lanzarote; antes se quedaba corta.
+- **Velas.** Los enunciados dicen las medidas de cada vela: «la misma base y la misma altura» se podía entender como que la base y la altura medían lo mismo.
+
+## Novedades de la v3.28 (26-12-2026): autoría
+
+- **Autoría** del recurso en la bienvenida, la línea del tiempo, la entrada del área docente, este archivo y los metadatos de las siete páginas.
+- **Matriz de evidencias.** Corregida la página de los partícipes de la Heredad de Arucas y Firgas (p. 384).
 
 ## Novedades de la v3.27 (26-12-2026): correcciones de la auditoría
 
