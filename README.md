@@ -43,7 +43,7 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 ## Novedades de la v3.17.2 (26-12-2026): la cuadrícula de la mano en la cueva
 
 - **Se colorean todos los cuadros que toca la mano (Prehistoria, etapa 2).** Con el contorno nuevo quedaban sin color la punta del pulgar, la yema de un dedo y parte de la palma. La mano aparece ahora un poco girada y la cuadrícula se ha recolocado para que ningún cuadro quede tapado solo por una pizca.
-- **Un criterio que se puede aplicar a la vista.** Cada cuadro lleva escrito su valor (1, entero; ½, trozo), de modo que no depende solo del color. Una línea discontinua marca la muñeca, desde donde se cuenta. La longitud sigue siendo de 20 cm; cambian las respuestas sobre la superficie y la pared libre (están en el solucionario).
+- **Un criterio que se puede aplicar a la vista.** Cada cuadro lleva escrito su valor (1, entero; ½, trozo), de modo que no depende solo del color. Una línea discontinua marca la muñeca, desde donde se cuenta. La longitud no cambia; sí lo hacen las respuestas sobre la superficie y la pared libre (están en el solucionario).
 - **Comprobado** en Chromium sin interfaz, en ordenador y en móvil vertical y apaisado. **Sin comprobar** en los equipos del aula.
 
 ## Novedades de la v3.17.1 (26-12-2026): la mano de la bienvenida
@@ -55,7 +55,7 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 ## Novedades de la v3.17 (26-12-2026): pantalla de obra en Prehistoria
 
 - **Mismo diseño que Misión Roma en las cinco etapas.** Reto fijo, respuestas grandes junto a la pregunta y un «cuaderno de campo» con los datos. Los controles que no sirven en una fase se ocultan.
-- **Una mano realista en la cueva (etapa 2).** Sustituye a la mano dibujada con formas simples. Sigue midiendo 20 cm, 4 cuadros justos. Como su contorno es otro, cambian los cuadros que ocupa y las respuestas sobre la superficie (están en el solucionario). Los trocitos de menos de un quinto de cuadro no se cuentan. Si la imagen no se carga, aparece la mano anterior.
+- **Una mano realista en la cueva (etapa 2).** Sustituye a la mano dibujada con formas simples. Mide lo mismo que la anterior. Como su contorno es otro, cambian los cuadros que ocupa y las respuestas sobre la superficie (están en el solucionario). Los trocitos de menos de un quinto de cuadro no se cuentan. Si la imagen no se carga, aparece la mano anterior.
 - **La elección de la piedra (etapa 1)** se puede hacer en la escena o con botones, en orden cambiante.
 - **Sin personas a escala.** El bifaz, la mano, la vasija y la pintadera se ven muy ampliados y el dolmen, desde arriba: una figura de cuerpo entero falsearía la escala.
 - **Comprobado** en Chromium sin interfaz: las cinco etapas completas en ordenador, tableta y móvil, y sus arrastres con el ratón. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
