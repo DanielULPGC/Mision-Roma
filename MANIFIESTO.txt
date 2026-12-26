@@ -13,7 +13,7 @@ fa349943ded299ed6415818517c571e9c4ee882576ca81cd546fbac02c5f96bd  ./README.md
 d15033a74dc9655f632d1e3c1daf91918a23d6b8daaaee5da2507ce9e16f8ca7  ./licencias/MakeHuman-CC0.txt
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./licencias/MediaPipe-tasks-vision-Apache-2.0.txt
 852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d  ./licencias/three.js-MIT.txt
-09c05319ed80173e94eae25a2b92f26033f81678fa1f66b1625c4781b1fa102e  ./maquina-del-tiempo.html
+f7e971dd85a60d1cebd674c1e9153fecfea654cad50b95f001ba1e4aec9eb73d  ./maquina-del-tiempo.html
 502ecfa75c1186aa3a39c91bba79ccd584218f73464d8e1b286640ea4bfcb3fb  ./modelo/LEEME.txt
 315d304ef36c28b0f615462f4b457ac37cc196e3bdd530fa1dd7971351318bcd  ./modelo/acequiero.bin
 aeda19d77127ff70b99c26a830796a13804ef81c172269225530fe0c292864df  ./modelo/cantero.bin
