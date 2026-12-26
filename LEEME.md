@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.23 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.25 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -40,12 +40,41 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
 
+## Novedades de la v3.25 (26-12-2026): predecir antes de actuar
+
+- **En una etapa de cada capítulo se pide una idea antes de actuar.** El alumnado elige qué cree que pasará, lo comprueba con las manos y compara su idea con lo ocurrido. La pantalla le propone comentar el porqué con su grupo.
+- **La idea no se corrige ni cuenta como fallo.** Queda a la vista mientras se comprueba, no se guarda en el pasaporte y pedir una pista en ese momento tampoco se registra.
+
+| Capítulo | Etapa | Qué se predice |
+|---|---|---|
+| Prehistoria | 5. La pintadera | Qué parte del barro dejará color |
+| Misión Roma | 2. Nivelar el canal | Hasta dónde llegará el agua |
+| Edad Media | 2. Los arcos | Qué altura tendrá el arco apuntado frente al de medio punto |
+| Edad Moderna | 5. El ingenio | Cómo girará el molino respecto a la rueda grande |
+| Edad Contemporánea | 2. El puente | Qué le pasará a la viga con el peso |
+
+- **Fundamento curricular.** Conocimiento del Medio, tercer ciclo, criterios 2.1 (formular preguntas y realizar predicciones razonadas) y 2.4 (comparar los resultados con las predicciones).
+- **Fundamento didáctico.** La secuencia predecir, observar y explicar procede de White y Gunstone (1992), *Probing Understanding* (Falmer Press). Brod (2021, https://doi.org/10.3758/s13423-021-01904-1) revisa la predicción como estrategia de aprendizaje: la sorpresa ante un resultado inesperado ayuda a atender a la respuesta correcta. Breitwieser y Brod (2021, https://doi.org/10.1111/cdev.13393) hallaron en 25 niños y niñas de 9 a 11 años que predecir les ayudaba a recordar más datos que inventar ejemplos. Son estudios sobre recuerdo de datos; no demuestran el efecto de este recurso, que no se ha evaluado en el aula.
+- **Textos de contexto.** Se retiran o se cambian las frases que adelantaban el resultado.
+- **Comprobado** en Chromium sin interfaz: las cinco etapas en cinco tamaños de pantalla, con ratón, con teclado para elegir la idea y con movimiento reducido; axe, sin infracciones en dos tamaños. **Limitación:** en un móvil apaisado, el cuaderno de datos queda tapado en parte. **Sin comprobar:** cámara con manos reales, equipos del aula y lector de pantalla.
+
+## Novedades de la v3.24 (26-12-2026): la línea del tiempo es un muro de manos
+
+- **Cinco losas, una por edad.** Cada una guarda un hueco con la silueta de una mano; al completar las cinco etapas del capítulo aparece la huella, hecha con una técnica de esa época: pigmento soplado, barro de teja, piedra tallada, dibujo a pluma y los 21 puntos con los que un ordenador reconoce la mano.
+- **El muro muestra el progreso de cada capítulo** («3 de 5 etapas»), que se guarda solo en el navegador. En el modo docente se ven todas las huellas.
+- **Una franja a escala compara cuánto duró cada edad,** porque las cinco losas miden lo mismo y las edades no.
+- **Comprobado** en Chromium sin interfaz: cinco tamaños de pantalla y axe, sin infracciones en dos de ellos. **Sin comprobar:** equipos del aula y lector de pantalla.
+
+## Novedades de la v3.23.1 (26-12-2026): rúbrica contrastada con las oficiales de Matemáticas
+
+- **Se ajustan tres filas al nivel que piden las rúbricas oficiales.** Para Suficiente / Bien ya hace falta justificar la estrategia y argumentar la explicación (Matemáticas 2.1 y 6.2), y relacionar los hechos en el tiempo (Conocimiento del Medio 7.1). La versión anterior situaba parte de ello en Notable.
+
 ## Novedades de la v3.23 (26-12-2026): rúbrica cualitativa en el área del profesorado
 
 - **La rúbrica pasa de cuatro niveles numerados a los calificadores de Primaria:** Insuficiente, Suficiente / Bien, Notable y Sobresaliente. Las instrucciones de evaluación de Canarias vigentes desde el curso 2026/2027 excluyen los calificadores numéricos en esta etapa.
 - **Cada fila concreta un criterio de evaluación** del Decreto 211/2022: Matemáticas 2.1, 2.3 y 6.2, y Conocimiento del Medio 7.1, 7.2 y 5.3. Una tabla indica qué filas usar en cada capítulo y ciclo.
 - **Autoevaluación para el alumnado,** sin calificación y con un espacio para el próximo paso.
-- **Límites:** es una propuesta que no sustituye a las rúbricas oficiales y que no se ha probado en el aula. Las filas de Matemáticas no se han contrastado todavía con su rúbrica oficial.
+- **Límites:** es una propuesta que no sustituye a las rúbricas oficiales y que no se ha probado en el aula.
 
 ## Novedades de la v3.22 (26-12-2026): para qué servía cada obra (los cinco capítulos)
 

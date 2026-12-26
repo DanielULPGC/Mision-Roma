@@ -145,9 +145,10 @@
     .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
       display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
     .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
-    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 4;display:flex;gap:10px} .obra #respuestas:empty{display:none}
     .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
-    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #ficha>:is(#reto,#idea,#estado,#pista){grid-column:1}
+    .obra #idea{margin:0;padding:5px 10px;background:var(--papel-2);border-left:4px solid #7c4a1e;font-size:1rem;line-height:1.35} .obra #idea[hidden]{display:none}
     .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
     .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
     .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
@@ -163,7 +164,7 @@
       .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
       .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
       .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
-      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #ficha #estado,.obra #ficha #pista,.obra #idea{font-size:.92rem}
       .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
     }
     @media (orientation: landscape) and (max-height: 520px){
@@ -182,7 +183,8 @@
       .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
       .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
       .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
-      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem} .obra #idea{font-size:.76rem;padding:3px 7px}
+      .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
@@ -219,7 +221,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
-    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><p id="idea" role="status" hidden></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -409,6 +411,7 @@
     function verPista(texto) { const c = $("pista"); c.hidden = false; porModo(c, texto); }
     function mostrarPista() {
       if (!etapa) return;
+      if (pidiendoIdea) { verPista("No hace falta acertar: elige lo que crees que pasará y después lo compruebas."); return; }   // no cuenta como pista usada
       // Las pistas pueden ser una lista fija o una función que devuelve las de la fase actual del reto
       const ps = typeof etapa.pistas === "function" ? etapa.pistas() : etapa.pistas;
       const lista = ps && ps.length ? ps : [etapa.nota];
@@ -1381,7 +1384,24 @@
       document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
       if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
     }
+    // v3.25 · Predecir, observar y explicar: se elige una idea antes de actuar. No se corrige ni cuenta como fallo;
+    // queda a la vista mientras se comprueba y al final se compara con lo que ha pasado.
+    const IDEAS = [];   // una por etapa: { texto, vista }
+    let pidiendoIdea = false;
+    function pedirIdea(pregunta, opciones, seguir) {
+      const i = actual;
+      ponerReto(pregunta, opciones.map((o) => [o, null]), (j) => { IDEAS[i] = { texto: opciones[j], vista: false }; seguir(); });
+      pidiendoIdea = true;
+    }
+    function compararIdea(acierto, loQueHaPasado) {
+      const d = IDEAS[actual]; if (!d || d.vista) return;
+      d.vista = true; $("idea").hidden = false;
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+    }
     function ponerReto(texto, opciones, alResponder) {
+      pidiendoIdea = false;
+      const d = IDEAS[actual]; $("idea").hidden = !d || d.vista;
+      if (d && !d.vista) $("idea").textContent = "Tu idea: «" + d.texto + "».";
       $("pista").hidden = true;   // la pista era de la pregunta anterior
       actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
       porModo($("reto"), texto);
@@ -2006,14 +2026,15 @@
       const N1D = 40;
       const grande = engranaje(N1D); grande.position.set(RX, RY, ZG); g.add(grande);
       const OPCN = [8, 10, 20, 40];
-      let n2 = 20, pinon = null, apertura = 0, fase = "agua", hecho = false, arrastre = null, angR = 0, ctrlA = null, ctrlN = null, respN5 = [], tCuenta = 0;
+      let n2 = 20, pinon = null, apertura = 0, fase = "idea", angMira = 0, hecho = false, arrastre = null, angR = 0, ctrlA = null, ctrlN = null, respN5 = [], tCuenta = 0;
       const OPC_N5 = barajar([["10 dientes", null], ["160 dientes", "40 × 4 = 160 daría una rueda enorme, y el molino iría más despacio, no más deprisa."], ["4 dientes", "4 son las vueltas que debe dar el molino, no los dientes. Reparte los 40 dientes de la grande en 4 vueltas."]]);
       // v3.19 · Trabajador del ingenio con las cañas cortadas y un haz atado, a tamaño real
       const canero = figura("canero", g, 3.0, 0.75);
       function mostrarRetoN5() {
         if (actual !== 4) return;
-        if (fase === "calcular") ponerReto("El molino debe dar 4 vueltas por cada vuelta de la rueda grande, que tiene 40 dientes. ¿Cuántos dientes necesita la rueda pequeña?", respN5, responderN5);
-        else ponerReto({ agua: "Pon en marcha el ingenio: haz pinza sobre la compuerta y súbela del todo.", engranaje: "Comprueba tu cálculo: haz pinza sobre la rueda pequeña y sube o baja la mano para cambiarla.", hecho: "El molino exprime la caña. Su jugo se cuece y se vierte en moldes: al endurecerse, sale el pan de azúcar." }[fase], fase === "hecho" ? [["Terminar el capítulo →", null]] : [], () => abrirPanel("panel-final"));
+        if (fase === "idea") pedirIdea("La rueda grande (40 dientes) empuja a la pequeña (20 dientes), que mueve el molino. ¿Cómo girará el molino, comparado con la rueda grande?", ["Más deprisa", "Igual", "Más despacio"], () => { fase = "agua"; mostrarRetoN5(); estado("Abre la compuerta y compruébalo.", "status-warn", "n5-comprobar-idea"); });
+        else if (fase === "calcular") ponerReto("El molino debe dar 4 vueltas por cada vuelta de la rueda grande, que tiene 40 dientes. ¿Cuántos dientes necesita la rueda pequeña?", respN5, responderN5);
+        else ponerReto({ mirar: "Mira y cuenta: ¿cuántas vueltas da el molino mientras la rueda grande da una?", agua: "Pon en marcha el ingenio: haz pinza sobre la compuerta y súbela del todo.", engranaje: "Comprueba tu cálculo: haz pinza sobre la rueda pequeña y sube o baja la mano para cambiarla.", hecho: "El molino exprime la caña. Su jugo se cuece y se vierte en moldes: al endurecerse, sale el pan de azúcar." }[fase], fase === "hecho" ? [["Terminar el capítulo →", null]] : [], () => abrirPanel("panel-final"));
       }
       function responderN5(i) {
         if (fase !== "calcular" || !respN5[i]) return;
@@ -2045,8 +2066,8 @@
         ctrlA && ctrlA.poner(Math.round(apertura * 100));
         if (actual !== 4) return;
         if (fase === "agua" && apertura === 1) {
-          fase = "calcular"; respN5 = OPC_N5; mostrarRetoN5();
-          estado("¡El agua mueve la rueda! Cada diente de la rueda grande empuja un diente de la pequeña, que mueve el molino.", "status-ok", "n5-calcular");
+          fase = "mirar"; angMira = angR; mostrarRetoN5();
+          estado("¡El agua mueve la rueda! Cada diente de la rueda grande empuja un diente de la pequeña, que mueve el molino.", "status-ok", "n5-mirar");
         }
         else if (fase === "agua") estado("Sigue subiendo la compuerta: el agua tiene que caer sobre la rueda.", "status-warn", "n5-agua");
         refrescar();
@@ -2076,7 +2097,7 @@
         nombre: "El ingenio de azúcar", grupo: g, obra: true, marco: { ancho: 7.3, alto: 4.55, cx: 0.25, cy: 1.95 }, fondo: "canaveral",
         pistas: ["Primero haz pinza sobre la compuerta de la acequia y súbela del todo para que el agua mueva la rueda.", "En una vuelta, la rueda grande empuja sus 40 dientes. Si la pequeña tiene n dientes, da 40 : n vueltas. ¿Qué número cabe 4 veces en 40? Después cambia la rueda pequeña y mira el contador."],
         contexto: { epoca: "Canarias · siglo XVI", titulo: "El azúcar de las islas",
-          texto: "<p>Tras la conquista, en Gran Canaria, Tenerife, La Palma y La Gomera se plantó caña de azúcar y se construyeron decenas de <strong>ingenios</strong> para fabricar azúcar, que se vendía en Europa. En ellos trabajaban personas especializadas y también personas esclavizadas.</p><p>La mayoría de los ingenios usaba la fuerza del agua: una <strong>rueda hidráulica</strong> movía unas <strong>ruedas dentadas</strong>, y estas hacían girar el molino que trituraba la caña. Con ruedas de distinto número de dientes se conseguía que el molino girara más deprisa que la rueda: es una relación de <strong>proporcionalidad</strong>.</p><p class=\"reto\"><strong>Tu reto:</strong> abre la compuerta para mover la rueda. Después calcula cuántos dientes debe tener la rueda pequeña para que el molino dé 4 vueltas por cada vuelta de la rueda grande, y compruébalo.</p>" },
+          texto: "<p>Tras la conquista, en Gran Canaria, Tenerife, La Palma y La Gomera se plantó caña de azúcar y se construyeron decenas de <strong>ingenios</strong> para fabricar azúcar, que se vendía en Europa. En ellos trabajaban personas especializadas y también personas esclavizadas.</p><p>La mayoría de los ingenios usaba la fuerza del agua: una <strong>rueda hidráulica</strong> movía unas <strong>ruedas dentadas</strong>, y estas hacían girar el molino que trituraba la caña. Con ruedas de distinto número de dientes se cambiaba la velocidad del molino: es una relación de <strong>proporcionalidad</strong>.</p><p class=\"reto\"><strong>Tu reto:</strong> abre la compuerta para mover la rueda. Después calcula cuántos dientes debe tener la rueda pequeña para que el molino dé 4 vueltas por cada vuelta de la rueda grande, y compruébalo.</p>" },
         agarres() { return fase === "agua" ? [[compuerta.position.x, compuerta.position.y, 0]] : fase === "engranaje" ? [[pinon.position.x, pinon.position.y, ZG + 0.1]] : []; },
 
         nota: "Siglo XVI: en Gran Canaria, Tenerife, La Palma y La Gomera hubo decenas de ingenios. La mayoría usaba la fuerza del agua. Modelo simplificado.",
@@ -2086,7 +2107,7 @@
           etiqueta("rueda dentada: 40 dientes", "geo", () => [RX, RY + N1D * MOD + 0.3, ZG]);
           etiqueta("panes de azúcar", "", () => (hecho && tf > 2 ? [0.15, 1.28, 1.0] : null));
           etiqueta("molino", "geo", () => [1.75, RY + 0.85, ZG]);
-          if (fase === "agua") { ponerAgua(apertura); estado("En el ingenio, la fuerza del agua mueve el molino que tritura la caña.", "status-warn", "n5-ini"); }
+          if (fase === "agua" || fase === "idea") { ponerAgua(apertura); estado(fase === "idea" ? "No hace falta acertar: elige lo que crees que pasará y después lo compruebas." : "En el ingenio, la fuerza del agua mueve el molino que tritura la caña.", "status-warn", "n5-ini"); }
           else refrescar();
           canero.cargar(); mostrarRetoN5();
         },
@@ -2106,6 +2127,11 @@
         tick(dt) {
           if (hecho) servir(dt);
           const w = apertura * 0.9; angR += w * dt;
+          if (fase === "mirar" && angR - angMira >= Math.PI * 2) {
+            fase = "calcular"; respN5 = OPC_N5; mostrarRetoN5();
+            compararIdea("Más deprisa", "el molino da 2 vueltas por cada vuelta de la rueda grande.");
+            estado("40 dientes : 20 dientes = 2 vueltas.", "status-ok", "n5-calcular");
+          }
           if ((tCuenta += dt) > 0.25) { tCuenta = 0; refrescar(); }
           rueda.rotation.z = -angR; grande.rotation.z = -angR;
           if (pinon) pinon.rotation.z = angR * (N1D / n2) + Math.PI / n2; muela.rotation.y = angR * (N1D / n2);

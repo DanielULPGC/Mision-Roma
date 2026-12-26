@@ -145,9 +145,10 @@
     .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
       display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
     .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
-    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 4;display:flex;gap:10px} .obra #respuestas:empty{display:none}
     .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
-    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #ficha>:is(#reto,#idea,#estado,#pista){grid-column:1}
+    .obra #idea{margin:0;padding:5px 10px;background:var(--papel-2);border-left:4px solid #7c4a1e;font-size:1rem;line-height:1.35} .obra #idea[hidden]{display:none}
     .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
     .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
     .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
@@ -163,7 +164,7 @@
       .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
       .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
       .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
-      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #ficha #estado,.obra #ficha #pista,.obra #idea{font-size:.92rem}
       .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
     }
     @media (orientation: landscape) and (max-height: 520px){
@@ -182,7 +183,8 @@
       .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
       .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
       .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
-      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem} .obra #idea{font-size:.76rem;padding:3px 7px}
+      .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
@@ -219,7 +221,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
-    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><p id="idea" role="status" hidden></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -408,6 +410,7 @@
     function verPista(texto) { const c = $("pista"); c.hidden = false; porModo(c, texto); }
     function mostrarPista() {
       if (!etapa) return;
+      if (pidiendoIdea) { verPista("No hace falta acertar: elige lo que crees que pasará y después lo compruebas."); return; }   // no cuenta como pista usada
       // Las pistas pueden ser una lista fija o una función que devuelve las de la fase actual del reto
       const ps = typeof etapa.pistas === "function" ? etapa.pistas() : etapa.pistas;
       const lista = ps && ps.length ? ps : [etapa.nota];
@@ -1423,7 +1426,24 @@
       document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
       if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
     }
+    // v3.25 · Predecir, observar y explicar: se elige una idea antes de actuar. No se corrige ni cuenta como fallo;
+    // queda a la vista mientras se comprueba y al final se compara con lo que ha pasado.
+    const IDEAS = [];   // una por etapa: { texto, vista }
+    let pidiendoIdea = false;
+    function pedirIdea(pregunta, opciones, seguir) {
+      const i = actual;
+      ponerReto(pregunta, opciones.map((o) => [o, null]), (j) => { IDEAS[i] = { texto: opciones[j], vista: false }; seguir(); });
+      pidiendoIdea = true;
+    }
+    function compararIdea(acierto, loQueHaPasado) {
+      const d = IDEAS[actual]; if (!d || d.vista) return;
+      d.vista = true; $("idea").hidden = false;
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+    }
     function ponerReto(texto, opciones, alResponder) {
+      pidiendoIdea = false;
+      const d = IDEAS[actual]; $("idea").hidden = !d || d.vista;
+      if (d && !d.vista) $("idea").textContent = "Tu idea: «" + d.texto + "».";
       $("pista").hidden = true;   // la pista era de la pregunta anterior
       actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
       porModo($("reto"), texto);
@@ -1545,7 +1565,7 @@
       g.add(...torres);
       const barras = new THREE.Group(); g.add(barras);
       const diag = Array(NP).fill(false);
-      let carga = 0, arrastre = null, fase = "arriostrar", hecho = false, visto = false;
+      let carga = 0, arrastre = null, fase = "idea", hecho = false, visto = false;
       // v3.20 · Barquilla con suelo, techo y cabinas a los lados, colgada por cables de un carro que corre por la viga
       const barquilla = new THREE.Group(), matCabina = new THREE.MeshStandardMaterial({ color: 0xc08a55, roughness: 0.7 }), matVidrio = new THREE.MeshStandardMaterial({ color: 0xbcd6e2, roughness: 0.15, metalness: 0.1 });
       {
@@ -1561,8 +1581,9 @@
       function mostrarReto() {
         if (actual !== 1) return;
         const k = fase + (fase === "arriostrar" ? (!libres() ? "3" : visto ? "2" : "1") : ""); if (k === clave) return; clave = k;
-        if (fase === "pregunta") ponerReto("¿Cuántos triángulos tiene ahora la viga?", OPC.map((o) => [o[0], o[1] === 8 ? null : "mal"]), (i) => responder(OPC[i][1]));
-        else ponerReto({ arriostrar1: "¿Aguanta la viga hecha de cuadrados? Haz pinza sobre la barquilla y bájala.", arriostrar2: "Refuerza la viga: haz pinza dentro de cada cuadrado para ponerle una diagonal.", arriostrar3: "Comprueba la viga reforzada: haz pinza sobre la barquilla y bájala.", hecho: "El puente ya funciona: la barquilla cruza la ría con personas y vehículos, y los barcos pueden pasar." }[k], []);
+        if (fase === "idea") pedirIdea("La viga está hecha de cuadrados. ¿Qué le pasará al bajar la barquilla con su peso?", ["No cambiará de forma", "Se torcerá", "Se partirá"], () => { fase = "arriostrar"; mostrarReto(); estado("Ahora baja la barquilla y compruébalo.", "status-warn", "c2-comprobar"); });
+        else if (fase === "pregunta") ponerReto("¿Cuántos triángulos tiene ahora la viga?", OPC.map((o) => [o[0], o[1] === 8 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        else ponerReto({ arriostrar1: "Comprueba tu idea: haz pinza sobre la barquilla y bájala.", arriostrar2: "Refuerza la viga: haz pinza dentro de cada cuadrado para ponerle una diagonal.", arriostrar3: "Comprueba la viga reforzada: haz pinza sobre la barquilla y bájala.", hecho: "El puente ya funciona: la barquilla cruza la ría con personas y vehículos, y los barcos pueden pasar." }[k], []);
       }
       function libres() { return diag.filter((d) => !d).length; }
       function construir() {
@@ -1578,6 +1599,7 @@
       }
       function arriostrar(i) {
         if (fase !== "arriostrar" || diag[i]) return;
+        if (!visto) { estado("Antes baja la barquilla: comprueba qué le pasa a la viga.", "status-warn", "c2-antes"); return; }
         diag[i] = true; construir(); mostrarReto();
         estado(libres() ? "Diagonal puesta: ese panel ya está formado por dos triángulos. Faltan " + libres() + "." : "¡Todos los paneles tienen diagonal!", libres() ? "status-warn" : "status-ok", "c2-d" + libres());
         refrescar();
@@ -1586,8 +1608,10 @@
         carga = clamp(v, 0, 1); construir();
         if (actual !== 1) return;
         if (carga > 0.85 && fase === "arriostrar") {
-          if (libres()) { visto = true; mostrarReto(); }
-          if (libres()) estado("¡El puente se tuerce! Los cuadrados se deforman en paralelogramos.", "status-warn", "c2-tuerce-" + libres());
+          if (libres()) {
+            visto = true; mostrarReto(); compararIdea("Se torcerá", "la viga se tuerce.");
+            estado("¡El puente se tuerce! Los cuadrados se deforman en paralelogramos.", "status-warn", "c2-tuerce-" + libres());
+          }
           else { fase = "pregunta"; mostrarReto(); estado("¡El puente aguanta sin deformarse!", "status-ok", "c2-preg"); }
         }
         refrescar();
@@ -1599,12 +1623,12 @@
       }
       function refrescar() {
         if (actual !== 1) return;
-        metricas(["Paneles con diagonal: " + (NP - libres()) + " de " + NP, "Triángulos: " + (hecho ? 2 * NP : "¡cuéntalos tú!"), "Carga: " + Math.round(carga * 100) + " %", libres() && carga > 0.1 ? "Forma: se deforma" : "Forma: rígida"]);
+        metricas(["Paneles con diagonal: " + (NP - libres()) + " de " + NP, "Triángulos: " + (hecho ? 2 * NP : "¡cuéntalos tú!"), "Carga: " + Math.round(carga * 100) + " %", !visto && carga <= 0.1 ? "Forma: por comprobar" : libres() && carga > 0.1 ? "Forma: se deforma" : "Forma: rígida"]);
       }
       construir();
       return {
         contexto: { epoca: "Siglo XIX · 1893", titulo: "Cruzar la ría sin parar a los barcos",
-          texto: "<p>En el siglo XIX, la Revolución Industrial permitió fabricar mucho hierro y acero. Con ellos se levantaron puentes, estaciones y torres enormes, hechos de <strong>barras unidas</strong>.</p><p>Entre Getxo y Portugalete, cerca de Bilbao, había que cruzar la ría sin cortar el paso a los barcos. El arquitecto Alberto de Palacio proyectó una solución nueva: una <strong>barquilla</strong> que cuelga de una viga muy alta y lleva personas y vehículos de una orilla a la otra. El <strong>Puente de Vizcaya</strong> se terminó en 1893 y fue el primer puente transbordador del mundo.</p><p>Una viga así tiene que soportar el peso sin torcerse. El secreto está en la forma que dibujan sus barras.</p><p class=\"reto\"><strong>Tu reto:</strong> baja la barquilla para cargar la viga y mira qué le pasa. Después refuérzala con diagonales hasta que no se deforme y cuenta las figuras que la hacen rígida.</p>" },
+          texto: "<p>En el siglo XIX, la Revolución Industrial permitió fabricar mucho hierro y acero. Con ellos se levantaron puentes, estaciones y torres enormes, hechos de <strong>barras unidas</strong>.</p><p>Entre Getxo y Portugalete, cerca de Bilbao, había que cruzar la ría sin cortar el paso a los barcos. El arquitecto Alberto de Palacio proyectó una solución nueva: una <strong>barquilla</strong> que cuelga de una viga muy alta y lleva personas y vehículos de una orilla a la otra. El <strong>Puente de Vizcaya</strong> se terminó en 1893 y fue el primer puente transbordador del mundo.</p><p>Una viga así tiene que soportar mucho peso. El secreto está en la forma que dibujan sus barras.</p><p class=\"reto\"><strong>Tu reto:</strong> baja la barquilla para cargar la viga y mira qué le pasa. Después ponle diagonales, vuelve a probarla y cuenta las figuras que se forman.</p>" },
         nombre: "El Puente de Vizcaya", grupo: g, obra: true, marco: { ancho: 5.9, alto: 3.95, cy: 1.75 }, fondo: "ria",
         pistas: ["Haz pinza dentro de cada cuadrado de la viga para ponerle una diagonal.", "Cuando los 4 paneles tengan diagonal, baja la barquilla. Cada cuadrado con una diagonal se divide en 2 triángulos."],
         agarres() { if (fase !== "arriostrar") return []; const l = []; for (let i = 0; i < NP; i++) if (!diag[i]) l.push([X0 + (i + 0.5) * LP, Y0 + HP / 2, 0.1]); return l.length && visto ? l : [[0, barquilla.position.y, 0.4]]; },
@@ -1613,15 +1637,16 @@
           etiqueta("viga de hierro", "", () => [0, Y0 + HP + 0.3, 0.2]);
           etiqueta("barquilla", "geo", () => [barquilla.position.x + 0.85, barquilla.position.y, 0.2]);
           if (fase === "arriostrar") estado("La barquilla lleva personas y vehículos: la viga soporta su peso.", "status-warn", "c2-ini");
+          else if (fase === "idea") estado("No hace falta acertar: elige lo que crees que pasará y después lo compruebas.", "status-warn", "c2-idea");
           clave = ""; mostrarReto();
           refrescar();
         },
         alternativos() {
           filaRango("Carga de la barquilla (%)", 0, 100, 5, 0, (v) => cargar(v / 100), (v) => v + " por ciento", () => fase === "arriostrar");
-          filaBotones(Array.from({ length: NP }, (_, i) => ["Diagonal en el panel " + (i + 1), () => arriostrar(i)]), () => fase === "arriostrar");
+          filaBotones(Array.from({ length: NP }, (_, i) => ["Diagonal en el panel " + (i + 1), () => arriostrar(i)]), () => fase === "arriostrar" && visto);
         },
         down(x, y) {
-          const p = enPlano(x, y); if (!p) return false;
+          const p = enPlano(x, y); if (!p || fase === "idea") return false;
           if (Math.abs(p.x) < 0.7 && Math.abs(p.y - barquilla.position.y) < 0.5) { arrastre = { py: p.y, c0: carga }; return true; }
           if (p.y > Y0 && p.y < Y0 + HP && p.x > X0 && p.x < -X0) { arriostrar(Math.floor((p.x - X0) / LP)); }
           return false;

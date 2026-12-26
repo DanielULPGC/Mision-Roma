@@ -145,9 +145,10 @@
     .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
       display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
     .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
-    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 4;display:flex;gap:10px} .obra #respuestas:empty{display:none}
     .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
-    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #ficha>:is(#reto,#idea,#estado,#pista){grid-column:1}
+    .obra #idea{margin:0;padding:5px 10px;background:var(--papel-2);border-left:4px solid #7c4a1e;font-size:1rem;line-height:1.35} .obra #idea[hidden]{display:none}
     .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
     .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
     .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
@@ -163,7 +164,7 @@
       .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
       .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
       .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
-      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #ficha #estado,.obra #ficha #pista,.obra #idea{font-size:.92rem}
       .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
     }
     @media (orientation: landscape) and (max-height: 520px){
@@ -182,7 +183,8 @@
       .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
       .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
       .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
-      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem} .obra #idea{font-size:.76rem;padding:3px 7px}
+      .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
@@ -219,7 +221,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
-    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><p id="idea" role="status" hidden></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -409,6 +411,7 @@
     function verPista(texto) { const c = $("pista"); c.hidden = false; porModo(c, texto); }
     function mostrarPista() {
       if (!etapa) return;
+      if (pidiendoIdea) { verPista("No hace falta acertar: elige lo que crees que pasará y después lo compruebas."); return; }   // no cuenta como pista usada
       // Las pistas pueden ser una lista fija o una función que devuelve las de la fase actual del reto
       const ps = typeof etapa.pistas === "function" ? etapa.pistas() : etapa.pistas;
       const lista = ps && ps.length ? ps : [etapa.nota];
@@ -1389,7 +1392,24 @@
       document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
       if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
     }
+    // v3.25 · Predecir, observar y explicar: se elige una idea antes de actuar. No se corrige ni cuenta como fallo;
+    // queda a la vista mientras se comprueba y al final se compara con lo que ha pasado.
+    const IDEAS = [];   // una por etapa: { texto, vista }
+    let pidiendoIdea = false;
+    function pedirIdea(pregunta, opciones, seguir) {
+      const i = actual;
+      ponerReto(pregunta, opciones.map((o) => [o, null]), (j) => { IDEAS[i] = { texto: opciones[j], vista: false }; seguir(); });
+      pidiendoIdea = true;
+    }
+    function compararIdea(acierto, loQueHaPasado) {
+      const d = IDEAS[actual]; if (!d || d.vista) return;
+      d.vista = true; $("idea").hidden = false;
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+    }
     function ponerReto(texto, opciones, alResponder) {
+      pidiendoIdea = false;
+      const d = IDEAS[actual]; $("idea").hidden = !d || d.vista;
+      if (d && !d.vista) $("idea").textContent = "Tu idea: «" + d.texto + "».";
       $("pista").hidden = true;   // la pista era de la pregunta anterior
       actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
       porModo($("reto"), texto);
@@ -1575,7 +1595,10 @@
       }
       const maestro = figura("maestro", g, 2.12, 0.25);
       const RETO2 = { romanico: "Románico: traza media circunferencia de A a B. ¿En qué punto de la línea clavarías el compás?", gotico: "Gótico: traza el arco apuntado. Clava el compás en A y en B, con la abertura de toda la luz.", hecho: "Un arco detrás de otro forman la nave de una iglesia, más alta que con arcos de medio punto." };
-      function mostrarRetoM2() { if (actual === 1) ponerReto(RETO2[fase], []); }
+      function mostrarRetoM2() { if (actual !== 1) return;
+        if (fase === "idea") pedirIdea("Ahora, un arco en punta con los mismos apoyos, A y B. ¿Hasta dónde llegará, comparado con el redondo?", ["Más alto", "Igual de alto", "Más bajo"], () => { fase = "gotico"; mostrarRetoM2(); refrescar(); estado("Traza el arco en punta y compruébalo.", "status-warn", "m2-comprobar"); });
+        else ponerReto(RETO2[fase], []);
+      }
       function animar(c, r, a0, a1, alAcabar) { dibujando = { c, r, a0, a1, t: 0, t0: performance.now(), alAcabar }; compas.visible = true; }
       function clavar(px) {
         if (dibujando || hecho) return;
@@ -1586,7 +1609,7 @@
           while (trazos.children.length) trazos.remove(trazos.children[0]);
           animar(c, r, Math.PI, 0, () => {
             if (cx === 0) {
-              dovelas(c, r, Math.PI, 0, 9); fase = "gotico"; mostrarRetoM2();
+              dovelas(c, r, Math.PI, 0, 9); fase = "idea"; mostrarRetoM2();
               estado("¡Arco de medio punto! El centro está en el punto medio y el radio es la mitad de la luz.", "status-ok", "m2-gotico");
             } else {
               estado("Centro a " + fmt(cx - A.x, 2).replace(",00", "") + " m de A: el arco cae a " + fmt(Math.abs(fin - B.x), 2) + " m de B. Busca con la regla un punto a la misma distancia de A que de B.", "status-error", "m2-mal-" + intentos);
@@ -1603,7 +1626,7 @@
           animar(c, r, lado === "A" ? 0 : Math.PI, lado === "A" ? Math.PI / 3 : (2 * Math.PI) / 3, () => {
             if (lado === "A") gotA = true; else gotB = true;
             if (gotA && gotB) {
-              hecho = true; fase = "hecho"; mostrarRetoM2();
+              hecho = true; fase = "hecho"; mostrarRetoM2(); compararIdea("Más alto", "el arco en punta mide 1,73 m de alto y el redondo, 1 m.");
               dovelas(A, 2, 0, Math.PI / 3, 6); dovelas(B, 2, Math.PI, (2 * Math.PI) / 3, 6);
               const tri = linea([[A.x, A.y, 0.29], [0, Y + Math.sqrt(3), 0.29], [B.x, B.y, 0.29], [A.x, A.y, 0.29]], M.cota.clone()); tri.material.depthTest = false; tri.renderOrder = 6; trazos.add(tri);
               completar(1, "¡Arco apuntado! Los dos arcos se cortan en la clave. A, B y la clave forman un triángulo equilátero: sus tres lados miden 2 m.");
@@ -1631,14 +1654,14 @@
       }
       function refrescar() {
         if (actual !== 1) return;
-        metricas(["Luz (de A a B): 2 m", fase === "romanico" ? "Arco de medio punto" : "Arco apuntado", "Alto del medio punto: 1 m", "Alto del apuntado: " + (hecho ? fmt(Math.sqrt(3), 2) + " m" : "—")]);
+        metricas(["Luz (de A a B): 2 m", fase === "romanico" || fase === "idea" ? "Arco de medio punto" : "Arco apuntado", "Alto del medio punto: 1 m", "Alto del apuntado: " + (hecho ? fmt(Math.sqrt(3), 2) + " m" : "—")]);
         ctrl && ctrl.poner(xSel);
       }
       return {
         nombre: "Del medio punto al arco apuntado", grupo: g, obra: true, marco: { ancho: 4.5, alto: 3.55, cx: 0.45, cy: 1.6 }, fondo: "obra",
         pistas: ["Románico: el arco de medio punto es media circunferencia, y su centro está a la misma distancia de A que de B. Usa la regla: la luz mide 2 m. Al acercar la mano verás a cuántos metros de A estás.", "Gótico: clava el compás primero en un apoyo y luego en el otro, con la abertura de toda la luz. Los dos arcos se cortan en lo alto."],
         contexto: { epoca: "Románico (siglos XI-XII) y gótico (siglos XII-XV)", titulo: "Del arco redondo al arco en punta",
-          texto: "<p>Las iglesias <strong>románicas</strong> usaban el arco de <strong>medio punto</strong>: media circunferencia apoyada en dos pilares. Para trazarlo, el maestro de obra clavaba el compás en el centro, a la misma distancia de los dos apoyos.</p><p>Las catedrales <strong>góticas</strong>, como la de Burgos, usaron el arco <strong>apuntado</strong>: dos arcos que se cortan en lo alto. Con él se podía construir más alto y abrir grandes ventanales.</p><p class=\"reto\"><strong>Tu reto:</strong> encuentra dónde clavar el compás para trazar un arco de medio punto de A a B (usa la regla para medir la luz y busca su mitad). Después traza el arco apuntado clavando el compás en los dos apoyos.</p>" },
+          texto: "<p>Las iglesias <strong>románicas</strong> usaban el arco de <strong>medio punto</strong>: media circunferencia apoyada en dos pilares. Para trazarlo, el maestro de obra clavaba el compás en el centro, a la misma distancia de los dos apoyos.</p><p>Las catedrales <strong>góticas</strong>, como la de Burgos, usaron el arco <strong>apuntado</strong>: dos arcos que se cortan en lo alto. Con él cambió la forma de las iglesias y se abrieron grandes ventanales.</p><p class=\"reto\"><strong>Tu reto:</strong> encuentra dónde clavar el compás para trazar un arco de medio punto de A a B (usa la regla para medir la luz y busca su mitad). Después traza el arco apuntado clavando el compás en los dos apoyos.</p>" },
         nota: "Modelo: luz de 2 m (1 unidad = 1 m). El arco apuntado de la actividad es el «equilátero»; había otros con más o menos apuntamiento.",
         entrar() {
           etiqueta("A", "geo", () => [A.x - 0.15, A.y + 0.2, 0.3]);
@@ -1648,12 +1671,13 @@
           etiqueta("0", "", () => [A.x, Y - 0.36, 0.35]).el.classList.add("abajo"); etiqueta("1 m", "", () => [0, Y - 0.3, 0.35]); etiqueta("2 m", "", () => [B.x, Y - 0.36, 0.35]).el.classList.add("abajo");
           const eMira = etiqueta("", "agua", () => { if (xMira === null || fase !== "romanico" || dibujando) return null; eMira.texto = "a " + fmt(xMira - A.x, 2) + " m de A"; return [xMira, Y + 0.42, 0.35]; });
           if (fase === "romanico") estado("Haz pinza en ese punto de la línea A-B. Usa la regla para medir.", "status-warn", "m2-ini");
+          else if (fase === "idea") estado("No hace falta acertar: elige lo que crees que pasará y después lo compruebas.", "status-warn", "m2-idea");
           maestro.cargar(); mostrarRetoM2();
           refrescar();
         },
         alternativos() {
-          ctrl = filaRango("Dónde clavas el compás", -1.5, 1.5, 0.05, xSel, (v) => (xSel = v), (v) => (v === 0 ? "en el punto medio" : fmt(Math.abs(v), 2) + " metros a la " + (v < 0 ? "izquierda" : "derecha") + " del centro"), () => fase !== "hecho");
-          filaBotones([["Trazar con el compás", () => clavar(xSel)]], () => fase !== "hecho");
+          ctrl = filaRango("Dónde clavas el compás", -1.5, 1.5, 0.05, xSel, (v) => (xSel = v), (v) => (v === 0 ? "en el punto medio" : fmt(Math.abs(v), 2) + " metros a la " + (v < 0 ? "izquierda" : "derecha") + " del centro"), () => fase !== "hecho" && fase !== "idea");
+          filaBotones([["Trazar con el compás", () => clavar(xSel)]], () => fase !== "hecho" && fase !== "idea");
         },
         down(x, y) { const p = enPlano(x, y); if (p && Math.abs(p.y - Y) < 0.35 && Math.abs(p.x) < 1.7) clavar(p.x); return false; },
         // Al acercar la mano a la línea A-B aparece una mira con la distancia a A
