@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.19 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.20 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,14 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.20 (26-12-2026): pantalla de obra en Edad Contemporánea
+
+- **Los cinco capítulos comparten ya el mismo diseño.** Reto fijo, respuestas grandes junto a la pregunta y un «cuaderno de datos». Las cuentas y las respuestas no cambian.
+- **Manos y personas del oficio.** Una vendedora de telas con su vara (etapa 1), la mano del torrero en la manivela del faro (etapa 3), una mano con lápiz que sigue a la barra elegida (etapa 4) y una mano en la palanca de la central (etapa 5). Las fuentes están en «Saber más» y en `docs/matriz-evidencias.md`; los rasgos y buena parte de la ropa son una recreación. El puente es un modelo a otra escala, así que no lleva figuras.
+- **Marcas de las reglas corregidas (etapa 1).** La vara se divide en cuartas y el metro, en decímetros. Antes ambos llevaban diez partes, también el trozo de metro que sobra, y sus marcas no valían 10 cm.
+- **La barquilla parece una barquilla (etapa 2):** tiene suelo, techo y cabinas, y cuelga con cables de un carro.
+- **Comprobado** en Chromium sin interfaz: las cinco etapas completas en cinco tamaños de pantalla y sus acciones con el ratón; axe, sin infracciones en dos tamaños. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.19 (26-12-2026): pantalla de obra en Edad Moderna
 
