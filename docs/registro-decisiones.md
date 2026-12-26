@@ -84,3 +84,7 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.16 | Una persona de cada oficio en las etapas 2 a 5 | La idea rectora del proyecto son las manos que construyeron; ropa y herramientas con fuente | Escenas sin personas; repetir el cantero en todas |
 | 3.16 | Etapa 1 sin figura humana | Perfil de 1200 m con alturas exageradas: una persona falsearía la escala | Colocar un agrimensor fuera de escala |
 | 3.16 | Acequiero con ropa de finales del siglo XIX | Es la época mejor documentada (Grau-Bassas) | Vestirlo del siglo XVI, sin fuente suficiente |
+| 3.17 | Pantalla de obra en las cinco etapas de Prehistoria | Misma forma de leer el reto y responder en los capítulos revisados | Rediseñar cada capítulo de una manera |
+| 3.17 | Mano realista en la pared, de 20 cm, con la cuadrícula centrada en el dedo corazón | La mano es la protagonista de la etapa; el largo se cuenta en una sola columna | Mano hecha con rectángulos y trazos redondeados |
+| 3.17 | No contar los trocitos de menos de un quinto de cuadro | La estimación se aleja un 5 % de la medida real del dibujo; contándolos, un 31 % | Contar todos los trozos como medio cuadro |
+| 3.17 | Prehistoria sin figuras de cuerpo entero | Los objetos están ampliados y el dolmen se ve desde arriba: falsearían la escala | Colocar personas fuera de escala |

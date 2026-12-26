@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.16 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.17 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,14 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.17 (26-12-2026): pantalla de obra en Prehistoria
+
+- **Mismo diseño que Misión Roma en las cinco etapas.** Reto fijo, respuestas grandes junto a la pregunta y un «cuaderno de campo» con los datos. Los controles que no sirven en una fase se ocultan.
+- **Una mano realista en la cueva (etapa 2).** Sustituye a la mano dibujada con formas simples. Sigue midiendo 20 cm, 4 cuadros justos. Como su contorno es otro, cambian los cuadros que ocupa y las respuestas sobre la superficie (están en el solucionario). Los trocitos de menos de un quinto de cuadro no se cuentan. Si la imagen no se carga, aparece la mano anterior.
+- **La elección de la piedra (etapa 1)** se puede hacer en la escena o con botones, en orden cambiante.
+- **Sin personas a escala.** El bifaz, la mano, la vasija y la pintadera se ven muy ampliados y el dolmen, desde arriba: una figura de cuerpo entero falsearía la escala.
+- **Comprobado** en Chromium sin interfaz: las cinco etapas completas en ordenador, tableta y móvil, y sus arrastres con el ratón. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.16 (26-12-2026): pantalla de obra en toda Misión Roma
 

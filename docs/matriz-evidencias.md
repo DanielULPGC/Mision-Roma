@@ -15,7 +15,7 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 | Bifaz | Talla bifacial alterna, negativos invasores, retoque del filo y córtex residual en la base | Conocimiento tecnológico general | Modelo didáctico (la pieza no reproduce ningún bifaz concreto) |
 | Mano en negativo | El Castillo, ≥ 37 300 años | Pike et al. (2012), *Science*, 336, 1409-1413, https://doi.org/10.1126/science.1219957 | Documentado |
 | Mano en negativo | Posible autoría neandertal (Maltravieso), en debate | Hoffmann et al. (2018), https://doi.org/10.1126/science.aap7778; White et al. (2020), https://doi.org/10.1016/j.jhevol.2019.102640 | Interpretado |
-| Mano en negativo | Mano de 20 cm; cuadrícula de 5 cm | — | Modelo didáctico |
+| Mano en negativo | Mano de 20 cm; cuadrícula de 5 cm | Figura propia sobre la base anatómica de MakeHuman (CC0); no reproduce una mano de El Castillo | Modelo didáctico |
 | Mano en negativo | Superficie estimada con cuadros enteros y medios trozos; panel de 44 × 32 cm | — | Modelo didáctico |
 | Cerámica cardial | Decoración con el borde de *Cerastoderma*; Cova de l'Or, hacia 5300 a. C. | Zilhão (2001), *PNAS*, 98(24), 14180-14185, https://doi.org/10.1073/pnas.241522898 | Documentado |
 | Cerámica cardial | Una sola franja en el hombro; medidas de la vasija | — | Modelo didáctico |
