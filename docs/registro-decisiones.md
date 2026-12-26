@@ -132,3 +132,7 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.27 | Motivo de ensayo sin simetría en la pintadera, declarado como inventado | Con un dibujo simétrico, el reflejo no se ve | Presentarlo como motivo indígena |
 | 3.27 | Opciones de longitud parecida en el portulano | La opción más larga puede delatar la respuesta (Haladyna et al., 2002, https://doi.org/10.1207/S15324818AME1503_5) | Mantener la aclaración dentro de la opción correcta |
 | 3.27 | Sin anillo azul donde encontrar el punto es la pregunta (valle y compás de los arcos) | El anillo daría la respuesta | Ponerlo en todas las etapas |
+| 3.29 | Inicio, pasaporte, línea del tiempo y paneles con el papel, la tinta y el granate de las etapas | Dos lenguajes visuales en un mismo recurso obligaban a reaprender dónde está cada cosa | Oscurecer las etapas |
+| 3.29 | Recuadro ampliado de Canarias en el portulano y mapa más ancho por el Atlántico | A la escala del mapa las islas miden pocos píxeles; ampliarlas en su sitio falsearía la distancia y el rumbo | Agrandar las islas sobre el mapa |
+| 3.29 | Contornos actuales de las islas, declarados como tales | La carta de 1339 solo dibuja Lanzarote, Lobos y Fuerteventura (Quartapelle, 2023) | Imitar el trazo de Dulcert |
+| 3.29 | Dar las medidas en cada enunciado de las velas | «La misma base y la misma altura» admite dos lecturas | Mantener la fórmula y aclararla en la pista |

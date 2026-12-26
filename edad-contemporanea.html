@@ -188,6 +188,24 @@
       .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
+    /* v3.29 · La portada, la presentación y los paneles comparten el lenguaje visual de las etapas: papel, tinta y granate */
+    :root{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    #inicio,.panel{background:rgba(43,33,26,.6)}
+    body:has(#inicio:not([hidden])) :is(#hud,#controles){visibility:hidden}   /* aún no hay etapa: solo la presentación */
+    #portada{background:linear-gradient(#cfe3ec 0%,#e9dfcc 62%,#b89c78 100%)}
+    .tarjeta{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .tarjeta h2{font-family:var(--serif);font-size:1.45rem;line-height:1.2;color:var(--granate)}
+    .tarjeta h3{font-family:var(--serif);font-size:1.12rem;color:var(--granate)}
+    .tarjeta .antetitulo{color:#7c4a1e}
+    #cuerpo-contexto .reto{background:var(--papel-2);border-left-color:#7c4a1e}
+    .tarjeta :is(.privacidad,.fuente),#portada .fuente{opacity:1;color:#55463a;font-size:.8rem}
+    .tarjeta a,#portada .fuente a,.enlace-pasaporte{color:var(--granate)}
+    .tarjeta button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .tarjeta button.principal{background:var(--granate);color:var(--papel);border-color:var(--granate)}
+    .tarjeta :is(button,input,a):focus-visible{outline:3px solid #0369a1;outline-offset:2px}
+    .tarjeta .opcion input{accent-color:var(--granate)}
+    #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
+    #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
   </style>
 </head>
 <body>

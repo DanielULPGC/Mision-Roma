@@ -72,7 +72,7 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 | Obrera | Mujeres que transportan materiales y preparan mortero en obras bajomedievales, en general con salario menor | Redondo de Fuenmayor, M. (2021), *Mirabilia Journal*, 32, 282-328; Iparraguirre Martínez, J. (2023), «Mujeres en la construcción», *Base de datos digital de iconografía medieval*, UCM (capitel de la torre de Babel, Pamplona; mural de la capilla de Santa Bárbara, Salamanca) | Documentado; toca, saya y colores: recreación |
 | Rosetón | El radio cabe 6 veces en la circunferencia | Geometría clásica | Documentado |
 | Lacería | Alicatados nazaríes; estrella de 8 puntas por giro de 45° | UNESCO (1984); Díez Jorge (2007), *Archivo Español de Arte*, 80(317), 25-43 | Documentado (patrón simplificado) |
-| Portulano | Cartas portulanas y Canarias; rumbo y distancia Mallorca-Lanzarote | Quartapelle (2017), *Revista de Historia Canaria*, 199, 11-37; Quartapelle (2023), *Revista de Historia Canaria*, 205, 323-336, https://doi.org/10.25145/j.histcan.2023.205.13 | Documentado (mapa esquemático) |
+| Portulano | Cartas portulanas y Canarias; rumbo y distancia Mallorca-Lanzarote | Quartapelle (2017), *Revista de Historia Canaria*, 199, 11-37; Quartapelle (2023), *Revista de Historia Canaria*, 205, 323-336, https://doi.org/10.25145/j.histcan.2023.205.13 | Documentado (mapa esquemático; costas actuales de Natural Earth 1:10 m, dominio público, https://www.naturalearthdata.com/) |
 
 ## Edad Moderna · «Nuevos horizontes»
 
