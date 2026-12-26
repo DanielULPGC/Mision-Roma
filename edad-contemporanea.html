@@ -1656,7 +1656,7 @@
       }
       function refrescar() {
         if (actual !== 1) return;
-        metricas(["Paneles con diagonal: " + (NP - libres()) + " de " + NP, "Triángulos: " + (hecho ? 2 * NP : "¡cuéntalos tú!"), "Carga: " + Math.round(carga * 100) + " %", !visto && carga <= 0.1 ? "Forma: por comprobar" : libres() && carga > 0.1 ? "Forma: se deforma" : "Forma: rígida"]);
+        metricas(["Paneles con diagonal: " + (NP - libres()) + " de " + NP, "Triángulos: " + (hecho ? 2 * NP : "¡cuéntalos tú!"), "Carga: " + Math.round(carga * 100) + " %", !visto && carga <= 0.1 ? "Forma: por comprobar" : !libres() ? "Forma: rígida" : carga > 0.1 ? "Forma: se deforma" : "Forma: sin peso no se nota"]);
       }
       construir();
       return {
@@ -1743,12 +1743,14 @@
         for (let i = 0; i < n; i++) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.45, 4.2, 24, 1, true), matHaz); h.geometry.translate(0, -2.1, 0); h.rotation.z = Math.PI / 2; const piv = new THREE.Group(); piv.rotation.y = (i / n) * Math.PI * 2; piv.add(h); lente.add(piv); }
       }
       function poner(nn, tt) {
+        // v3.27 · Conseguido el ajuste, los haces no cambian: la pregunta habla de 3 haces
+        if (fase !== "ajustar") { refrescar(); return; }
         n = clamp(Math.round(nn), 1, 6); T = clamp(Math.round(tt / 5) * 5, 5, 30); haces();
         situarManivela(); aguja.rotation.z = -(T / 30) * Math.PI * 2;     // la esfera va de 0 a 30 s; cada marca son 5 s
         ctrlN && ctrlN.poner(n); ctrlT && ctrlT.poner(T);
         if (actual !== 2) return;
         if (fase === "ajustar") {
-          if (n === 3 && T / n === 5) { fase = "pregunta"; mostrarReto(); estado("¡El barco ve un destello cada 5 segundos! " + T + " s : 3 haces = 5 s.", "status-ok", "c3-preg"); }
+          if (n === 3 && T / n === 5) { fase = "pregunta"; arrastre = null; mostrarReto(); estado("¡El barco ve un destello cada 5 segundos! " + T + " s : 3 haces = 5 s.", "status-ok", "c3-preg"); }
           else if (T / n === 5) estado("Un destello cada 5 s, ¡bien calculado! Pero este faro tiene que tener 3 haces.", "status-warn", "c3-5s-" + n);
           else estado("Ahora el barco ve un destello cada " + T + " : " + n + " = " + fmt(T / n, 1) + " s.", "status-warn", "c3-" + n + "-" + T);
         }
@@ -1767,7 +1769,7 @@
       return {
         nombre: "El faro de Maspalomas", grupo: g, obra: true, marco: { ancho: 5.3, alto: 4.75, cx: 0.75, cy: 2.15 }, fondo: "maspalomas",
         pistas: ["La linterna cambia el número de haces (sube o baja la mano). La esfera de la relojería cambia los segundos de cada vuelta (mueve la mano a los lados). Pon 3 haces.", "Destello cada = segundos por vuelta : número de haces. Con 3 haces, ¿qué número de segundos dividido entre 3 da 5? Para el ángulo: una vuelta completa son 360°."],
-        agarres() { return fase !== "hecho" ? [[XT, HT + 0.25, 0.4], [XD, YD, 0.4]] : []; },
+        agarres() { return fase === "ajustar" ? [[XT, HT + 0.25, 0.4], [XD, YD, 0.4]] : []; },
         contexto: { epoca: "Siglo XIX · 1890", titulo: "Luces para guiar a los barcos",
           texto: "<p>En el siglo XIX se construyeron muchos <strong>faros</strong> en las costas para que los barcos no chocaran de noche. Cada faro tiene su propia señal: un número de destellos cada cierto tiempo, para que los marinos sepan cuál es y dónde están.</p><p>Los destellos se consiguen con una <strong>lente que gira</strong> y lanza varios haces de luz, movida por un mecanismo de relojería. El <strong>faro de Maspalomas</strong>, en el sur de Gran Canaria, se encendió en 1890; lo proyectó el ingeniero grancanario Juan León y Castillo.</p><p class=\"reto\"><strong>Tu reto:</strong> este faro de la actividad (un modelo, no el real) tiene 3 haces y debe dar un destello cada 5 s. Ajusta los haces y el tiempo de cada vuelta, y calcula el ángulo que hay entre dos haces.</p>" },
         nota: "El faro de Maspalomas (Gran Canaria) se encendió en 1890; lo proyectó el ingeniero grancanario Juan León y Castillo. Los destellos de la actividad son un modelo.",
@@ -1783,6 +1785,7 @@
           ctrlT = filaRango("Segundos por vuelta", 5, 30, 5, T, (v) => poner(n, v), (v) => v + " segundos", () => fase === "ajustar");
         },
         down(x, y) {
+          if (fase !== "ajustar") return false;
           const p = enPlano(x, y); if (!p) return false;
           if (Math.hypot(p.x - XD, p.y - YD) < 0.5) { arrastre = { tipo: "t", px: p.x, t0: T }; return true; }
           if (Math.hypot(p.x - XT, p.y - (HT + 0.25)) < 0.9) { arrastre = { tipo: "n", py: p.y, n0: n }; return true; }
@@ -1854,13 +1857,13 @@
         const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, H2), new THREE.MeshBasicMaterial({ map: nitida(new THREE.CanvasTexture(cv)), transparent: true, toneMapped: false })); m.position.set(XB[2], YB + H2 / 2, 0.32); m.visible = false; g.add(m); return m;
       })();
       let sel = 0, arrastre = null, fase = "barras", hecho = false, ctrlS = null, ctrlV = null;
-      const OPC = barajar([["Unas 2 veces", 2], ["Casi 5 veces", 5], ["Unas 10 veces", 10]]);
+      const OPC = barajar([["Por 2, más o menos", 2], ["Por 5, más o menos", 5], ["Por 10, más o menos", 10]]);
       // v3.20 · Mano con lápiz que sigue a la barra elegida
       const manoL = manoImagen("mano-lapiz", 0.95, 0.226, 0.065, 38, g);
       function situarLapiz() { manoL.situar(XB[sel] + 0.22, YB + alturas[sel], 0.4); manoL.ver(fase === "barras"); }
       function mostrarReto() {
         if (actual !== 3) return; veces.visible = hecho;
-        if (fase === "pregunta") ponerReto("Compara la primera barra con la última. ¿Cuántas veces más habitantes había en 2001 que en 1900?", OPC.map((o) => [o[0], o[1] === 5 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        if (fase === "pregunta") ponerReto("Compara la primera barra con la última. ¿Por cuánto se multiplicó la población entre 1900 y 2001?", OPC.map((o) => [o[0], o[1] === 5 ? null : "mal"]), (i) => responder(OPC[i][1]));
         else ponerReto(fase === "barras" ? "Completa el gráfico: haz pinza en lo alto de cada barra y súbela hasta el valor del censo." : "La barra de 1900 cabe casi 5 veces en la de 2001. Con datos así se calcula cuántas escuelas y hospitales hacen falta.", []);
       }
       function poner(i, h) {
@@ -1876,7 +1879,7 @@
       }
       function responder(v) {
         if (fase !== "pregunta" || hecho) return;
-        if (v === 5) { hecho = true; fase = "hecho"; mostrarReto(); completar(3, "¡Correcto! 1.694.477 : 364.408 ≈ 4,65: casi 5 veces más. En el siglo XX mucha gente canaria emigró a Cuba y Venezuela; en la segunda mitad la situación empezó a cambiar y, sobre todo desde finales de siglo, Canarias recibe más población de la que sale."); }
+        if (v === 5) { hecho = true; fase = "hecho"; mostrarReto(); completar(3, "¡Correcto! 1.694.477 : 364.408 ≈ 4,65: la población se multiplicó casi por 5. En el siglo XX mucha gente canaria emigró a Cuba y Venezuela; en la segunda mitad la situación empezó a cambiar y, sobre todo desde finales de siglo, Canarias recibe más población de la que sale."); }
         else estado("Compara: unos 364 mil en 1900 y casi 1,7 millones en 2001. ¿Cuántas veces cabe 364 mil en 1,7 millones?", "status-warn", "c4-mal-" + v);
       }
       function refrescar() {
@@ -1886,7 +1889,7 @@
       barras.forEach((b, i) => poner(i, 0.3));
       return {
         contexto: { epoca: "Siglo XX · de 1900 a 2001", titulo: "Contar a la población",
-          texto: "<p>Para saber cuántas personas viven en un lugar se hacen <strong>censos</strong>, más o menos cada diez años. Con sus datos se puede ver cómo cambia la población a lo largo del tiempo.</p><p>En el siglo XX la población de Canarias creció mucho. También hubo épocas en que mucha gente canaria emigró, sobre todo a Cuba y Venezuela. En la segunda mitad del siglo XX la situación empezó a cambiar y, sobre todo desde finales de siglo, Canarias recibe más población de la que sale.</p><p>Un <strong>gráfico de barras</strong> ayuda a comparar cantidades de un vistazo: cada barra es tan alta como el dato que representa, según una escala.</p><p class=\"reto\"><strong>Tu reto:</strong> dibuja el gráfico de barras con los datos de tres censos y compara cuántas veces creció la población entre 1900 y 2001.</p>" },
+          texto: "<p>Para saber cuántas personas viven en un lugar se hacen <strong>censos</strong>. En el siglo XX se hacían más o menos cada diez años; ahora, en España, se publica uno cada año. Con sus datos se puede ver cómo cambia la población a lo largo del tiempo.</p><p>En el siglo XX la población de Canarias creció mucho. También hubo épocas en que mucha gente canaria emigró, sobre todo a Cuba y Venezuela. En la segunda mitad del siglo XX la situación empezó a cambiar y, sobre todo desde finales de siglo, Canarias recibe más población de la que sale.</p><p>Un <strong>gráfico de barras</strong> ayuda a comparar cantidades de un vistazo: cada barra es tan alta como el dato que representa, según una escala.</p><p class=\"reto\"><strong>Tu reto:</strong> dibuja el gráfico de barras con los datos de tres censos y compara cuántas veces creció la población entre 1900 y 2001.</p>" },
         nombre: "La población de Canarias", grupo: g, obra: true, marco: { ancho: 5.5, alto: 4.4, cy: PCY }, fondo: "ciudad_moderna",
         pistas: ["Haz pinza sobre la parte de arriba de una barra y sube la mano. La barra se pone verde cuando acierta.", "Cada línea de la pizarra vale 250.000 habitantes: 1900 queda algo por encima de la primera línea; 1950, algo por encima de la tercera; 2001, cerca de la séptima."],
         agarres() { return fase === "barras" ? XB.filter((x, i) => !ok[i]).map((x) => [x, YB + alturas[XB.indexOf(x)], 0.32]) : []; },
@@ -2426,16 +2429,16 @@
        <h3>Destellos que se reconocen</h3><p>Muchos faros tienen una lente que gira. Cada haz de luz que pasa frente a un barco se ve como un destello. Si la lente tiene n haces y da una vuelta en T segundos, se ve un destello cada T : n segundos. Los haces están repartidos por igual alrededor de la lente. Cada faro tiene su ritmo, para que los marinos sepan cuál ven.</p>
        <h3>Las manos del torrero</h3><p>El torrero, o farero, cuidaba la luz. En faros como el de Ceuta, hacia 1912, la lente giraba con una maquinaria de relojería y había que darle cuerda con una manivela cada dos horas.</p>
        <p class="fuente">Turismo de Gran Canaria, «The inner light of Maspalomas Lighthouse». Solano, V. C. (29-10-2017), <em>El Faro de Ceuta</em> (fuente periodística: la manivela, en el faro de Ceuta hacia 1912). La maquinaria y el ritmo de destellos de la actividad son un modelo, no los del faro real; la mano del torrero es una recreación.</p>`,
-      `<h3>Contar a la población</h3><p>Los <strong>censos</strong> cuentan cada cierto tiempo a todas las personas que viven en un lugar. Con sus datos se hacen tablas y gráficos.</p>
+      `<h3>Contar a la población</h3><p>Los <strong>censos</strong> cuentan a todas las personas que viven en un lugar. En España se hacían más o menos cada diez años; desde el de 2021, el Instituto Nacional de Estadística (INE) publica uno cada año. Con sus datos se hacen tablas y gráficos.</p>
        <h3>Canarias en el siglo XX</h3><p>Según los censos, Canarias tenía 364.408 habitantes en 1900, 807.773 en 1950 y 1.694.477 en 2001. En la primera mitad del siglo XX muchas personas canarias emigraron a Cuba y, hacia mediados de siglo, a Venezuela. En la segunda mitad del siglo XX la situación empezó a cambiar y, sobre todo desde finales de siglo, llega más población de la que se va.</p>
        <h3>Leer un gráfico</h3><p>En un gráfico de barras, la altura de cada barra representa una cantidad. La <strong>escala</strong> del eje indica cuánto vale cada línea: aquí, 250.000 habitantes.</p>
        <p class="fuente">Instituto Canario de Estadística (ISTAC) (2008). <em>Canarias en cifras 2007/08</em>: población de Canarias por periodos censales (INE). La mano con el lápiz es una recreación.</p>`,
       `<h3>Una isla con energía renovable</h3><p>El Hierro produce buena parte de su electricidad con la central hidroeólica de <strong>Gorona del Viento</strong>, inaugurada en 2014. Tiene 5 aerogeneradores (11,5 MW en total), bombas, turbinas y dos depósitos de agua a distinta altura: el de arriba, en un cráter llamado La Caldera, y otro más abajo.</p>
        <h3>Guardar el viento</h3><p>Cuando sobra viento, las bombas usan esa electricidad para subir agua al depósito de arriba. Cuando falta, el agua baja por una tubería y mueve las turbinas. La energía pasa de una forma a otra: <strong>viento → electricidad → agua en alto → agua que cae → electricidad</strong>. En cada paso se pierde una parte, como una pelota que no vuelve a botar a la misma altura: el agua devuelve menos energía de la que costó subirla.</p>
-       <h3>¿Ya es una isla 100 % renovable?</h3><p>Todavía no. En 2018, las renovables cubrieron algo más de la mitad de la electricidad del año (56,6 %), y algunos meses han superado el 75 %. Ha habido días y semanas seguidos solo con renovables, pero cuando pasan varios días sin viento el depósito se vacía y la isla usa su antigua central de gasóleo. La isla sostenible es un camino.</p>
+       <h3>¿Ya es una isla 100 % renovable?</h3><p>Todavía no. En 2025, las renovables produjeron el 44 % de la electricidad del año; en 2018 habían llegado al 56,6 %. En 2025 la isla pasó 178 horas seguidas, más de una semana, solo con renovables, pero cuando pasan varios días sin viento el depósito se vacía y la isla usa su antigua central de gasóleo. La isla sostenible es un camino.</p>
        <h3>Porcentajes</h3><p>Un porcentaje dice cuántas partes de cada 100 son: la mitad es el 50 % y la cuarta parte, el 25 %.</p>
        <p class="fuente"><strong>Para el profesorado:</strong> el megavatio (MW) mide potencia, es decir, la electricidad que se usa o se produce en cada instante; la energía es esa potencia mantenida durante un tiempo (megavatios hora, MWh). La actividad habla de «electricidad que sobra o falta» en cada momento para no adelantar esa distinción.</p>
-       <p class="fuente">Briongos, F., Platero, C. A., Sánchez-Fernández, J. A. y Nicolet, C. (2020). Evaluation of the operating efficiency of a hybrid wind–hydro powerplant. <em>Sustainability</em>, 12(2), 668. doi:10.3390/su12020668 · Frydrychowicz-Jastrzębska, G. (2018). El Hierro renewable energy hybrid system: A tough compromise. <em>Energies</em>, 11(10), 2812. doi:10.3390/en11102812 · Energías Renovables (30-8-2024), «La central ha cubierto hasta un 77 %» (julio de 2024). La demanda de unos 5 MW y los momentos del día de la actividad están simplificados. La palanca y la mano son un modelo: no reproducen los mandos de la central.</p>`
+       <p class="fuente">Briongos, F., Platero, C. A., Sánchez-Fernández, J. A. y Nicolet, C. (2020). Evaluation of the operating efficiency of a hybrid wind–hydro powerplant. <em>Sustainability</em>, 12(2), 668. doi:10.3390/su12020668 · Frydrychowicz-Jastrzębska, G. (2018). El Hierro renewable energy hybrid system: A tough compromise. <em>Energies</em>, 11(10), 2812. doi:10.3390/en11102812 · Red Eléctrica (2026), <em>El sistema eléctrico en las Islas Canarias, 2025</em> · Energías Renovables (30-8-2024), «La central ha cubierto hasta un 77 %» (julio de 2024). La demanda de unos 5 MW y los momentos del día de la actividad están simplificados. La palanca y la mano son un modelo: no reproducen los mandos de la central.</p>`
     ];
     let focoPrevio = null;
     // v3.14: el panel se abre por el principio (antes el foco iba al botón final y, en pantallas pequeñas, el texto empezaba por el final)

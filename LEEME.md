@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.26 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.27 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,19 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.27 (26-12-2026): correcciones de la auditoría
+
+- **Faro.** Al conseguir el ajuste, los haces dejan de moverse mientras se responde.
+- **Vasija.** El cuaderno muestra las jarras usadas en lugar del total, y las tres opciones son siempre distintas.
+- **Puente.** Sin peso, el cuaderno ya no dice que una viga sin diagonales es rígida.
+- **Ciudadela.** Los baluartes se pueden colocar girando hacia los dos lados.
+- **Pintadera.** La tira se actualiza con cada sello nuevo, el soporte es siempre papel y hay un «motivo de ensayo» sin simetría, inventado para la actividad, con el que se ve bien cómo cambia el dibujo. El menú es más alto en el móvil.
+- **Lacería.** Dos preguntas en lugar de cuatro: los grados del giro y el tipo de ángulo.
+- **Portulano, población y nivelación.** Se revisan enunciados, opciones y avisos.
+- **Textos al día.** Poblamiento de Canarias (Santana et al., 2024, https://doi.org/10.1073/pnas.2302924121), censo anual (INE), producción renovable de El Hierro en 2025 (Red Eléctrica) y expedición al meridiano.
+- **Anillos azules** en cuatro etapas más: terreno, mano en la pared, ciudadela y portulano.
+- **Comprobado** en Chromium sin interfaz, con ratón y controles alternativos. **Sin comprobar:** cámara con manos reales y equipos del aula.
 
 ## Novedades de la v3.26 (26-12-2026): la veta de la madera
 

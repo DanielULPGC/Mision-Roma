@@ -1777,6 +1777,8 @@
         sector = new THREE.Mesh(new THREE.RingGeometry(0.45, R - 0.15, 48, 1, THREE.MathUtils.degToRad(a0), THREE.MathUtils.degToRad(giro)), matSector); sector.position.z = 0.2; g.add(sector);
       }
       const dif = (a, b) => { let d = ((a - b) % 360 + 360) % 360; return d; };
+      // v3.27 · Giro por el camino corto: positivo hacia la izquierda y negativo hacia la derecha
+      const corto = (a, b) => { const d = dif(a, b); return d > 180 ? d - 360 : d; };
       function poner(a) { puestos.push(((a % 360) + 360) % 360); const m = bastion(a, matPiedra); g.add(m); mallas.push(m); dibujarGuia(); evaluar(); }
       function dibujarGuia() {
         guia.children.slice().forEach((o) => { guia.remove(o); liberar(o); });
@@ -1786,7 +1788,7 @@
       function evaluar() {
         if (actual !== 2) return;
         const ult = puestos[puestos.length - 1], ant = puestos[puestos.length - 2];
-        if (puestos.length < 5) estado(puestos.length === 1 ? "El primero ya está. El sector azul muestra cuántos grados giras." : "Baluartes: " + puestos.length + " de 5. El último está a " + Math.round(dif(ult, ant)) + "° del anterior.", "status-warn", "n3-" + puestos.length + "-" + Math.round(dif(ult, ant || ult)));
+        if (puestos.length < 5) estado(puestos.length === 1 ? "El primero ya está. El sector azul muestra cuántos grados giras." : "Baluartes: " + puestos.length + " de 5. El último está a " + Math.abs(Math.round(corto(ult, ant))) + "° del anterior.", "status-warn", "n3-" + puestos.length + "-" + Math.round(dif(ult, ant || ult)));
         else {
           const orden = puestos.slice().sort((a, b) => a - b), d = orden.map((a, i) => dif(orden[(i + 1) % 5], a));
           if (d.every((x) => Math.abs(x - 72) < 0.6)) {
@@ -1830,16 +1832,16 @@
       }
       function refrescar() {
         if (actual !== 2) return;
-        metricas(["Baluartes: " + puestos.length + " de 5", "Una vuelta completa: 360°", fase === "colocar" && fantasma.visible ? "Giro: " + Math.round(dif(angFant, puestos[puestos.length - 1])) + "°" : "Giro: —", ...(fase === "colocar" ? [] : ["Un triángulo suma 180°"])]);
+        metricas(["Baluartes: " + puestos.length + " de 5", "Una vuelta completa: 360°", fase === "colocar" && fantasma.visible ? "Giro: " + Math.abs(Math.round(corto(angFant, puestos[puestos.length - 1]))) + "°" : "Giro: —", ...(fase === "colocar" ? [] : ["Un triángulo suma 180°"])]);
       }
       function mover(x, y) {
         if (!arrastre) return; const p = enPlano(x, y); if (!p) return;
         const a = THREE.MathUtils.radToDeg(Math.atan2(p.y, p.x)), base = puestos[puestos.length - 1];
-        let giro = dif(a, base); if (Math.abs(giro - 72) <= 4) giro = 72; giro = Math.round(giro);
+        let giro = corto(a, base); if (Math.abs(Math.abs(giro) - 72) <= 4) giro = 72 * Math.sign(giro); giro = Math.round(giro);
         angFant = base + giro; const r = THREE.MathUtils.degToRad(angFant);
         fantasma.position.set(Math.cos(r) * R, Math.sin(r) * R, 0); fantasma.rotation.z = r - Math.PI / 2; fantasma.visible = true;
         dibujarSector(base, giro);
-        ctrl && ctrl.poner(clamp(giro, 30, 120)); refrescar();
+        ctrl && ctrl.poner(clamp(Math.abs(giro), 30, 120)); refrescar();
       }
       poner(ANG0);
       return {
@@ -1850,12 +1852,13 @@
         nota: "Vista desde arriba. Las ciudadelas con baluartes en punta se diseñaron para resistir la artillería. La de Jaca (Huesca), del siglo XVI, tiene planta pentagonal.",
         entrar() {
           etiqueta("centro", "", () => [0, -0.25, 0.3]);
-          etiqueta("baluarte", "geo", () => [0, R + 0.85, 0.3]);
-          const eGiro = etiqueta("", "agua", () => { if (fase !== "colocar" || !fantasma.visible) return null; const base = puestos[puestos.length - 1], gi = Math.round(dif(angFant, base)), r = THREE.MathUtils.degToRad(base + gi / 2); eGiro.texto = "giro: " + gi + "°"; return [Math.cos(r) * 1.0, Math.sin(r) * 1.0, 0.4]; });
+          etiqueta("baluarte", "geo", () => [1.05, R + 0.4, 0.3]);
+          const eGiro = etiqueta("", "agua", () => { if (fase !== "colocar" || !fantasma.visible) return null; const base = puestos[puestos.length - 1], gi = Math.round(corto(angFant, base)), r = THREE.MathUtils.degToRad(base + gi / 2); eGiro.texto = "giro: " + Math.abs(gi) + "°"; return [Math.cos(r) * 1.0, Math.sin(r) * 1.0, 0.4]; });
           etiqueta("72°", "geo", () => (triN3 && fase !== "colocar" ? [(triN3[0][0] + triN3[1][0]) * 0.18, (triN3[0][1] + triN3[1][1]) * 0.18, 0.4] : null));
           if (fase === "colocar") evaluar(); else refrescar();
           mostrarRetoN3();
         },
+        agarres() { if (fase !== "colocar") return []; const r = THREE.MathUtils.degToRad(puestos[puestos.length - 1]); return [[Math.cos(r) * R, Math.sin(r) * R, 0.3]]; },
         alternativos() { construirAltN3(); },
         down(x, y) {
           if (fase !== "colocar") return false;
@@ -1866,7 +1869,7 @@
           arrastre = true; mover(x, y); return true;
         },
         move(x, y) { mover(x, y); },
-        up() { if (!arrastre) return; arrastre = null; fantasma.visible = false; dibujarSector(null, null); if (puestos.length < 5 && dif(angFant, puestos[puestos.length - 1]) > 20) poner(angFant); },
+        up() { if (!arrastre) return; arrastre = null; fantasma.visible = false; dibujarSector(null, null); if (puestos.length < 5 && Math.abs(corto(angFant, puestos[puestos.length - 1])) > 20) poner(angFant); },
         tick(dt) { if (hecho) vigilar(dt); }
       };
     })();
@@ -1994,7 +1997,7 @@
         nombre: "La expedición al meridiano", grupo: g, obra: true, marco: { ancho: 6.0, alto: 4.4, cy: MCY }, fondo: "andes",
         pistas: ["Haz pinza sobre una esfera naranja, la del rayo A o la del rayo B, y gira la mano alrededor de su punto: el A debe marcar 62° y el B, 70°.", "Ángulo de la cumbre: 180° menos los otros dos. Para medir, da pasos con el compás (haz pinza sobre el mapa): cada paso mide 2 km, como un tramo de la escala."],
         contexto: { epoca: "Siglo XVIII · 1735-1744", titulo: "Medir la Tierra con triángulos",
-          texto: "<p>En el siglo XVIII los científicos discutían si la Tierra era una esfera perfecta o estaba achatada por los polos. Para saberlo, una expedición viajó a los Andes, cerca de Quito, a medir la longitud de un grado de meridiano. En ella participaron los marinos españoles <strong>Jorge Juan</strong> y <strong>Antonio de Ulloa</strong>.</p><p>No podían medir todo con cuerdas. Midieron con mucho cuidado una <strong>base</strong> y, desde sus dos extremos, los ángulos hacia picos lejanos. Con una cadena de triángulos calcularon distancias sin recorrerlas: es la <strong>triangulación</strong>. El resultado confirmó que la Tierra está achatada por los polos.</p><p class=\"reto\"><strong>Tu reto:</strong> orienta los dos rayos con los ángulos medidos, calcula el ángulo de la cumbre y mide la distancia de A a la cumbre con el compás y la escala.</p>" },
+          texto: "<p>En el siglo XVIII los científicos discutían si la Tierra estaba achatada por los polos, como una mandarina, o alargada, como un limón. Para saberlo, una expedición francesa, con La Condamine, Godin y Bouguer, viajó a los Andes, cerca de Quito, a medir la longitud de un grado de meridiano. En ella participaron también los marinos españoles <strong>Jorge Juan</strong> y <strong>Antonio de Ulloa</strong>.</p><p>No podían medir todo con cuerdas. Midieron con mucho cuidado una <strong>base</strong> y, desde sus dos extremos, los ángulos hacia picos lejanos. Con una cadena de triángulos calcularon distancias sin recorrerlas: es la <strong>triangulación</strong>. El resultado confirmó que la Tierra está achatada por los polos.</p><p class=\"reto\"><strong>Tu reto:</strong> orienta los dos rayos con los ángulos medidos, calcula el ángulo de la cumbre y mide la distancia de A a la cumbre con el compás y la escala.</p>" },
         agarres() { return fase === "angulos" ? [[asaA.position.x, asaA.position.y, 0.2], [asaB.position.x, asaB.position.y, 0.2]] : []; },
         nota: "Entre 1735 y 1744, cerca de Quito, una expedición midió un grado de meridiano con una cadena de triángulos. Participaron los marinos españoles Jorge Juan y Antonio de Ulloa.",
         entrar() {

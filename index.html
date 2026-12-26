@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Misión Roma · Las manos que construyeron la historia</title>
   <!--
-    Misión Roma v3.16 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
+    Misión Roma v3.27 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
 
     Proceso evolutivo en cinco etapas, todas manipulables con las manos (pinza) o con alternativas DUA:
@@ -1642,6 +1642,8 @@
           else estado("Etapa completada.", "status-ok", "e1-hecha");
           refrescar();
         },
+        // En el paso «b» no se señala nada: encontrar el valle es la pregunta
+        agarres() { return paso === "a" ? [[wx(300), (zT(300) - 400) * k * E, 0.3]] : []; },
         alternativos() { construirAltE1(); },
         down(x, y) {
           if (paso === "a") { ancla = { y, E }; return true; }
@@ -1756,7 +1758,7 @@
         else if (h <= ALTURA_DER) estado("El tramo 2 no baja: el agua se queda atascada en el pilar. El agua no sube sola.", "status-error", "e2-t2");
         else if (h === 3.2) {
           faseE2 = "pregunta";
-          respE2 = barajar([["0,2\u00a0m (20\u00a0cm)", null], ["8 m", "8 m es lo que baja en 100 m. El tramo mide solo 2,5 m: calcula el 8 % de 2,5."], ["2 m", "Demasiado: 2 m sería casi todo el tramo. El 8 % de 2,5 m es mucho menos."]]);
+          respE2 = barajar([["0,2\u00a0m (20\u00a0cm)", null], ["8 m", "8 m es lo que baja en 100 m. El tramo mide solo 2,5 m: calcula el 8 % de 2,5."], ["2 m", "2 m son el 80 % de 2,5 m, y la pendiente es del 8 %. Calcula 2,5 × 8 : 100."]]);
           mostrarRetoE2();
           estado("¡Nivelación conseguida! Los dos tramos bajan igual. La pendiente es del −8 %.", "status-ok", "e2-pregunta");
         }

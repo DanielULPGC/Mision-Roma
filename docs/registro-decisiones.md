@@ -126,3 +126,9 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.25 | Solo se predice lo que después se ve en la escena | La comparación tiene que apoyarse en algo observado, no en un mensaje | Predecir datos que solo da el texto |
 | 3.26 | Veta orientada según el lado más largo de cada tabla | Es como se corta la madera: la fibra va a lo largo de la pieza | Una misma orientación para todas las caras, que cruzaba las vigas |
 | 3.26 | Textura dibujada en el navegador | No añade descargas ni archivos con licencia de terceros | Fotografías de madera |
+| 3.27 | En el faro, los controles se bloquean al conseguir el ajuste | La pregunta habla de tres haces y la escena podía mostrar seis | Mantenerlos activos durante la pregunta (v3.11) |
+| 3.27 | En la vasija, el cuaderno enseña las jarras usadas y no el total | El total era la respuesta | Quitar también los datos, que obligaría a memorizarlos |
+| 3.27 | Dos preguntas en la lacería: grados y tipo de ángulo | Las cuatro anteriores repetían el cálculo y la respuesta se deducía comparando opciones | Mantener una pregunta por cuadrado |
+| 3.27 | Motivo de ensayo sin simetría en la pintadera, declarado como inventado | Con un dibujo simétrico, el reflejo no se ve | Presentarlo como motivo indígena |
+| 3.27 | Opciones de longitud parecida en el portulano | La opción más larga puede delatar la respuesta (Haladyna et al., 2002, https://doi.org/10.1207/S15324818AME1503_5) | Mantener la aclaración dentro de la opción correcta |
+| 3.27 | Sin anillo azul donde encontrar el punto es la pregunta (valle y compás de los arcos) | El anillo daría la respuesta | Ponerlo en todas las etapas |

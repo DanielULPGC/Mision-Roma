@@ -63,7 +63,7 @@ Este documento es público, así que la columna de evidencias describe lo que ha
 | M1 Medir con el astrolabio | III.2.1 (Edad Media); III.2.4; CE 7.1 | II.2.10 ángulos; ángulos complementarios | Mide la altura del sol y calcula el ángulo complementario |
 | M2 Del medio punto al arco apuntado | III.2.4 (arte medieval); CE 7.1 | III.4.3 conjeturas con compás; III.1.3 radio y diámetro | Traza un arco de medio punto y uno apuntado equilátero |
 | M3 Trazar el rosetón | III.2.4 | III.1.2, III.1.3 y III.1.4 construcción de figuras; III.4.3 compás | Marca los puntos con el compás abierto como el radio y reconoce el polígono que forman |
-| M4 La lacería de la Alhambra | III.2.4; III.2.5 patrimonio | III.3.1 giros; II.2.10 ángulos | Forma estrellas de ocho puntas; calcula cuánto ha girado cada pieza y clasifica el ángulo |
+| M4 La lacería de la Alhambra | III.2.4; III.2.5 patrimonio | III.3.1 giros; II.2.10 ángulos | Forma estrellas de ocho puntas; calcula cuánto ha girado una pieza y clasifica el ángulo |
 | M5 El portulano y Canarias | III.2.1 (conquista de Canarias); CE 7.2 | III.2.1 rumbos, puntos cardinales y escalas; I.4.2 escalas | Encuentra el rumbo de Mallorca a Lanzarote y estima la distancia con la escala |
 
 ### Edad Moderna · «Nuevos horizontes»
@@ -83,7 +83,7 @@ Este documento es público, así que la columna de evidencias describe lo que ha
 | C1 El metro | III.2.1 (Edad Contemporánea); CE 7.1 | II.1.2 unidades y equivalencias; I.2.6 multiplicación con decimales | Mide con varas y metros; convierte la medida de varas a metros |
 | C2 El Puente de Vizcaya | III.2.4; III.2.5 patrimonio | III.1.3 y III.1.4 propiedades de las figuras | Explica por qué el triángulo es rígido; cuenta los triángulos de la viga |
 | C3 El faro de Maspalomas | III.2.5 patrimonio de Canarias; CE 5.3 | II.2.10 el ángulo como giro; II.1.2 tiempo | Ajusta los haces y el tiempo de cada vuelta; calcula el ángulo entre dos haces |
-| C4 La población de Canarias | III.1.4 demografía y migraciones en Canarias; CE 8.1 | V.1.1 y V.1.5 gráficos estadísticos; I.4.2 escala | Representa 3 censos; compara cuántas veces creció la población |
+| C4 La población de Canarias | III.1.4 demografía y migraciones en Canarias; CE 8.1 | V.1.1 y V.1.5 gráficos estadísticos; I.4.2 escala | Representa 3 censos; calcula por cuánto se multiplicó la población |
 | C5 Gorona del Viento | III.4.6 isla sostenible; I.3.2 energías renovables y modelo de isla sostenible; I.3.3 energía eléctrica y transformaciones; CE 6.1 | I.1.7 fracciones y porcentajes; IV.3.1 igualdades | Equilibra la electricidad en tres momentos; calcula dos porcentajes; ordena las transformaciones de la energía; explica qué ocurre cuando falta el viento durante días |
 
 Con los cinco capítulos, el recurso cubre el saber III.2.1 completo del tercer ciclo (Edad Media, Moderna y Contemporánea, y la sociedad indígena canaria). La Prehistoria y la Edad Antigua quedan como antecedente.
