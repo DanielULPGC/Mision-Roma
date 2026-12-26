@@ -5,8 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>PRUEBA de la pinza · Misión Roma · Las manos que construyeron la historia</title>
+  <meta name="author" content="Daniel Becerra Romero, Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez">
   <!--
-    Misión Roma v3.27 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
+    Misión Roma v3.30 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
 
     Proceso evolutivo en cinco etapas, todas manipulables con las manos (pinza) o con alternativas DUA:
@@ -226,6 +227,28 @@
       .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
+    /* v3.29 · La portada, la presentación y los paneles comparten el lenguaje visual de las etapas: papel, tinta y granate */
+    :root{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    #inicio,.panel{background:rgba(43,33,26,.6)}
+    body:has(#inicio:not([hidden])) :is(#hud,#controles){visibility:hidden}   /* aún no hay etapa: solo la presentación */
+    #portada{background:linear-gradient(#cfe3ec 0%,#e9dfcc 62%,#b89c78 100%)}
+    .tarjeta{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .tarjeta h2{font-family:var(--serif);font-size:1.45rem;line-height:1.2;color:var(--granate)}
+    .tarjeta h3{font-family:var(--serif);font-size:1.12rem;color:var(--granate)}
+    .tarjeta .antetitulo{color:#7c4a1e}
+    #cuerpo-contexto .reto{background:var(--papel-2);border-left-color:#7c4a1e}
+    .tarjeta :is(.privacidad,.fuente),#portada .fuente{opacity:1;color:#55463a;font-size:.8rem}
+    .tarjeta a,#portada .fuente a,.enlace-pasaporte{color:var(--granate)}
+    .tarjeta button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .tarjeta button.principal{background:var(--granate);color:var(--papel);border-color:var(--granate)}
+    .tarjeta :is(button,input,a):focus-visible{outline:3px solid #0369a1;outline-offset:2px}
+    .tarjeta .opcion input{accent-color:var(--granate)}
+    #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
+    #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
+    .era-texto{border-bottom-color:rgba(43,33,26,.22)} .era-nombre{font-family:var(--serif);font-size:1.12rem}
+    .era-fecha,.era-huella{color:#55463a} .era-estado{color:#7c4a1e}
+    @media (min-width:700px){ .era-texto{border-top-color:var(--granate)} .era-texto::before{background:var(--papel);border-color:var(--granate)} .era.dejada .era-texto::before{background:var(--granate)} }
+    .franja{border:1px solid #6b6254} .t-ant{background:#b5613a} .t-med{background:#d9bf82} .t-mod{background:#7d9b58} .t-con{background:#3f9db6}
   </style>
 </head>
 <body>
@@ -304,6 +327,7 @@
       <ul class="franja-leyenda"><li><i class="t-ant"></i>Antigua: unos 3500 años</li><li><i class="t-med"></i>Media: unos 1000 años</li><li><i class="t-mod"></i>Moderna: unos 300 años</li><li><i class="t-con"></i>Contemporánea: más de 230 años, hasta hoy</li></ul>
       <p>La franja está dibujada a escala. La Prehistoria no cabe: si la franja midiera un metro, empezaría a más de 650 metros de aquí, contando desde las herramientas de piedra más antiguas que se conocen (hace unos 3,3 millones de años).</p>
       <p class="fuente">Las fechas son los límites convencionales que se usan en la escuela para ordenar el tiempo. Los cambios entre una edad y otra fueron lentos y no ocurrieron a la vez en todos los lugares.</p>
+      <p class="fuente" id="autoria"><strong>Autoría.</strong> Daniel Becerra Romero, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC). Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez, Departamento de Matemáticas, área de Didáctica de las Matemáticas, ULPGC.</p>
       <p class="fuente"><a href="maquina-del-tiempo.html">Máquina del tiempo · área del profesorado</a> (guía didáctica y solucionario, con contraseña)</p>
     </div>
   </section>
