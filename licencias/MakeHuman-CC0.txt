@@ -1,10 +1,10 @@
-modelo/cantero.bin
-Figura del cantero (Misión Roma, etapa 3).
+modelo/medidor.bin, modelo/cantero.bin, modelo/nivelador.bin y modelo/acequiero.bin
+Figuras del medidor, el cantero, el nivelador y el acequiero (Misión Roma, etapas 2, 3, 4 y 5).
 
-Obra propia del proyecto, hecha en Blender. El cuerpo (malla, formas, esqueleto y color de la piel) deriva de los
+Obras propias del proyecto, hechas en Blender. El cuerpo (malla, formas, esqueleto y color de la piel) deriva de los
 recursos de MakeHuman (http://www.makehumancommunity.org), publicados en septiembre de 2020 con la dedicación al
 dominio público CC0 1.0 Universal por Data Collection AB, Joel Palmius y Jonas Hauquier. Se tomaron del paquete npm
 ara3d-data 1.4.0, solo como datos.
-La túnica, el cinturón, el calzado, el pelo, la maza y el cincel se han modelado para este proyecto.
+La ropa, el calzado, el pelo, el sombrero y las herramientas se han modelado para este proyecto.
 
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

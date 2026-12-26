@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Misión Roma · Las manos que construyeron la historia</title>
   <!--
-    Misión Roma v3.15 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
+    Misión Roma v3.16 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
 
     Proceso evolutivo en cinco etapas, todas manipulables con las manos (pinza) o con alternativas DUA:
@@ -28,6 +28,7 @@
     v3.3: capítulo de la Edad Media (edad-media.html); el panel final de Misión Roma enlaza con él.
     v3.14: paneles que se abren por el principio, foco del teclado conservado entre fases, pinza que desplaza textos.
     v3.15: respuestas nunca tapadas por el panel, instrucciones según el modo y etapa piloto de diseño (etapa 3).
+    v3.16: el diseño de la etapa 3 llega a las cinco etapas, con una persona de cada oficio en las etapas 2 a 5.
     v3.8: ayudas de juego comunes (pistas graduadas, anillos de agarre, respuesta a la pinza, celebración y sonido opcional).
   -->
   <script>
@@ -150,7 +151,7 @@
     .enlace-pasaporte{color:var(--ocre);font-weight:700}
     [hidden]{display:none!important}
     @media (prefers-reduced-motion: reduce){ #video{transition:none} }
-    /* v3.15 · Etapa piloto (Roma, etapa 3): lenguaje visual del pasaporte. El reto y las respuestas van abajo, juntos;
+    /* v3.15 y v3.16 · Pantalla de obra (las cinco etapas de Roma): lenguaje visual del pasaporte. El reto y las respuestas van abajo, juntos;
        los datos, en un «cuaderno de obra» al lado de la escena. Se activa con la clase «obra» en <body>. */
     #ficha{flex:0 0 min(100%,1000px);margin:0 max(0px,(100% - 1000px)/2)}
     .obra{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
@@ -205,6 +206,7 @@
       .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
       .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
       .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
 </head>
@@ -626,7 +628,7 @@
         granito: () => { const n = fbm(11, 8, 5), m = fbm(29, 32, 3), az = prng(5); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = 150 + (k - 0.5) * 70 + (s - 0.5) * 40 + (p > 0.985 ? -70 : p < 0.02 ? 45 : 0); return [g + 6, g + 2, g - 6, 0.35 + k * 0.4 + (s - 0.5) * 0.3]; }; },
         caliza: () => { const n = fbm(41, 4, 6), m = fbm(7, 24, 3); return (u, v) => { const k = n(u, v), s = m(u, v); return [205 + (k - 0.5) * 40, 196 + (k - 0.5) * 38, 172 + (k - 0.5) * 30 - s * 10, 0.4 + k * 0.45 + s * 0.15]; }; },
         tierra: () => { const n = fbm(3, 6, 6), m = fbm(17, 40, 2), az = prng(9); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = (k - 0.5) * 60; let c = [128 + g, 102 + g * 0.9, 72 + g * 0.7]; if (p > 0.993) c = [175, 165, 150]; return [c[0] - s * 18, c[1] - s * 16, c[2] - s * 12, k * 0.7 + s * 0.3 + (p > 0.993 ? 0.3 : 0)]; }; },
-        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 22 + n(u, v) * 7) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(120, 160, w) - k * 25, mezcla(78, 104, w) - k * 18, mezcla(42, 58, w) - k * 12, w * 0.6 + k * 0.4]; }; },
+        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 16 + n(u, v) * 2.2) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(130, 152, w) - k * 25, mezcla(85, 99, w) - k * 18, mezcla(46, 55, w) - k * 12, w * 0.6 + k * 0.4]; }; },
         barro: () => { const n = fbm(13, 6, 5), az = prng(21); return (u, v) => { const k = n(u, v), p = az(); return [168 + (k - 0.5) * 50, 110 + (k - 0.5) * 36, 72 + (k - 0.5) * 26, 0.5 + (k - 0.5) * 0.6 - (p > 0.99 ? 0.35 : 0)]; }; },
         silex: () => { const n = fbm(31, 3, 6), m = fbm(77, 10, 3); return (u, v) => { const k = n(u, v), s = m(u, v), b = Math.abs(Math.sin((k * 9 + s * 2) * Math.PI)); return [118 + b * 38 + (s - 0.5) * 30, 112 + b * 34 + (s - 0.5) * 26, 100 + b * 28 + (s - 0.5) * 20, b * 0.6 + s * 0.4]; }; },
         laton: () => { const n = fbm(5, 64, 2), m = fbm(91, 4, 4); return (u, v) => { const k = n(u * 0.05, v), s = m(u, v); return [196 + (k - 0.5) * 40 - s * 30, 152 + (k - 0.5) * 30 - s * 26, 70 + (k - 0.5) * 18 - s * 14, k * 0.5 + s * 0.2]; }; },
@@ -1226,6 +1228,29 @@
     const ficticio = new THREE.Object3D();
     function situarGota(malla, i, x, y, z = 0) { ficticio.position.set(x, y, z); ficticio.updateMatrix(); malla.setMatrixAt(i, ficticio.matrix); }
 
+    // v3.16 · Personas de cada oficio. Modelos propios hechos en Blender sobre una base anatómica de MakeHuman (CC0): una sola malla
+    // con color por vértice (modelo/*.bin). Se descargan al entrar en su etapa; si falla la descarga, la etapa funciona igual sin ellas.
+    // Fuentes de la ropa y las herramientas, en docs/matriz-evidencias.md
+    function figura(archivo, grupo, x, z, y = 0) {
+      const f = { lista: false, malla: null, cargar() {
+        if (f.pedida) return;
+        f.pedida = true;
+        fetch("./modelo/" + archivo + ".bin").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((b) => {
+          const d = new DataView(b);
+          if (d.getUint32(0, false) !== 0x43414e54) throw new Error("formato desconocido");   // «CANT»
+          const nv = d.getUint32(4, true), nt = d.getUint32(8, true), lim = Array.from({ length: 6 }, (_, i) => d.getFloat32(12 + i * 4, true));
+          const q = new Uint16Array(b, 36, nv * 3), ind = new Uint16Array(b, 36 + nv * 6, nt * 3), c8 = new Uint8Array(b, 36 + nv * 6 + nt * 6, nv * 3);
+          const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), lineal = Array.from({ length: 256 }, (_, i) => (i / 255) < 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4);
+          for (let i = 0; i < nv * 3; i++) { const e = i % 3; pos[i] = lim[e] + q[i] / 65535 * (lim[e + 3] - lim[e]); col[i] = lineal[c8[i]]; }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.computeVertexNormals();
+          f.malla = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
+          f.malla.position.set(x, y, z); f.malla.rotation.y = -0.12; grupo.add(f.malla); f.lista = true;
+        }).catch((e) => console.warn("No se ha podido cargar la figura " + archivo + ":", e.message));
+      } };
+      return f;
+    }
+
     // =====================================================================
     // 2. ENCUADRE, PROYECCIÓN Y ETIQUETAS
     // =====================================================================
@@ -1342,7 +1367,7 @@
     }
 
     // Controles alternativos (DUA)
-    function filaRango(etq, min, max, paso, valor, alCambiar, texto) {
+    function filaRango(etq, min, max, paso, valor, alCambiar, texto, activa) {
       const id = "alt-" + Math.random().toString(36).slice(2, 8);
       const fila = document.createElement("div"); fila.className = "fila";
       const l = document.createElement("label"); l.htmlFor = id; l.textContent = etq;
@@ -1351,6 +1376,7 @@
       r.addEventListener("input", () => { alCambiar(parseFloat(r.value)); sinc(); });
       sinc();
       fila.append(l, r); alternativos.appendChild(fila);
+      if (activa) { filasPorFase.push({ fila, activa }); fila.hidden = !activa(); }
       return { poner(v) { r.value = v; sinc(); } };
     }
     // v3.14: una fila puede depender de la fase («activa»): las respuestas solo aparecen cuando se hace la pregunta
@@ -1395,7 +1421,7 @@
     new MutationObserver(recuperarFoco).observe(alternativos, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
     new MutationObserver(recuperarFoco).observe(respuestas, { childList: true });
 
-    // v3.15 · Etapa piloto: el reto queda siempre a la vista y los avisos aparecen debajo, sin sustituirlo.
+    // v3.15 y v3.16 · Pantalla de obra: el reto queda siempre a la vista y los avisos aparecen debajo, sin sustituirlo.
     // Las respuestas son botones grandes que valen para la pinza, el dedo, el ratón y el teclado: no hay tablillas en la escena.
     function obra() { return document.body.classList.contains("obra"); }
     function montarObra(v) {
@@ -1427,36 +1453,60 @@
       const xm = (w) => (w + ANCHO / 2) / k;
       let E = 1, paso = "a", ancla = null, cotaMano = null, respE1 = [];
       // Fondo del valle (punto más bajo del terreno) y cota del canal en ese punto
+      const MARCO_E1 = { ancho: 7.9, alto: 3.4, cy: 1.1 };   // se abre cuando el relieve ya está estirado
       const XV = (() => { let xb = 0, zb = 1e9; for (let x = 400; x <= 900; x++) if (zT(x) < zb) { zb = zT(x); xb = x; } return xb; })();
       const ZV = Math.round(zT(XV)), ZC = Math.round(zC(XV)), ALTO = ZC - ZV;
-      const tabsE1 = tablillasP(g, 3, 3.1, 4.6, 0.62, 1.25, 0.7);
 
-      const relieve = new THREE.Group(); g.add(relieve);
+      const relieve = new THREE.Group(), CUBO_ARC = new THREE.BoxGeometry(1, 1, 1); g.add(relieve);
       const forma = new THREE.Shape();
       forma.moveTo(wx(0), 0);
       for (let x = 0; x <= L; x += 10) forma.lineTo(wx(x), (zT(x) - 400) * k);
       forma.lineTo(wx(L), 0); forma.closePath();
       const geoT = new THREE.ExtrudeGeometry(forma, { depth: 1.2, bevelEnabled: false });
       geoT.translate(0, 0, -0.6);
-      const terreno = new THREE.Mesh(geoT, M.tierra);
+      const M_CORTE = M.tierra.clone(), MAPAS = ["map", "bumpMap", "normalMap", "roughnessMap"].filter((n) => M_CORTE[n]);
+      MAPAS.forEach((n) => { M_CORTE[n] = M_CORTE[n].clone(); M_CORTE[n].needsUpdate = true; });
+      const REP = MAPAS.length ? M_CORTE[MAPAS[0]].repeat.y : 1;
+      const terreno = new THREE.Mesh(geoT, M_CORTE);
       relieve.add(terreno);
-      const canal = linea(Array.from({ length: 13 }, (_, i) => [wx(i * 100), (zC(i * 100) - 400) * k, 0.62]), M.lineaAgua);
-      canal.visible = false; relieve.add(canal);
+      const canal = caja(1, 0.05, 0.05, aMalla(M.lineaAgua)); canal.visible = false; g.add(canal);
+      function ajustarCanal() {
+        const y0 = (zC(0) - 400) * k * E, y1 = (zC(L) - 400) * k * E;
+        canal.scale.x = Math.hypot(ANCHO, y1 - y0); canal.position.set(0, (y0 + y1) / 2, 0.62); canal.rotation.z = Math.atan2(y1 - y0, ANCHO);
+        MAPAS.forEach((n) => { M_CORTE[n].repeat.y = REP * E; });
+      }
       const pilaresGuia = new THREE.Group(); pilaresGuia.visible = false; relieve.add(pilaresGuia);
       for (let x = 520; x <= 780; x += 26) {
         if (zC(x) - zT(x) > 4) pilaresGuia.add(linea([[wx(x), (zT(x) - 400) * k, 0.62], [wx(x), (zC(x) - 400) * k, 0.62]], M.cota));
       }
+      // v3.16 · Al terminar, el valle se cruza con arcos: lo que el cálculo ha hecho posible
+      const arcada = new THREE.Group(); arcada.visible = false; g.add(arcada);
+      function levantarArcada() {
+        arcada.children.forEach((m) => m.geometry !== CUBO_ARC && m.geometry.dispose()); arcada.clear();
+        arcada.visible = true; pilaresGuia.visible = false; canal.visible = false;
+        const PASO = 26, y = (z) => (z - 400) * k * E, r = PASO * k / 2 - 0.022;
+        for (let x = 494; x <= 806; x += PASO) {
+          const alto = y(zC(x)) - y(zT(x)); if (alto < 0.05) continue;
+          const p = new THREE.Mesh(CUBO_ARC, M.piedra); p.scale.set(0.044, alto + 0.05, 0.22); p.position.set(wx(x), y(zT(x)) - 0.05 + (alto + 0.05) / 2, 0.3); arcada.add(p);
+          const x2 = x + PASO, a2 = y(zC(x2)) - y(zT(x2)); if (a2 < 0.05) continue;
+          const ra = Math.min(r, alto * 0.7, a2 * 0.7), a = new THREE.Mesh(geometriaArco(ra, 0.022 + (r - ra), 0.2), M.piedra);
+          a.position.set(wx(x + PASO / 2), y(zC(x + PASO / 2)) - r - 0.022, 0.3); arcada.add(a);
+        }
+        const x1 = 0, x2 = L, c = caja(1, 0.05, 0.24, M.piedra), ag = caja(1, 0.03, 0.14, M.aguaM);
+        for (const [m, dy] of [[c, 0.02], [ag, 0.055]]) { m.scale.x = Math.hypot(wx(x2) - wx(x1), y(zC(x2)) - y(zC(x1))); m.position.set((wx(x1) + wx(x2)) / 2, (y(zC(x1)) + y(zC(x2))) / 2 + dy, 0.3); m.rotation.z = Math.atan2(y(zC(x2)) - y(zC(x1)), wx(x2) - wx(x1)); arcada.add(m); }
+      }
       const base = caja(ANCHO + 0.4, 0.1, 1.4, M.suelo); base.position.y = -0.05; g.add(base);
 
-      function ponerE(v) { E = clamp(v, 1, 25); relieve.scale.y = E; ctrlE && ctrlE.poner(E); refrescar(); }
+      function ponerE(v) { E = clamp(v, 1, 25); relieve.scale.y = E; ajustarCanal(); ctrlE && ctrlE.poner(E); abrirMarco(); refrescar(); }
+      ajustarCanal();
       function comprobar(x) {
         const hueco = zC(x) - zT(x);
         if (hueco > 12) {
           canal.visible = pilaresGuia.visible = true;
           paso = "altura"; cotaMano = ZV;
           respE1 = barajar([[ALTO + " m", null], [(430 - ZV) + " m", "Esa es la diferencia entre el manantial y el valle. Pregunta por el canal: compara la cota del canal con la del fondo del valle."], [(ZC + ZV) + " m", "No hay que sumar las cotas: la altura de la arcada es lo que hay entre el suelo y el canal. Resta."]]);
-          tabsE1.poner(respE1); reAltE1();
-          estado("¡Bien visto! En el valle el canal queda en el aire: ahí hace falta un acueducto. El canal pasa a " + ZC + " m de altitud y el fondo del valle está a " + ZV + " m. ¿Qué altura deberá tener la arcada más alta? Haz pinza sobre una tablilla.", "status-ok", "e1-altura");
+          mostrarRetoE1();
+          estado("¡Bien visto! En el valle el canal queda en el aire: ahí hace falta un acueducto.", "status-ok", "e1-altura");
         } else {
           estado("Aquí el terreno está a " + Math.round(zT(x)) + " m: el canal puede ir por el suelo o bajo tierra. Busca donde el terreno baja más.", "status-warn", "e1-no-" + Math.round(x / 50));
         }
@@ -1467,22 +1517,27 @@
         if (paso !== "altura" || !respE1[i]) return;
         const mal = respE1[i][1];
         if (mal) { estado(mal, "status-error", "e1-mal-" + i); return; }
-        paso = "hecho"; tabsE1.ocultar(); reAltE1();
+        paso = "hecho"; mostrarRetoE1(); levantarArcada();
         completar(0, "¡Correcto! " + ZC + " − " + ZV + " = " + ALTO + " m: la arcada más alta tendrá unos " + ALTO + " m. En el resto del recorrido el canal puede ir por el suelo o bajo tierra.");
       }
-      function reAltE1() { if (actual !== 0) return; alternativos.replaceChildren(); construirAltE1(); }
+      function mostrarRetoE1() {
+        if (actual !== 0) return;
+        if (paso === "altura") ponerReto("El canal pasa a " + ZC + "\u00a0m de altitud y el fondo del valle está a " + ZV + "\u00a0m. ¿Qué altura tendrá la arcada más alta?", respE1, responderE1);
+        else ponerReto({ a: "Estira las alturas para ver el relieve: haz pinza en cualquier sitio del perfil y sube la mano.",
+          b: "Encuentra dónde quedará el canal en el aire: haz pinza sobre el punto más bajo del valle.",
+          hecho: "Donde el terreno se hunde, el canal necesita arcos." }[paso], []);
+      }
       function construirAltE1() {
-        ctrlE = filaRango("Exageración", 1, 25, 0.5, E, (v) => { ponerE(v); if (E >= 10 && paso === "a") pasarB(); }, (v) => "por " + fmt(v, 1));
+        ctrlE = filaRango("Exageración", 1, 25, 0.5, E, (v) => { ponerE(v); if (E >= 10 && paso === "a") pasarB(); }, (v) => "por " + fmt(v, 1), () => paso === "a" || paso === "b");
         let xSel = 300;
-        filaRango("Punto del recorrido", 0, 1200, 10, xSel, (v) => { xSel = v; cotaMano = zT(v); refrescar(); }, (v) => Math.round(v) + " metros desde el manantial, cota " + Math.round(zT(v)) + " metros");
-        filaBotones([["Comprobar este punto", () => { if (paso === "b") comprobar(xSel); }]]);
-        if (paso === "altura") filaBotones(respE1.map((o, i) => ["La arcada mide " + o[0], () => responderE1(i)]));
+        filaRango("Punto del recorrido", 0, 1200, 10, xSel, (v) => { xSel = v; cotaMano = zT(v); refrescar(); }, (v) => Math.round(v) + " metros desde el manantial, cota " + Math.round(zT(v)) + " metros", () => paso === "b");
+        filaBotones([["Comprobar este punto", () => { if (paso === "b") comprobar(xSel); }]], () => paso === "b");
       }
       function refrescar() {
         if (actual !== 0) return;
         metricas(paso === "altura" || paso === "hecho" ? [
-          "Canal en el valle: " + ZC + " m de altitud",
-          "Fondo del valle: " + ZV + " m de altitud",
+          "Canal en el valle: " + ZC + " m",
+          "Fondo del valle: " + ZV + " m",
           "Manantial: 430 m",
           "Ciudad: " + Math.round(zT(L)) + " m"
         ] : [
@@ -1493,7 +1548,7 @@
         ]);
       }
       return {
-        nombre: "Leer el terreno", grupo: g, marco: { ancho: 8.2, alto: 5.6, cy: 2.3 }, fondo: "valle",
+        nombre: "Leer el terreno", grupo: g, obra: true, marco: MARCO_E1, fondo: "valle",
         pistas: ["Primero estira las alturas: haz pinza en cualquier sitio del perfil y sube la mano hasta una exageración de ×10 o más. Después haz pinza en el punto más hondo del valle.", "La altura de la arcada es la distancia entre el canal y el suelo: cota del canal menos cota del fondo del valle."],
         contexto: { epoca: "Imperio romano · siglos I y II d. C.", titulo: "Llevar el agua a la ciudad",
           texto: "<p>Las ciudades romanas necesitaban mucha agua para sus fuentes, termas y casas. Los ingenieros la traían desde manantiales lejanos por <strong>canales que bajaban siempre un poco</strong>, para que el agua corriera sola, sin bombas.</p><p>Antes de construir había que estudiar el terreno. Donde el suelo se hundía, como en un valle, el canal quedaba en el aire y había que levantar un <strong>acueducto</strong> con arcos que lo sostuviera, como el de Segovia.</p><p>Para estudiar el terreno se dibuja un <strong>perfil</strong>: el terreno cortado y visto de lado. Como los valles son poco profundos comparados con la distancia, en el perfil se estiran las alturas para verlos (exageración vertical).</p><p class=\"reto\"><strong>Tu reto:</strong> estira las alturas del perfil para ver el relieve, encuentra el valle donde el canal quedaría en el aire y calcula qué altura deberá tener la arcada más alta.</p>" },
@@ -1502,16 +1557,16 @@
           etiqueta("Manantial · 430 m", "", () => [wx(0) + 0.95, (zT(0) - 400) * k * E + 0.15]);
           etiqueta("Ciudad", "", () => [wx(L) - 0.45, (zT(L) - 400) * k * E + 0.15]);
           etiqueta("Valle", "geo", () => (paso === "hecho" ? [wx(650), (zT(650) - 400) * k * E - 0.05] : null)).el.classList.add("abajo");
-          etiqueta("canal", "agua", () => (paso === "hecho" ? [wx(330), (zC(330) - 400) * k * E + 0.12] : null));
-          tabsE1.etiquetas();
-          if (paso === "a") estado("El agua irá del manantial (izquierda) a la ciudad (derecha) por un canal que baja muy poco a poco. Desde lejos el terreno parece plano: haz pinza en cualquier sitio y sube la mano para estirar las alturas.", "status-warn", "e1-a");
-          else if (paso === "altura") estado("El canal pasa a " + ZC + " m de altitud y el fondo del valle está a " + ZV + " m. ¿Qué altura deberá tener la arcada más alta?", "status-warn", "e1-altura-ini");
-          else if (paso === "b") estado("¿Dónde quedará el canal en el aire? Haz pinza sobre el punto más bajo del valle.", "status-warn", "e1-b");
+          etiqueta("canal", "agua", () => (paso === "hecho" ? [wx(560), (zC(560) - 400) * k * E + 0.12] : null));
+          mostrarRetoE1();
+          if (paso === "a") estado("El agua irá del manantial (izquierda) a la ciudad (derecha) por un canal que baja muy poco a poco. Desde lejos, el terreno parece plano.", "status-warn", "e1-a");
+          else if (paso === "altura") estado("Compara la altitud del canal con la del suelo.", "status-warn", "e1-altura-ini");
+          else if (paso === "b") estado("El canal irá casi recto, bajando muy poco. ¿Dónde se hunde el terreno?", "status-warn", "e1-b");
+          else estado("Etapa completada.", "status-ok", "e1-hecha");
           refrescar();
         },
         alternativos() { construirAltE1(); },
         down(x, y) {
-          if (paso === "altura") { const i = tabsE1.tocar(x, y); if (i !== null) responderE1(i); return false; }
           if (paso === "a") { ancla = { y, E }; return true; }
           if (paso === "b") {
             const hit = rayo(x, y).intersectObject(terreno, false)[0];
@@ -1526,7 +1581,8 @@
         hover(x, y) { if (paso === "altura" || paso === "hecho") return; const p = enPlano(x, y); if (p && Math.abs(p.x) <= ANCHO / 2) { cotaMano = zT(clamp(xm(p.x), 0, L)); refrescar(); } },
         tick() {}
       };
-      function pasarB() { paso = "b"; estado("¡Ahora se ve el relieve! El canal (que irá casi recto, bajando muy poco) quedará en el aire donde el terreno se hunde. Haz pinza sobre el punto más bajo del valle.", "status-warn", "e1-b"); }
+      function abrirMarco() { const alto = Math.max(3.4, 0.35 + (430 - 400) * k * E + 0.6); if (alto === MARCO_E1.alto) return; MARCO_E1.alto = alto; MARCO_E1.cy = alto / 2 - 0.35; if (actual === 0) encuadrar(); }
+      function pasarB() { paso = "b"; estado("¡Ahora se ve el relieve! El canal irá casi recto, bajando muy poco. ¿Dónde se hunde el terreno?", "status-ok", "e1-b"); mostrarRetoE1(); }
     })();
 
     // =====================================================================
@@ -1572,18 +1628,21 @@
       const pos = Array.from({ length: 36 }, (_, i) => (i / 36) * 2);
       g.add(pIzq, pDer, pilar, a1, a2, c1, c2, agua);
       let h = 2.0, arrastre = null, ctrl = null, faseE2 = "nivelar", respE2 = [];
-      const tabsE2 = tablillasP(g, 3, -3.2, 4.4, 0.62, 1.2, 0.6);
       function responderE2(i) {
         if (faseE2 !== "pregunta" || !respE2[i]) return;
         const mal = respE2[i][1];
         if (mal) { estado(mal, "status-error", "e2-mal-" + i); return; }
-        faseE2 = "hecho"; tabsE2.ocultar(); reAltE2();
+        faseE2 = "hecho"; mostrarRetoE2();
         completar(1, "¡Correcto! El 8 % de 2,5 m: 2,5 × 8 : 100 = 0,2 m, es decir, 20 cm. Recuerda que esta pendiente está muy exagerada para que se vea; en la etapa 4 verás la real.");
       }
-      function reAltE2() { if (actual !== 1) return; alternativos.replaceChildren(); construirAltE2(); }
+      const medidor = figura("medidor", g, 1.36, 0.7);
+      function mostrarRetoE2() {
+        if (actual !== 1) return;
+        if (faseE2 === "pregunta") ponerReto("El canal baja 8 m por cada 100 m. ¿Cuánto bajará el agua en un tramo de 2,5 m?", respE2, responderE2);
+        else ponerReto(faseE2 === "nivelar" ? "Iguala los dos tramos: haz pinza sobre el pilar amarillo y súbelo o bájalo." : "Los dos tramos bajan lo mismo: el agua llega a la ciudad.", []);
+      }
       function construirAltE2() {
-        ctrl = filaRango("Altura del pilar", 1.2, 4, 0.01, h, (v) => { if (faseE2 === "nivelar") actualizarGeometria(v); }, (v) => fmt(v) + " metros");
-        if (faseE2 === "pregunta") filaBotones(respE2.map((o, i) => ["Baja " + o[0], () => responderE2(i)]));
+        ctrl = filaRango("Altura del pilar", 1.2, 4, 0.01, h, (v) => { if (faseE2 === "nivelar") actualizarGeometria(v); }, (v) => fmt(v) + " metros", () => faseE2 === "nivelar");
       }
 
       function actualizarGeometria(nueva) {
@@ -1604,31 +1663,33 @@
         else if (h <= ALTURA_DER) estado("El tramo 2 no baja: el agua se queda atascada en el pilar. El agua no sube sola.", "status-error", "e2-t2");
         else if (h === 3.2) {
           faseE2 = "pregunta";
-          respE2 = barajar([["0,2 m (20 cm)", null], ["8 m", "8 m es lo que baja en 100 m. El tramo mide solo 2,5 m: calcula el 8 % de 2,5."], ["2 m", "Demasiado: 2 m sería casi todo el tramo. El 8 % de 2,5 m es mucho menos."]]);
-          tabsE2.poner(respE2); reAltE2();
-          estado("¡Nivelación conseguida! Los dos tramos bajan igual. La pendiente es del −8 %: el canal baja 8 m por cada 100 m que avanza. Si revisamos un tramo de 2,5 m, ¿cuántos metros bajará el agua en ese recorrido? Haz pinza sobre una tablilla.", "status-ok", "e2-pregunta");
+          respE2 = barajar([["0,2\u00a0m (20\u00a0cm)", null], ["8 m", "8 m es lo que baja en 100 m. El tramo mide solo 2,5 m: calcula el 8 % de 2,5."], ["2 m", "Demasiado: 2 m sería casi todo el tramo. El 8 % de 2,5 m es mucho menos."]]);
+          mostrarRetoE2();
+          estado("¡Nivelación conseguida! Los dos tramos bajan igual. La pendiente es del −8 %.", "status-ok", "e2-pregunta");
         }
         else estado("El agua llega, pero los dos tramos no bajan igual. ¿Puedes igualar las pendientes?", "status-warn", "e2-llega");
       }
       actualizarGeometria(2.0);
       return {
-        nombre: "Nivelar el canal", grupo: g, marco: { ancho: 8.2, alto: 5.0, cy: 1.9 }, fondo: "valle",
+        nombre: "Nivelar el canal", grupo: g, obra: true, marco: { ancho: 8.2, alto: 5.0, cy: 1.9 }, fondo: "valle",
         contexto: { epoca: "Imperio romano · siglos I y II d. C.", titulo: "Que el agua no se pare",
           texto: "<p>En un acueducto, el canal va por encima de los arcos. Cada tramo tiene que <strong>bajar un poco</strong>: si un tramo sube, el agua se para, porque no puede subir sola.</p><p>Por eso los ingenieros calculaban con cuidado la altura de cada pilar. La inclinación de un canal se expresa como <strong>pendiente</strong>, en porcentaje: una pendiente del −8 % significa que baja 8 m por cada 100 m que avanza en horizontal.</p><p>En esta etapa la pendiente está muy exagerada para que se vea bien; los canales romanos bajaban mucho menos.</p><p class=\"reto\"><strong>Tu reto:</strong> ajusta la altura del pilar central para que el agua baje igual en los dos tramos, desde el manantial hasta la ciudad. Después calcula cuánto baja el agua en un tramo.</p>" },
         pistas: ["Haz pinza sobre el pilar amarillo y sube o baja la mano. El agua solo corre si los dos tramos del canal bajan; la cima del pilar debe quedar a medio camino entre el manantial (3,40 m) y la ciudad (3,00 m).", "Para la pregunta: −8 % quiere decir 8 m de bajada por cada 100 m. En 2,5 m baja el 8 % de 2,5, es decir, 2,5 × 8 : 100."],
         agarres() { return faseE2 === "nivelar" ? [[0, h - 0.25, 0.5]] : []; },
         nota: "Modelo con exageración vertical: la inclinación real era mucho menor (lo verás en la etapa 4).",
         entrar() {
+          medidor.cargar();
+          etiqueta("medidor con una vara de 10 pies (2,96 m)", "abajo", () => (medidor.lista ? [1.25, -0.25] : null));
           etiqueta("Manantial", "", () => [-DISTANCIA_TRAMO, ALTURA_IZQ + 0.55]);
           etiqueta("Ciudad", "", () => [DISTANCIA_TRAMO, ALTURA_DER + 0.55]);
-          tabsE2.etiquetas();
+          mostrarRetoE2();
           categoriaPrevia = ""; actualizarGeometria(h);
-          if (faseE2 === "nivelar" && h < ALTURA_DER) estado("El agua tiene que bajar del manantial (3,40 m) a la ciudad (3,00 m) pasando por el pilar del centro. Si un tramo sube, el agua se para. Haz pinza sobre el pilar amarillo y súbelo o bájalo hasta que los dos tramos bajen lo mismo.", "status-warn", "e2-ini");
-          else if (faseE2 === "pregunta") estado("Pendiente del −8 %: el canal baja 8 m por cada 100 m. En un tramo de 2,5 m, ¿cuánto bajará el agua?", "status-warn", "e2-pregunta-ini");
+          if (faseE2 === "nivelar" && h < ALTURA_DER) estado("El agua tiene que bajar del manantial (3,40 m) a la ciudad (3,00 m) pasando por el pilar del centro. Si un tramo sube, el agua se para.", "status-warn", "e2-ini");
+          else if (faseE2 === "pregunta") estado("La pendiente es del −8 %.", "status-warn", "e2-pregunta-ini");
+          else if (faseE2 === "hecho") estado("Etapa completada.", "status-ok", "e2-hecha");
         },
         alternativos() { construirAltE2(); },
         down(x, y) {
-          if (faseE2 === "pregunta") { const i = tabsE2.tocar(x, y); if (i !== null) responderE2(i); return false; }
           if (faseE2 !== "nivelar" || !toca(x, y, zona)) return false; arrastre = { y0: y, h0: h, ppm: pixelesPorMetro() }; return true;
         },
         // Ganancia 0,5: el pilar sube a media velocidad que la mano, para poder afinar con la pinza
@@ -1677,24 +1738,7 @@
       // v3.15 · Un cantero junto a la obra da la escala. Estatura de 1,65 m: cercana a la media masculina de época romana en
       // Italia central (164,4 cm; Giannecchini y Moggi-Cecchi, 2008). Fuentes de la ropa y las herramientas, en docs/matriz-evidencias.md
       const X_PERSONA = DISTANCIA_TRAMO / 2;
-      let hayPersona = false, pedida = false;
-      // Modelo propio hecho en Blender sobre una base anatómica de MakeHuman (CC0): una sola malla con color por vértice (modelo/cantero.bin)
-      // Se descarga al entrar en la etapa, para no retrasar la portada
-      function cargarPersona() {
-        if (pedida) return;
-        pedida = true;
-        fetch("./modelo/cantero.bin").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((b) => {
-          const d = new DataView(b), nv = d.getUint32(4, true), nt = d.getUint32(8, true), lim = Array.from({ length: 6 }, (_, i) => d.getFloat32(12 + i * 4, true));
-          if (d.getUint32(0, false) !== 0x43414e54) throw new Error("formato desconocido");   // «CANT»
-          const q = new Uint16Array(b, 36, nv * 3), ind = new Uint16Array(b, 36 + nv * 6, nt * 3), c8 = new Uint8Array(b, 36 + nv * 6 + nt * 6, nv * 3);
-          const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), lineal = Array.from({ length: 256 }, (_, i) => (i / 255) < 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4);
-          for (let i = 0; i < nv * 3; i++) { const e = i % 3; pos[i] = lim[e] + q[i] / 65535 * (lim[e + 3] - lim[e]); col[i] = lineal[c8[i]]; }
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.computeVertexNormals();
-          const persona = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
-          persona.position.set(X_PERSONA, 0, 0.1); persona.rotation.y = -0.12; g.add(persona); hayPersona = true;
-        }).catch((e) => console.warn("No se ha podido cargar la figura del cantero:", e.message));   // la etapa funciona igual sin ella
-      }
+      const persona = figura("cantero", g, X_PERSONA, 0.1);
       const PREG_E3 = [
         { reto: "¿Cuántos sillares hacen falta para levantar el pilar?", txt: "Mira las medidas y elige una respuesta.",
           ops: [["8 sillares", null], ["6 sillares", "Con 6 sillares solo llegas a 6 × 0,40 = 2,40 m. Te faltan."], ["10 sillares", "Con 10 sillares llegarías a 10 × 0,40 = 4,00 m: te pasas. Divide 3,20 entre 0,40."]],
@@ -1761,13 +1805,13 @@
           texto: "<p>Los pilares de los acueductos se levantaban con <strong>sillares</strong>: bloques de piedra tallados con medidas regulares que se colocaban unos sobre otros. En el acueducto de Segovia, los bloques de granito se sostienen sin argamasa, solo por su peso y su buen encaje.</p><p>Para preparar la obra había que calcular cuántos bloques hacían falta y cuánta piedra se iba a mover: el <strong>volumen</strong>. Un pilar con forma de caja es un <strong>prisma</strong>, y su volumen es el área de la base por la altura.</p><p class=\"reto\"><strong>Tu reto:</strong> calcula cuántos sillares necesita el pilar, apílalos hasta el canal y comprueba que el volumen del pilar es el de todos sus sillares juntos.</p>" },
         nota: "Cada sillar mide 0,90 × 0,90 × 0,40 m. Es un prisma: 6 caras, 12 aristas y 8 vértices.",
         entrar() {
-          cargarPersona();
+          persona.cargar();
           etiqueta("sillares", "", () => [X_MONTON, 1.45]);
           etiqueta("r = 0,80 m", "geo", () => (terminado ? [a1.position.x - 0.42, a1.position.y + RADIO_ARCO * 0.55, 0.3] : null));
           etiqueta("luz = 1,60 m", "geo", () => (terminado ? [a1.position.x, a1.position.y - 0.3, 0.3] : null));
           etiqueta("aquí va el pilar", "", () => (terminado ? null : [0, H_OBJ + 0.45]));
           etiqueta("prisma: 6 caras · 12 aristas · 8 vértices", "geo abajo", () => (terminado ? [0, -0.25] : null));
-          etiqueta("cantero de 1,65 m, para comparar", "abajo", () => (terminado || !hayPersona ? null : [X_PERSONA, -0.25]));
+          etiqueta("cantero de 1,65 m, para comparar", "abajo", () => (terminado || !persona.lista ? null : [X_PERSONA, -0.25]));
           refrescar();
           mostrarRetoE3();
           if (faseE3 === "construir") estado("Sillares colocados: " + colocados.length + ". Sigue hasta llegar al canal (3,20 m).", "status-warn", "e3-construir-ini");
@@ -1835,6 +1879,13 @@
       const canalEj = caja(1, 0.16, 0.4, M.canal); canalEj.visible = false; g.add(canalEj);
       let cunaAlt = 0.0, paso = "a", ang = 0, arrastre = null, Ex = 16, ctrlC = null, ctrlE = null;
 
+      const nivelador = figura("nivelador", g, -1.6, -0.45);
+      function mostrarRetoE4() {
+        if (actual !== 3) return;
+        ponerReto({ a: "Nivela el corobate: haz pinza sobre la cuña de la derecha y súbela poco a poco.",
+          b: "Quita la exageración: haz pinza en cualquier sitio y baja la mano hasta ×1.",
+          hecho: "Así de poco bajaba un canal romano." }[paso], []);
+      }
       function geom() {
         const yDer = -DESNIVEL + cunaAlt;
         cuna.visible = cunaAlt > 0.004;
@@ -1865,10 +1916,10 @@
         geom();
         if (paso !== "a" || actual !== 3) return;
         if (cunaAlt === DESNIVEL) {
-          paso = "b"; canalEj.visible = true; ponerE(16);
-          estado("¡Corobate nivelado! El agua queda pareja en los dos extremos. Ahora quita la exageración: haz pinza y baja la mano.", "status-ok", "e4-b");
+          paso = "b"; canalEj.visible = true; ponerE(16); mostrarRetoE4();
+          estado("¡Corobate nivelado! El agua queda pareja en los dos extremos. Arriba tienes un canal con la pendiente exagerada.", "status-ok", "e4-b");
         } else if (cunaAlt > DESNIVEL) estado("Te has pasado: ahora el lado derecho queda más alto. Baja la cuña.", "status-error", "e4-alto");
-        else estado("Queremos saber si el suelo está nivelado, como hacían los romanos. Ahora el corobate está inclinado: el agua del canalito se va a un lado y las plomadas no caen sobre las marcas. Haz pinza sobre la cuña de la derecha y súbela poco a poco.", "status-warn", "e4-bajo");
+        else estado("El corobate está inclinado: el agua del canalito se va a un lado y las plomadas no caen sobre las marcas.", "status-warn", "e4-bajo");
       }
       function ponerE(v) {
         Ex = clamp(v, 1, 16);
@@ -1877,26 +1928,30 @@
         tramoCanal(canalEj, -LARGO_C / 2, 2.4 + caida / 2, LARGO_C / 2, 2.4 - caida / 2);
         metricas(["Exageración: ×" + fmt(Ex, 1), "Pendiente dibujada: " + fmt(PEND_REAL * Ex * 100, 1) + " %", "Bajada dibujada: " + fmt(caida * 100, 1) + " cm", "Bajada real: " + fmt(LARGO_C * PEND_REAL * 100, 1) + " cm en " + fmt(LARGO_C, 1) + " m"]);
         ctrlE && ctrlE.poner(Ex);
-        if (paso === "b" && Ex === 1) { paso = "hecho"; completar(3, "Así de poco bajaba un canal romano de ejemplo (0,3 %): menos de 2 cm en casi 6 m. Por eso necesitaban instrumentos tan precisos."); }
+        if (paso === "b" && Ex === 1) { paso = "hecho"; mostrarRetoE4(); completar(3, "Así de poco bajaba un canal romano de ejemplo (0,3 %): menos de 2 cm en casi 6 m. Por eso necesitaban instrumentos tan precisos."); }
       }
       geom();
       return {
         contexto: { epoca: "Roma · siglo I a. C.", titulo: "Medir sin láser",
           texto: "<p>En las etapas anteriores la pendiente estaba muy exagerada para que se viera. En realidad, los canales romanos bajaban <strong>muy poco</strong>: a veces menos de un metro por cada cien. Para conseguirlo había que medir con mucha precisión, sin láseres ni aparatos modernos.</p><p>El arquitecto romano <strong>Vitruvio</strong>, en su libro <em>De architectura</em> (siglo I a. C.), describe el <strong>corobate</strong>: una regla larga de unos veinte pies con patas, unas plomadas que deben caer justo sobre unas marcas y, para los días de viento, un canalito con agua que debe quedar igual de lleno en los dos extremos.</p><p class=\"reto\"><strong>Tu reto:</strong> el suelo de la derecha está más bajo. Pon una cuña bajo la pata derecha hasta que el corobate quede horizontal (agua pareja y plomadas sobre las marcas). Después quita la exageración y mira cuánto bajaba de verdad un canal.</p>" },
-        nombre: "Cómo lo hacían los romanos", grupo: g, marco: { ancho: 7.8, alto: 4.2, cy: 1.2 }, fondo: "valle",
+        nombre: "Cómo lo hacían los romanos", grupo: g, obra: true, marco: { ancho: 7.8, alto: 4.2, cy: 1.2 }, fondo: "valle",
         pistas: ["Mira el agua del canalito y las plomadas: si el agua se va a un lado, el corobate está inclinado. Haz pinza sobre la cuña de la derecha y súbela poco a poco.", "Si te pasas, baja la cuña. Cuando esté nivelado, haz pinza en cualquier sitio y baja la mano hasta quitar toda la exageración (×1)."],
         agarres() { return paso === "a" ? [[XP, -DESNIVEL + 0.45, 0.4]] : []; },
         nota: "El corobate lo describe Vitruvio (libro VIII, cap. 5). La pendiente de ejemplo es 0,3 %; cada acueducto tenía la suya.",
         entrar() {
-          etiqueta("corobate (≈ 20 pies)", "", () => [0, PATA + 0.55]);
+          nivelador.cargar();
+          etiqueta("nivelador", "abajo", () => (nivelador.lista ? [-1.6, -0.2] : null));
+          etiqueta("corobate (≈ 20 pies)", "", () => [0.4, PATA + 0.45]);
           etiqueta("cuña", "geo", () => (paso === "a" ? [XP + 0.55, -DESNIVEL + 0.3] : null));
           etiqueta("plomada", "", () => [plomadas[0].gr.position.x, plomadas[0].gr.position.y - 0.62]).el.classList.add("abajo");
           etiqueta("canal de ejemplo", "agua", () => (paso !== "a" ? [0, 2.75] : null));
+          mostrarRetoE4();
           if (paso === "a") ponerCuna(cunaAlt); else ponerE(Ex);
+          if (paso === "b") estado("Arriba tienes un canal con la pendiente exagerada.", "status-warn", "e4-b-ini"); else if (paso === "hecho") estado("Etapa completada.", "status-ok", "e4-hecha");
         },
         alternativos() {
-          ctrlC = filaRango("Cuña (cm)", 0, 40, 0.5, cunaAlt * 100, (v) => ponerCuna(v / 100), (v) => fmt(v, 1) + " centímetros");
-          ctrlE = filaRango("Exageración", 1, 16, 0.5, Ex, (v) => { if (paso !== "a") ponerE(v); }, (v) => "por " + fmt(v, 1));
+          ctrlC = filaRango("Cuña (cm)", 0, 40, 0.5, cunaAlt * 100, (v) => ponerCuna(v / 100), (v) => fmt(v, 1) + " centímetros", () => paso === "a");
+          ctrlE = filaRango("Exageración", 1, 16, 0.5, Ex, (v) => { if (paso !== "a") ponerE(v); }, (v) => "por " + fmt(v, 1), () => paso === "b");
         },
         down(x, y) {
           if (paso === "a") { if (!toca(x, y, [zonaCuna, pata2])) return false; arrastre = { y0: y, v0: cunaAlt, ppm: pixelesPorMetro() }; return true; }
@@ -1944,29 +1999,34 @@
       const N_GOTAS = 64, agua = crearAgua(N_GOTAS, 0.055); g.add(agua);
       const gotas = Array.from({ length: N_GOTAS }, (_, i) => ({ s: (i * 0.137) % 1, boca: i % N_BOCAS }));
       const ctrls = [];
-      const tabsE5 = tablillasP(g, 3, 3.75, 3.4, 0.62, 1.6, 0.6);
       function cuentas() { const c = [0, 0, 0]; dest.forEach((d) => c[d]++); return c; }
       function responderE5(i) {
         if (faseE5 !== "pregunta" || !respE5[i]) return;
         const mal = respE5[i][1];
         if (mal) { estado(mal, "status-error", "e5-mal-" + i); return; }
-        faseE5 = "hecho"; hecho = true; tabsE5.ocultar(); reAltE5();
+        faseE5 = "hecho"; hecho = true; mostrarRetoE5(); geom();
         completar(4, "¡Correcto! Con " + N2 + " bocas iguales, A recibe la mitad (" + N2 / 2 + " bocas = 50 %) y B y C, un cuarto cada una (" + N2 / 4 + " bocas = 25 %). Las bocas son iguales: cada heredero recibe tantas como derechos tiene.");
         abrirPanel("panel-final");
       }
       function cambiar(k) { if (hecho || faseE5 !== "repartir") return; dest[k] = (dest[k] + 1) % 3; geom(); }
-      function reAltE5() { if (actual !== 4) return; alternativos.replaceChildren(); construirAltE5(); }
+      const trio = (a, b, c) => "A:\u00a0" + a + " · B:\u00a0" + b + " · C:\u00a0" + c;   // cada dato, sin partirse en dos líneas
+      const acequiero = figura("acequiero", g, 3.45, 0.9);
+      function mostrarRetoE5() {
+        if (actual !== 4) return;
+        if (faseE5 === "pregunta") ponerReto("Otra cantonera tiene " + N2 + " bocas iguales y los mismos derechos. ¿Cuántas bocas corresponden a cada finca?", respE5, responderE5);
+        else ponerReto(faseE5 === "repartir" ? "Reparte el agua según los derechos: haz pinza sobre una boca para cambiar su finca." : "Cada finca recibe tantas bocas como derechos tiene.", []);
+      }
       function construirAltE5() {
         ctrls.length = 0;
         const fila = document.createElement("div"); fila.className = "fila";
-        const l = document.createElement("span"); l.textContent = "Destino de cada boca:"; fila.appendChild(l);
+        const l = document.createElement("span"); l.className = "rotulo-fila"; l.textContent = "Destino de cada boca:"; fila.appendChild(l);
         XB.forEach((_, k) => {
           const b = document.createElement("button"); b.type = "button";
           b.addEventListener("click", () => cambiar(k));
           fila.appendChild(b); ctrls.push(b);
         });
         alternativos.appendChild(fila);
-        if (faseE5 === "pregunta") filaBotones(respE5.map((o, i) => [o[0], () => responderE5(i)]));
+        filasPorFase.push({ fila, activa: () => faseE5 === "repartir" }); fila.hidden = faseE5 !== "repartir";
         geom();
       }
       function geom() {
@@ -1974,40 +2034,41 @@
         ctrls.forEach((b, k) => { b.textContent = "Boca " + (k + 1) + ": " + LETRA[dest[k]]; b.setAttribute("aria-label", "Boca " + (k + 1) + ", va a la finca " + LETRA[dest[k]] + ". Pulsa para cambiar"); b.disabled = hecho || faseE5 !== "repartir"; });
         const c = cuentas();
         if (actual !== 4) return;
-        metricas(c.map((n, i) => NOMBRES[i] + ": " + n + " de " + N_BOCAS + " bocas (" + Math.round(n / N_BOCAS * 100) + " %) · derecho " + FRAC[i]));
+        metricas(c.map((n, i) => NOMBRES[i] + " (" + FRAC[i] + "): " + n + " de " + N_BOCAS + " bocas"));
         if (hecho || faseE5 !== "repartir") return;
         if (c.every((n, i) => n === OBJ[i])) {
           faseE5 = "pregunta";
           // Otra cantonera con distinto número de bocas: se comprueba que se ha entendido la fracción y no se ha acertado probando
           N2 = [12, 16, 20][(Math.random() * 3) | 0];
           respE5 = barajar([
-            ["A: " + N2 / 2 + " · B: " + N2 / 4 + " · C: " + N2 / 4, null],
-            ["A: 4 · B: 2 · C: 2", "Eso es lo que hiciste con 8 bocas, pero esta cantonera tiene " + N2 + ". Calcula la mitad y la cuarta parte de " + N2 + "."],
-            ["A: " + N2 / 4 + " · B: " + N2 / 2 + " · C: " + N2 / 4, "Revisa los derechos: la mitad del agua es de la finca A, no de la B."]
+            [trio(N2 / 2, N2 / 4, N2 / 4), null],
+            [trio(4, 2, 2), "Eso es lo que hiciste con 8 bocas, pero esta cantonera tiene " + N2 + ". Calcula la mitad y la cuarta parte de " + N2 + "."],
+            [trio(N2 / 4, N2 / 2, N2 / 4), "Revisa los derechos: la mitad del agua es de la finca A, no de la B."]
           ]);
-          tabsE5.poner(respE5); reAltE5();
-          estado("¡Reparto justo: 4, 2 y 2 bocas! Ahora sin probar: otra cantonera tiene " + N2 + " bocas iguales y los mismos derechos (1/2, 1/4 y 1/4). ¿Cuántas bocas corresponden a cada finca? Haz pinza sobre una tablilla.", "status-ok", "e5-pregunta");
-        } else estado("Haz pinza sobre una boca para cambiar a qué finca va su agua. La finca A tiene derecho a la mitad del agua; las fincas B y C, a un cuarto cada una.", "status-warn", "e5-ajuste");
+          mostrarRetoE5();
+          estado("¡Reparto justo: 4, 2 y 2 bocas! Ahora, sin probar: calcula el reparto de otra cantonera.", "status-ok", "e5-pregunta");
+        } else estado("La finca A tiene derecho a la mitad del agua; las fincas B y C, a un cuarto cada una.", "status-warn", "e5-ajuste");
       }
       return {
-        nombre: "El agua en Canarias", grupo: g, marco: { ancho: 7.8, alto: 4.6, cy: 1.4 }, fondo: "barranco",
+        nombre: "El agua en Canarias", grupo: g, obra: true, marco: { ancho: 8.2, alto: 5.1, cy: 1.2 }, fondo: "barranco",
         pistas: ["Todas las bocas son iguales: cada una es una azada de agua. Haz pinza sobre una boca para cambiar su finca (A, B o C); el color de la piedra lo indica.", "Cuenta las bocas: la finca A necesita la mitad de las 8 y las fincas B y C, la cuarta parte cada una."],
         agarres() { return faseE5 === "repartir" ? XB.map((x) => [x, 0.45, 0.9]) : []; },
         contexto: { epoca: "Canarias · de la conquista a hoy", titulo: "Repartir el agua con justicia",
           texto: "<p>En Canarias el agua es escasa y muy valiosa. Durante siglos se ha llevado por <strong>acequias</strong>, canales que también tienen que bajar siempre, como los romanos.</p><p>Tras la conquista, quienes tenían derecho al agua se organizaron en <strong>heredades</strong>, como la Heredad de Aguas de Arucas y Firgas, en el norte de Gran Canaria. Los derechos se medían en <strong>azadas</strong>. Para repartir el agua se usa la <strong>cantonera</strong>, una caja de piedra con varias <strong>bocas iguales</strong>: cada boca es una azada, y cada heredero recibe tantas bocas como derechos tiene.</p><p class=\"reto\"><strong>Tu reto:</strong> esta cantonera tiene 8 bocas iguales. Decide a qué finca va el agua de cada boca para que la finca A reciba la mitad y las fincas B y C, un cuarto cada una. Al final tendrás que calcularlo para otra cantonera sin probar.</p>" },
         nota: "Cantonera simplificada: ocho bocas iguales, cada una equivale a una azada; en las cantoneras reales había también bocas de media o de doble capacidad. Fincas y cifras inventadas.",
         entrar() {
+          acequiero.cargar();
+          etiqueta("acequiero", "", () => (acequiero.lista ? [3.1, 1.95, 0.9] : null));
           etiqueta("cantonera · 8 bocas iguales", "", () => [0, 2.15]);
-          etiqueta("agua de la galería", "agua", () => [-3.0, 2.6]);
+          etiqueta("agua de la galería", "agua", () => [-2.75, 2.95]);
           NOMBRES.forEach((n, i) => etiqueta(n + " · " + FRAC[i], "geo abajo", () => [XS[i], -0.1, Z_FINCA + 0.2]));
           XB.forEach((x, k) => { const e = etiqueta("", "agua", () => { e.texto = LETRA[dest[k]]; return [x, 1.15, 0.5]; }); });
-          tabsE5.etiquetas();
+          mostrarRetoE5();
           geom(); if (hecho) estado("Reparto conseguido: 4, 2 y 2 bocas (1/2, 1/4 y 1/4).", "status-ok", "e5-ok");
-          else if (faseE5 === "pregunta") estado("Otra cantonera tiene " + N2 + " bocas iguales. ¿Cuántas corresponden a cada finca? Haz pinza sobre una tablilla.", "status-warn", "e5-pregunta-ini");
+          else if (faseE5 === "pregunta") estado("Los derechos son los mismos: 1/2, 1/4 y 1/4.", "status-warn", "e5-pregunta-ini");
         },
         alternativos() { construirAltE5(); },
         down(x, y) {
-          if (faseE5 === "pregunta") { const t = tabsE5.tocar(x, y); if (t !== null) responderE5(t); return false; }
           const k = zonas.findIndex((z) => toca(x, y, z));
           if (k < 0 || hecho) return false;
           cambiar(k); return false;
@@ -2383,7 +2444,8 @@
        <p class="fuente">El terreno de esta etapa es inventado.</p>`,
       `<h3>La pendiente</h3><p>Una pendiente de −8 % significa que el canal baja 8 m por cada 100 m que avanza en horizontal. En un tramo de 2,5 m, ¿cuánto baja?</p>
        <h3>Números negativos</h3><p>Usamos el signo menos para bajar y el signo más para subir. El agua solo corre sola si los dos tramos tienen pendiente negativa.</p>
-       <p class="fuente">Este modelo exagera la inclinación para que se vea.</p>`,
+       <h3>Medir con una vara</h3><p>La persona de la escena es un medidor de obras, en latín <em>mensor aedificiorum</em>. Sostiene una <strong>decempeda</strong>, una vara de diez pies romanos: 10 × 0,296 = 2,96 m. En Roma se conserva el altar funerario de uno de ellos, Tito Estatilio Áper, que murió con 22 años; en él se talló su vara. La cara y los gestos de la figura son inventados.</p>
+       <p class="fuente">Este modelo exagera la inclinación para que se vea. Altar de T. Estatilio Áper (117-138 d. C.): Museos Capitolinos, MC0209 · Vara de diez pies, con remates de bronce: Museo de Aquincum (Budapest).</p>`,
       `<h3>El arco de medio punto</h3><p>Cada arco es media circunferencia. Su radio mide 0,80 m y su diámetro es la <strong>luz</strong>, el hueco libre entre pilares: 2,50 m entre centros menos 0,90 m de pilar = 1,60 m.</p>
        <h3>El pilar es un prisma</h3><p>El volumen de un prisma de base rectangular se calcula multiplicando sus tres medidas: largo × ancho × alto. Un pilar hecho con sillares iguales, apilados sin huecos, ocupa lo mismo que todos sus sillares juntos.</p>
        <h3>Las manos que los construyeron</h3><p>De casi todas las personas que levantaron los acueductos no conocemos el nombre. En las obras romanas trabajaban canteros, peones, transportistas y técnicos que medían el terreno; en muchas de ellas también trabajaron personas esclavizadas.</p>
@@ -2391,12 +2453,14 @@
        <p class="fuente">Estatura: Giannecchini y Moggi-Cecchi (2008), <em>American Journal of Physical Anthropology</em>, 135, 284-292, doi:10.1002/ajpa.20742 · Maza y cincel: relieve romano del siglo II, Metropolitan Museum of Art, n.º 23.160.81 · Ropa: Croom (2010), <em>Roman Clothing and Fashion</em>.</p>`,
       `<h3>El corobate</h3><p>El arquitecto romano Vitruvio describe un instrumento para nivelar llamado <strong>corobate</strong>: una regla de unos veinte pies con patas, plomadas que deben caer justo sobre unas marcas y, para los días de viento, un canalito con agua que debe quedar igual de lleno en los dos extremos.</p>
        <h3>¿Cuánto bajaba un canal?</h3><p>Muy poco: normalmente menos de 1 metro por cada 100 metros de avance. Vitruvio dejó escrita una cifra, pero los especialistas todavía discuten cuál era exactamente. Aquí usamos 0,3 % como ejemplo.</p>
+       <h3>Las manos que nivelaban</h3><p>Quien nivelaba el terreno se llamaba <em>librator</em>. Conocemos la historia de uno de estos técnicos: Nonio Dato, veterano del ejército romano, proyectó en el siglo II el acueducto de Saldae, en la actual Argelia. Una inscripción cuenta sus problemas durante la obra. La persona de la escena no es su retrato: su cara, su ropa y sus gestos son un modelo didáctico.</p>
        <h3>Patrimonio</h3><p>El acueducto de Segovia forma parte del Patrimonio Mundial de la UNESCO desde 1985, junto con el casco antiguo de la ciudad. La palabra <em>acueducto</em> viene del latín <em>aquae ductus</em>, «conducción de agua».</p>
-       <p class="fuente">Vitruvio, <em>De architectura</em>, VIII, 5-6.</p>`,
+       <p class="fuente">Vitruvio, <em>De architectura</em>, VIII, 5-6 · Nonio Dato: Cuomo (2011), <em>Journal of Roman Studies</em>, 101, 143-165, doi:10.1017/S0075435811000098.</p>`,
       `<h3>El agua en Canarias</h3><p>En las islas el agua se ha llevado durante siglos por <strong>acequias</strong>, canales que también tienen que bajar siempre, como los romanos. Comunidades de regantes llamadas <strong>heredades</strong>, como la de Arucas y Firgas, en el norte de Gran Canaria, reparten el agua entre quienes tienen derecho a ella. Sus orígenes se remontan a los años posteriores a la conquista; la propia Heredad de Arucas y Firgas sitúa su fundación en 1505.</p>
        <h3>La cantonera</h3><p>Es una caja de mampostería que divide el agua de la acequia en <strong>porciones iguales</strong>: cada boca representa una <strong>azada</strong>, y cada heredero recibe tantas bocas como derechos tiene. Había también bocas de media o de doble capacidad. La azada no es una medida fija: su volumen ha cambiado con el tiempo y de una heredad a otra.</p>
+       <h3>Las manos que repartían</h3><p>El <strong>acequiero</strong> era la persona encargada por la heredad de distribuir el agua y vigilar el reparto. El de la escena viste como los campesinos de Gran Canaria a finales del siglo XIX: camisa y <strong>nagüetas</strong> (calzón ancho) de lienzo, ceñidor azul y <strong>cachorra</strong>, un sombrero. La azada que lleva es la herramienta; en el reparto del agua, «azada» es también el nombre de la medida.</p>
        <h3>Lo que une las cinco etapas</h3><p>Romanos y regantes canarios resolvieron el mismo problema con sus manos: conducir el agua cuesta abajo y medirla con cuidado. En la cantonera, además, hay que repartirla en partes justas: fracciones y porcentajes.</p>
-       <p class="fuente">Delgado Quintana, G. (2017), «La construcción del territorio por el Patrimonio Hidráulico: las Heredades», <em>XXII Coloquio de Historia Canario-Americana</em> · Nuez Yánez, J. S. y Carnero Lorenzo, F. (2003), <em>Revista de Historia Económica</em>, 21(2), 373-398, doi:10.1017/S0212610900010417 · Definición de <em>cantonera</em>: Tesoro de los diccionarios históricos de la lengua española (RAE). Fincas y cifras de esta etapa inventadas.</p>`
+       <p class="fuente">Delgado Quintana, G. (2017), «La construcción del territorio por el Patrimonio Hidráulico: las Heredades», <em>XXII Coloquio de Historia Canario-Americana</em> · Ropa: Grau-Bassas (1885-1888), citado en Pérez Cruz, J. A. (1996), <em>La vestimenta tradicional en Gran Canaria</em>, FEDAC · Nuez Yánez, J. S. y Carnero Lorenzo, F. (2003), <em>Revista de Historia Económica</em>, 21(2), 373-398, doi:10.1017/S0212610900010417 · Definición de <em>cantonera</em>: Tesoro de los diccionarios históricos de la lengua española (RAE). Fincas y cifras de esta etapa inventadas.</p>`
     ];
     let focoPrevio = null;
     // v3.14: el panel se abre por el principio (antes el foco iba al botón final y, en pantallas pequeñas, el texto empezaba por el final)
