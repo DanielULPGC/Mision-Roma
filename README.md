@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.30.1 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.31 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,13 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.31 (26-12-2026): revisión histórica de las figuras
+
+- **Ropa según las fuentes.** El acequiero lleva camisa de manga larga y fajín negro. La vendedora de telas lleva justillo, pañuelo de hombros y pañuelo de cabeza anudado atrás. La pareja del cuadro viste a la moda florentina de hacia 1450.
+- **«Lo sabemos» y «Lo hemos imaginado».** «Saber más» separa, en cada una de las once figuras, lo documentado de lo reconstruido.
+- **Correcciones.** El ceñidor azul del acequiero no se ha localizado en la fuente citada. La toca y la saya de la obrera sí están documentadas. La ropa de la vendedora es de finales del siglo XIX. El relieve romano del cantero muestra solo las herramientas.
+- **Límites.** Las figuras no son retratos. Algunas páginas citadas se leyeron en copias digitalizadas y están por cotejar (`docs/matriz-evidencias.md`).
 
 ## Novedades de la v3.30.1 (26-12-2026): adscripción completa
 

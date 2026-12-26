@@ -140,3 +140,6 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.30 | Soltar solo si la separación dura 90 ms o es clara, y conservar 450 ms la mano que se pierde | Una sola imagen dudosa soltaba la pieza | Contar fotogramas, que depende de la velocidad del equipo |
 | 3.30 | Reconocer cada mano por su posición | Si el detector cambiaba la etiqueta izquierda/derecha, se soltaba la pieza | Confiar en la etiqueta |
 | 3.30 | Si la pinza falla por poco, probar el punto de 120 ms antes y el anillo azul más cercano | Al juntar los dedos el punto se desplaza («efecto Heisenberg»: Wolf et al., 2020, https://doi.org/10.1145/3313831.3376876) | Agrandar todos los objetos |
+| 3.31 | Rehacer la ropa de cuatro figuras (acequiero, vendedora y pareja florentina) y no la de las once | Eran las que más se apartaban de las fuentes; compartían un mismo corte de túnica, de Roma al siglo XIX | Rehacerlas todas, o no cambiar ninguna |
+| 3.31 | Separar en «Saber más» lo que sabemos de lo que hemos imaginado, en cada figura | Una figura realista puede tomarse por un retrato; la nota enseña a distinguir una evidencia de una interpretación | Una advertencia general, igual para todas |
+| 3.31 | No cambiar rostros, posturas ni manos | Ninguna fuente los fija | Rehacer las figuras completas |
