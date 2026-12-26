@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.15 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.16 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,14 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.16 (26-12-2026): pantalla de obra en toda Misión Roma
+
+- **Mismo diseño en las cinco etapas.** El reto fijo, las respuestas grandes junto a la pregunta y el «cuaderno de obra», que se probaron en la etapa 3, llegan a las etapas 1, 2, 4 y 5. Los contenidos, los cálculos y las respuestas no cambian.
+- **Las manos de cada oficio.** Se añaden un medidor con su vara de diez pies (etapa 2), un nivelador junto al corobate (etapa 4) y un acequiero con ropa campesina de Gran Canaria de finales del siglo XIX (etapa 5). Las fuentes están en «Saber más» y en `docs/matriz-evidencias.md`; los rasgos, los gestos y parte de la ropa son un modelo didáctico. Cada figura pesa unos 0,8 MB y se descarga al entrar en su etapa; sin ella, la etapa funciona igual.
+- **La etapa 1 no lleva figura, a propósito.** Representa 1200 m de terreno con las alturas exageradas: una persona falsearía la escala.
+- **Etapa 1.** Al acertar, una arcada cruza el valle. El corte del terreno y la línea del canal ya no se deforman al estirar las alturas, y el encuadre se abre a medida que crece el relieve.
+- **Comprobado** en Chromium sin interfaz: las etapas 1, 2, 4 y 5 completas en cinco tamaños de pantalla, y sus arrastres con el ratón. **Sin comprobar:** la cámara y la pinza con manos reales, los equipos del aula y un lector de pantalla.
 
 ## Novedades de la v3.15 (26-12-2026): respuestas siempre a la vista y etapa piloto
 
