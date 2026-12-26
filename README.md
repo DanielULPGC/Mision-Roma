@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.22 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.23 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -39,6 +39,13 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.23 (26-12-2026): rúbrica cualitativa en el área del profesorado
+
+- **La rúbrica pasa de cuatro niveles numerados a los calificadores de Primaria:** Insuficiente, Suficiente / Bien, Notable y Sobresaliente. Las instrucciones de evaluación de Canarias vigentes desde el curso 2026/2027 excluyen los calificadores numéricos en esta etapa.
+- **Cada fila concreta un criterio de evaluación** del Decreto 211/2022: Matemáticas 2.1, 2.3 y 6.2, y Conocimiento del Medio 7.1, 7.2 y 5.3. Una tabla indica qué filas usar en cada capítulo y ciclo.
+- **Autoevaluación para el alumnado,** sin calificación y con un espacio para el próximo paso.
+- **Límites:** es una propuesta que no sustituye a las rúbricas oficiales y que no se ha probado en el aula. Las filas de Matemáticas no se han contrastado todavía con su rúbrica oficial.
 
 ## Novedades de la v3.22 (26-12-2026): para qué servía cada obra (los cinco capítulos)
 
@@ -206,7 +213,7 @@ Cambios en la etapa 5 de la Edad Contemporánea («Hierro, luz y viento»), tras
 
 ## Novedades de la v3.11 (propuestas de mejora del 26-10-2026)
 
-**Máquina del tiempo · área del profesorado** (`maquina-del-tiempo.html`). Se enlaza desde la bienvenida y desde la línea del tiempo. Contiene la guía didáctica, la fundamentación curricular, las instrucciones de uso y evaluación (con rúbrica), material de apoyo y ampliación por capítulo y el solucionario de las 25 etapas. El contenido se publica **cifrado** (AES-256-GCM con clave derivada por PBKDF2-SHA-256, 600 000 iteraciones) y solo se descifra en el navegador con la contraseña. En un sitio estático no se puede «ocultar» una página: sin cifrado, cualquiera podría leer el solucionario en el código fuente. El texto en claro y la herramienta de cifrado no están en el repositorio. Para cambiar la contraseña o el contenido, se vuelve a cifrar con `cifrar.mjs` (se entrega aparte).
+**Máquina del tiempo · área del profesorado** (`maquina-del-tiempo.html`). Se enlaza desde la bienvenida y desde la línea del tiempo. Contiene la guía didáctica, la fundamentación curricular, las instrucciones de uso y evaluación (con rúbrica cualitativa y autoevaluación), material de apoyo y ampliación por capítulo y el solucionario de las 25 etapas. El contenido se publica **cifrado** (AES-256-GCM con clave derivada por PBKDF2-SHA-256, 600 000 iteraciones) y solo se descifra en el navegador con la contraseña. En un sitio estático no se puede «ocultar» una página: sin cifrado, cualquiera podría leer el solucionario en el código fuente. El texto en claro y la herramienta de cifrado no están en el repositorio. Para cambiar la contraseña o el contenido, se vuelve a cifrar con `cifrar.mjs` (se entrega aparte).
 
 **Contexto histórico en las 25 etapas.** El panel «Contexto» que ya tenía la Prehistoria se extiende a la Edad Antigua, la Media, la Moderna y la Contemporánea.
 
