@@ -10,6 +10,10 @@ modelo/calafate.bin y modelo/canero.bin
 Figuras del calafate y del trabajador del ingenio (Edad Moderna, etapas 1 y 5).
 modelo/mano-pincel.webp y modelo/personas-perspectiva.webp
 Mano del pintor y personas del cuadro (Edad Moderna, etapa 2).
+modelo/vendedora.bin
+Figura de la vendedora de telas (Edad Contemporánea, etapa 1).
+modelo/mano-torrero.webp, modelo/mano-lapiz.webp y modelo/mano-palanca.webp
+Manos del torrero, con lápiz y en la palanca (Edad Contemporánea, etapas 3, 4 y 5).
 
 Obras propias del proyecto, hechas en Blender. El cuerpo (malla, formas, esqueleto y color de la piel) deriva de los
 recursos de MakeHuman (http://www.makehumancommunity.org), publicados en septiembre de 2020 con la dedicación al

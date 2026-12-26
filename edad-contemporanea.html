@@ -127,6 +127,45 @@
     .enlace-pasaporte{color:var(--ocre);font-weight:700}
     [hidden]{display:none!important}
     @media (prefers-reduced-motion: reduce){ #video{transition:none} }
+    /* v3.15 y v3.16 · Pantalla de obra (la misma de Misión Roma): lenguaje visual del pasaporte. El reto y las respuestas van abajo, juntos;
+       los datos, en un «cuaderno de obra» al lado de la escena. Se activa con la clase «obra» en <body>. */
+    #ficha{flex:0 0 min(100%,1000px);margin:0 max(0px,(100% - 1000px)/2)}
+    .obra{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    .obra #hud{left:0;right:0;top:0;max-width:none;border:0;border-radius:0;background:var(--granate);color:var(--papel);
+      padding:max(8px,env(safe-area-inset-top)) 14px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+    .obra #hud .cabecera{display:contents} .obra #hud .lema,.obra #nota{display:none}
+    .obra #hud h1{font-family:var(--serif);font-size:1.2rem;margin:0;order:0}
+    .obra #etapas{order:1;margin:0 0 0 auto} .obra #etapas li{flex:0 1 auto} .obra #btn-sonido{order:2} .obra #btn-linea{order:3} .obra #camara{order:4;margin:0}
+    .obra #etapas button{padding:7px 10px}
+    .obra #hud button{background:transparent;color:var(--papel);border-color:rgba(246,239,225,.55)}
+    .obra #hud #etapas button[aria-current="step"]{background:var(--papel);color:var(--granate)}
+    .obra #metricas{position:absolute;left:14px;top:calc(100% + 14px);width:270px;display:block;background:var(--papel);color:var(--tinta);
+      border:1px solid #b79a6b;border-radius:6px;padding:10px 14px;font-size:1rem;font-weight:500;line-height:1.7;box-shadow:0 3px 14px rgba(40,25,10,.35)}
+    .obra #metricas::before{content:"Cuaderno de datos";display:block;font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--granate)}
+    .obra #ficha{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;border-radius:8px;padding:12px 18px;box-shadow:0 3px 14px rgba(40,25,10,.35);
+      display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
+    .obra #reto{margin:0;font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.25}
+    .obra #respuestas{grid-column:2;grid-row:1 / span 3;display:flex;gap:10px} .obra #respuestas:empty{display:none}
+    .obra #ficha.sin-respuestas{grid-template-columns:minmax(0,1fr)}
+    .obra #ficha>:is(#reto,#estado,#pista){grid-column:1}
+    .obra #alternativos:not(:has(.fila:not([hidden]))){display:none}
+    .obra #respuestas button{min-width:104px;max-width:170px;min-height:76px;padding:8px 12px;font-size:1.15rem;line-height:1.2;background:#d9d2c3;color:var(--tinta);border:2px solid #6b6254;border-radius:6px}
+    .obra #respuestas button.descartada{background:transparent;border-style:dashed;text-decoration:line-through}
+    .obra #ficha #estado,.obra #ficha #pista{margin:0;font-size:1rem;font-weight:600;line-height:1.35}
+    .obra #ficha .status-warn{color:var(--tinta);font-weight:500} .obra #ficha .status-ok{color:#14532d} .obra #ficha .status-error{color:#991b1b}
+    .obra #ficha #pista{background:#dcebf2;color:var(--tinta);border-left-color:#075985;font-weight:500;padding:6px 10px}
+    .obra #controles>button{background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .obra #controles>button[aria-pressed="true"]{background:var(--papel-2);box-shadow:inset 0 0 0 2px var(--granate)} .obra #controles>button.principal{background:var(--granate);color:var(--papel)}
+    .obra #alternativos{width:auto;background:var(--papel);color:var(--tinta);border:1px solid #b79a6b;padding:6px 10px} .obra #alternativos button{background:#d9d2c3;color:var(--tinta);border-color:#6b6254}
+    .obra :is(#ficha,#controles) button:focus-visible{outline-color:#0369a1}
+    .obra .etq{background:var(--papel);color:var(--tinta);border:1px solid #b79a6b} .obra .etq.geo{background:var(--papel-2)}
+    @media (max-width: 899px){
+      .obra #metricas{position:static;order:5;width:100%;display:flex;flex-wrap:wrap;gap:0 16px;white-space:nowrap;font-size:.88rem;line-height:1.4;padding:6px 10px;box-shadow:none}
+      .obra #metricas::before{display:none} .obra #etapas{order:4;width:100%;margin:0} .obra #etapas li{flex:1} .obra #etapas button{padding:6px 2px} .obra #hud h1{flex:1;font-size:1.05rem}
+      .obra #ficha{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px} .obra #reto{font-size:1.12rem} .obra #respuestas button{flex:1;min-width:0;min-height:54px;font-size:1rem;padding:6px}
+      .obra #ficha #estado,.obra #ficha #pista{font-size:.92rem}
+      .obra #alternativos{max-height:128px;overflow-y:auto} .obra #alternativos button{min-height:36px;padding:5px 8px;font-size:.82rem}
+    }
     @media (orientation: landscape) and (max-height: 520px){
       /* Móvil apaisado o página ampliada: primero la instrucción y después las métricas; los controles, compactos */
       #hud{right:auto;width:320px;padding:5px 9px;display:flex;flex-direction:column}
@@ -139,6 +178,12 @@
       #controles button{padding:5px 7px;font-size:.72rem}
       #alternativos{padding:4px 8px;gap:3px;max-height:33vh;overflow-y:auto} #alternativos .fila{gap:4px;font-size:.76rem} #alternativos .fila label{min-width:0}
       #alternativos input[type=range]{height:24px}
+      /* v3.15 · pantalla de obra en apaisado bajo: dos columnas, como las demás etapas */
+      .obra #hud,.obra #controles{width:380px} .obra #hud{left:0;top:0;gap:4px 8px;padding:5px 9px;flex-direction:row} .obra #hud h1{font-size:.88rem;margin:0;white-space:nowrap} .obra #etapas button{font-size:.66rem;padding:4px 1px}
+      .obra #metricas{order:5;margin:0;font-size:.74rem;padding:3px 8px;gap:0 12px} .obra #hud>button{padding:4px 7px;font-size:.7rem}
+      .obra #ficha{padding:6px 9px;gap:4px;max-height:calc(100vh - 205px);overflow-y:auto} .obra #ficha>*{flex:none} .obra #reto{font-size:.92rem} .obra #respuestas{gap:4px} .obra #respuestas button{min-height:36px;font-size:.8rem;padding:4px}
+      .obra #ficha #estado,.obra #ficha #pista{order:0;font-size:.76rem}
+      .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
   </style>
 </head>
@@ -174,6 +219,7 @@
   </header>
 
   <nav id="controles" aria-label="Herramientas">
+    <section id="ficha" aria-label="Reto de la etapa" hidden><p id="reto"></p><div id="respuestas" role="group" aria-labelledby="reto"></div></section>
     <div id="alternativos" hidden></div>
     <button type="button" id="btn-contexto" hidden>Contexto</button>
     <button type="button" id="btn-pista">Pista</button>
@@ -537,7 +583,7 @@
         granito: () => { const n = fbm(11, 8, 5), m = fbm(29, 32, 3), az = prng(5); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = 150 + (k - 0.5) * 70 + (s - 0.5) * 40 + (p > 0.985 ? -70 : p < 0.02 ? 45 : 0); return [g + 6, g + 2, g - 6, 0.35 + k * 0.4 + (s - 0.5) * 0.3]; }; },
         caliza: () => { const n = fbm(41, 4, 6), m = fbm(7, 24, 3); return (u, v) => { const k = n(u, v), s = m(u, v); return [205 + (k - 0.5) * 40, 196 + (k - 0.5) * 38, 172 + (k - 0.5) * 30 - s * 10, 0.4 + k * 0.45 + s * 0.15]; }; },
         tierra: () => { const n = fbm(3, 6, 6), m = fbm(17, 40, 2), az = prng(9); return (u, v) => { const k = n(u, v), s = m(u, v), p = az(); const g = (k - 0.5) * 60; let c = [128 + g, 102 + g * 0.9, 72 + g * 0.7]; if (p > 0.993) c = [175, 165, 150]; return [c[0] - s * 18, c[1] - s * 16, c[2] - s * 12, k * 0.7 + s * 0.3 + (p > 0.993 ? 0.3 : 0)]; }; },
-        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 22 + n(u, v) * 7) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(120, 160, w) - k * 25, mezcla(78, 104, w) - k * 18, mezcla(42, 58, w) - k * 12, w * 0.6 + k * 0.4]; }; },
+        madera: () => { const n = fbm(23, 4, 4), f = fbm(61, 16, 2); return (u, v) => { const w = Math.sin((v * 16 + n(u, v) * 2.2) * Math.PI * 2) * 0.5 + 0.5, k = f(u, v); return [mezcla(130, 152, w) - k * 25, mezcla(85, 99, w) - k * 18, mezcla(46, 55, w) - k * 12, w * 0.6 + k * 0.4]; }; },
         barro: () => { const n = fbm(13, 6, 5), az = prng(21); return (u, v) => { const k = n(u, v), p = az(); return [168 + (k - 0.5) * 50, 110 + (k - 0.5) * 36, 72 + (k - 0.5) * 26, 0.5 + (k - 0.5) * 0.6 - (p > 0.99 ? 0.35 : 0)]; }; },
         silex: () => { const n = fbm(31, 3, 6), m = fbm(77, 10, 3); return (u, v) => { const k = n(u, v), s = m(u, v), b = Math.abs(Math.sin((k * 9 + s * 2) * Math.PI)); return [118 + b * 38 + (s - 0.5) * 30, 112 + b * 34 + (s - 0.5) * 26, 100 + b * 28 + (s - 0.5) * 20, b * 0.6 + s * 0.4]; }; },
         laton: () => { const n = fbm(5, 64, 2), m = fbm(91, 4, 4); return (u, v) => { const k = n(u * 0.05, v), s = m(u, v); return [196 + (k - 0.5) * 40 - s * 30, 152 + (k - 0.5) * 30 - s * 26, 70 + (k - 0.5) * 18 - s * 14, k * 0.5 + s * 0.2]; }; },
@@ -1137,6 +1183,44 @@
     const ficticio = new THREE.Object3D();
     function situarGota(malla, i, x, y, z = 0) { ficticio.position.set(x, y, z); ficticio.updateMatrix(); malla.setMatrixAt(i, ficticio.matrix); }
 
+    // v3.20 · Personas de cada oficio (como en Misión Roma). Modelos propios hechos en Blender sobre una base anatómica de MakeHuman (CC0): una sola malla
+    // con color por vértice (modelo/*.bin). Se descargan al entrar en su etapa; si falla la descarga, la etapa funciona igual sin ellas.
+    // Fuentes de la ropa y las herramientas, en docs/matriz-evidencias.md
+    function figura(archivo, grupo, x, z, y = 0, escala = 1) {
+      const f = { lista: false, malla: null, cargar() {
+        if (f.pedida) return;
+        f.pedida = true;
+        fetch("./modelo/" + archivo + ".bin").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((b) => {
+          const d = new DataView(b);
+          if (d.getUint32(0, false) !== 0x43414e54) throw new Error("formato desconocido");   // «CANT»
+          const nv = d.getUint32(4, true), nt = d.getUint32(8, true), lim = Array.from({ length: 6 }, (_, i) => d.getFloat32(12 + i * 4, true));
+          const q = new Uint16Array(b, 36, nv * 3), ind = new Uint16Array(b, 36 + nv * 6, nt * 3), c8 = new Uint8Array(b, 36 + nv * 6 + nt * 6, nv * 3);
+          const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), lineal = Array.from({ length: 256 }, (_, i) => (i / 255) < 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4);
+          for (let i = 0; i < nv * 3; i++) { const e = i % 3; pos[i] = lim[e] + q[i] / 65535 * (lim[e + 3] - lim[e]); col[i] = lineal[c8[i]]; }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.computeVertexNormals();
+          f.malla = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
+          f.malla.position.set(x, y, z); f.malla.scale.setScalar(escala); f.malla.rotation.y = -0.12; grupo.add(f.malla); f.lista = true;
+        }).catch((e) => console.warn("No se ha podido cargar la figura " + archivo + ":", e.message));
+      } };
+      return f;
+    }
+
+    // v3.20 · Mano en imagen (Blender sobre MakeHuman, CC0; 35 cm de lado). «px, py»: punto de la imagen (0-1, desde arriba) que se apoya en la escena; «giro», en grados
+    function manoImagen(archivo, lado, px, py, giro, grupo) {
+      const m = new THREE.Group(); m.rotation.z = THREE.MathUtils.degToRad(giro); grupo.add(m); let pedida = false;
+      return {
+        situar(x, y, z) { m.position.set(x, y, z); }, ver(v) { m.visible = v; },
+        cargar() {
+          if (pedida) return; pedida = true;
+          new THREE.TextureLoader().load("./modelo/" + archivo + ".webp", (t) => {
+            nitida(t); t.colorSpace = THREE.SRGBColorSpace;
+            const p = new THREE.Mesh(new THREE.PlaneGeometry(lado, lado), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
+            p.position.set((0.5 - px) * lado, (py - 0.5) * lado, 0); p.renderOrder = 7; m.add(p);
+          }, undefined, () => console.warn("No se ha podido cargar la imagen " + archivo + "."));
+        }
+      };
+    }
     // =====================================================================
     // 2. ENCUADRE, PROYECCIÓN Y ETIQUETAS
     // =====================================================================
@@ -1172,7 +1256,7 @@
       const hud = hudEl.getBoundingClientRect(), ctr = $("controles").getBoundingClientRect();
       const z = lateral
         ? { x0: Math.max(hud.right, ctr.right) + 8, x1: W - 8, y0: 8, y1: H - 8 }
-        : { x0: 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
+        : { x0: obra() && W >= 900 ? metricasDiv.getBoundingClientRect().right + 12 : 8, x1: W - 8, y0: hud.bottom + 8, y1: ctr.top - 8 };
       const libreW = Math.max(z.x1 - z.x0, W * 0.3), libreH = Math.max(z.y1 - z.y0, H * 0.25);
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const mv = marcoVisible();
@@ -1253,7 +1337,7 @@
     }
 
     // Controles alternativos (DUA)
-    function filaRango(etq, min, max, paso, valor, alCambiar, texto) {
+    function filaRango(etq, min, max, paso, valor, alCambiar, texto, activa) {
       const id = "alt-" + Math.random().toString(36).slice(2, 8);
       const fila = document.createElement("div"); fila.className = "fila";
       const l = document.createElement("label"); l.htmlFor = id; l.textContent = etq;
@@ -1262,6 +1346,7 @@
       r.addEventListener("input", () => { alCambiar(parseFloat(r.value)); sinc(); });
       sinc();
       fila.append(l, r); alternativos.appendChild(fila);
+      if (activa) { filasPorFase.push({ fila, activa }); fila.hidden = !activa(); }
       return { poner(v) { r.value = v; sinc(); } };
     }
     // v3.14: una fila puede depender de la fase («activa»): las respuestas solo aparecen cuando se hace la pregunta
@@ -1282,61 +1367,83 @@
     // equivalente, a la primera respuesta de la pregunta nueva o, si la etapa ha terminado, a «Siguiente etapa».
     const focoAlt = { el: null, i: -1, n: 0 };
     let focoMovido = false;
-    const controlesAlt = () => [...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
+    const respuestas = $("respuestas"), enAlt = (el) => alternativos.contains(el) || respuestas.contains(el);
+    const controlesAlt = () => [...respuestas.querySelectorAll("button"), ...alternativos.querySelectorAll("button, input")].filter((c) => c.offsetParent);
     document.addEventListener("focusin", (e) => {
-      if (!alternativos.contains(e.target)) { focoAlt.el = null; return; }
+      if (!enAlt(e.target)) { focoAlt.el = null; return; }
       const l = controlesAlt(); focoAlt.el = e.target; focoAlt.i = l.indexOf(e.target); focoAlt.n = l.length;
     });
-    document.addEventListener("pointerdown", (e) => { if (!alternativos.contains(e.target)) focoAlt.el = null; }, true);
+    document.addEventListener("pointerdown", (e) => { if (!enAlt(e.target)) focoAlt.el = null; }, true);
     // Si se mantiene pulsada la tecla, no se activa sin querer el control que acaba de recibir el foco
     document.addEventListener("keydown", (e) => { if (focoMovido && e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); }, true);
     document.addEventListener("keyup", () => (focoMovido = false), true);
     function recuperarFoco() {
       const { el, i, n } = focoAlt;
-      if (!el || (el.isConnected && el.offsetParent) || alternativos.hidden) return;
+      if (!el || (el.isConnected && el.offsetParent) || (alternativos.hidden && !obra())) return;
       focoAlt.el = null;
       if (hayDialogo()) return;
       const l = controlesAlt(), sig = $("btn-siguiente"), acabada = categoriaPrevia.startsWith("completa-");
       let d = l.length === n && !acabada ? l[i] : null;
       if (!d && acabada) d = sig.disabled ? $("btn-saber") : sig;
-      if (!d) { const filas = [...alternativos.querySelectorAll(".fila")].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
+      if (!d) { const filas = [...alternativos.querySelectorAll(".fila"), respuestas].filter((f) => f.offsetParent && f.querySelector("button")); d = filas.length ? filas[filas.length - 1].querySelector("button") : l[0] || $("btn-pista"); }
       focoMovido = true; d.focus({ preventScroll: true });
     }
     new MutationObserver(recuperarFoco).observe(alternativos, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(recuperarFoco).observe(respuestas, { childList: true });
+
+    // v3.15 y v3.16 · Pantalla de obra: el reto queda siempre a la vista y los avisos aparecen debajo, sin sustituirlo.
+    // Las respuestas son botones grandes que valen para la pinza, el dedo, el ratón y el teclado: no hay tablillas en la escena.
+    function obra() { return document.body.classList.contains("obra"); }
+    function montarObra(v) {
+      if (v === obra()) return;
+      document.body.classList.toggle("obra", v); $("ficha").hidden = !v;
+      if (v) $("ficha").append(estadoTxt, $("pista")); else { notaDiv.before(estadoTxt, $("pista")); ponerReto("", []); }
+    }
+    function ponerReto(texto, opciones, alResponder) {
+      $("pista").hidden = true;   // la pista era de la pregunta anterior
+      actualizarFilas();   // antes de quitar las respuestas, para que el foco pueda pasar a los controles de la fase nueva
+      porModo($("reto"), texto);
+      $("ficha").classList.toggle("sin-respuestas", !opciones.length);
+      respuestas.replaceChildren(...opciones.map(([t, mal], i) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+        b.addEventListener("click", () => { if (mal) { b.classList.add("descartada"); b.setAttribute("aria-label", t + ", ya probada"); } alResponder(i); });
+        return b;
+      }));
+    }
 
     // =====================================================================
     // 3. ETAPA 1 · EL METRO (1849) — unidades antiguas y sistema métrico decimal
     // =====================================================================
-    function crearPreguntas(g, OPC, x, y0, paso, w = 1.05) {
-      const t = OPC.map((o, i) => { const m = caja(w, 0.42, 0.06, M.madera); m.position.set(x, y0 - i * paso, 0.08); m.visible = false; m.userData.v = o[1]; m.userData.tablilla = { width: w, height: 0.42 }; g.add(m); return m; });
-      return {
-        mostrar(v) { t.forEach((m) => (m.visible = v)); },
-        tocar(px, py) { const h = rayo(px, py).intersectObjects(t.filter((m) => m.visible), false)[0]; return h ? h.object.userData.v : null; },
-        etiquetas(vis) { OPC.forEach((o, i) => etiqueta(o[0], "geo", () => (vis() ? [x, y0 - i * paso + 0.02, 0.16] : null))); }
-      };
-    }
     const C1 = (() => {
       const g = new THREE.Group();
       const U = 0.6, VARA = 0.835905, MT = 1;             // 1 unidad = 0,6 m
       const LT = 3 * VARA / U, X0 = -LT / 2, YM = 0.95;   // la tela mide 3 varas
-      const mesa = caja(LT + 1.2, 0.12, 1.3, TX.mat("madera", { color: 0x8a5a34, rugosidad: 0.7, relieve: 2, rep: 2 })); mesa.position.set(0, YM - 0.06, 0);
+      const mesa = caja(LT + 1.2, 0.12, 1.3, new THREE.MeshStandardMaterial({ color: 0xc49a6c, roughness: 0.75, bumpMap: TX.textura("madera").bump, bumpScale: 1.5 })); mesa.position.set(0, YM - 0.06, 0);
       const patas = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => { const p = caja(0.12, YM - 0.12, 0.12, M.madera); p.position.set(sx * (LT / 2 + 0.4), (YM - 0.12) / 2, sz * 0.5); return p; });
       const tela = caja(LT, 0.025, 0.9, new THREE.MeshStandardMaterial({ color: 0x9b2d20, roughness: 0.95, bumpMap: TX.textura("pergamino").bump, bumpScale: 2 })); tela.position.set(0, YM + 0.013, 0);
       g.add(mesa, ...patas, tela);
       g.rotation.x = 0.55;                                // la mesa se inclina hacia quien mira, para ver las reglas
-      const matVara = TX.mat("madera", { color: 0xd8b878, rugosidad: 0.6, relieve: 1 }), matMetro = new THREE.MeshStandardMaterial({ color: 0xf4d35e, roughness: 0.5 });
+      const matVara = new THREE.MeshStandardMaterial({ color: 0xa8743c, roughness: 0.6, bumpMap: TX.textura("madera").bump, bumpScale: 1 }), matMetro = new THREE.MeshStandardMaterial({ color: 0xf4d35e, roughness: 0.5 });
       const reglas = new THREE.Group(); g.add(reglas);
       let fase = "vara", n = 0, hecho = false;
       const OPC = barajar([["2,51 m", 2.51], ["3 m", 3], ["0,84 m", 0.84]]);
-      const preg = crearPreguntas(g, OPC, LT / 2 + 1.1, 2.5, 0.62, 1.0);
+      // v3.20 · Vendedora de telas con su vara, a la misma escala que la mesa (1 unidad = 0,6 m). La mesa está inclinada; la figura, no
+      const depie = new THREE.Group(); depie.rotation.x = -g.rotation.x; g.add(depie);
+      const vendedora = figura("vendedora", depie, 0.55, -0.85, 0, 1 / U);
+      function mostrarReto() {
+        if (actual !== 0) return;
+        if (fase === "pregunta") ponerReto("La tela mide 3 varas y cada vara, 0,835905 m. ¿Cuántos metros mide la tela?", OPC.map((o) => [o[0], o[1] === 2.51 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        else ponerReto({ vara: "Mide la tela con varas de madera: haz pinza sobre la tela para ponerlas una detrás de otra.", metro: "Ahora mide la misma tela con el metro: haz pinza sobre la tela.", hecho: "El metro mide lo mismo en todas partes." }[fase], []);
+      }
       function regla(desde, largo, mat, z) {
         const r = caja(largo - 0.012, 0.05, 0.16, mat); r.position.set(desde + largo / 2, YM + 0.06, z); reglas.add(r);
-        for (let i = 1; i < 10; i++) { const m = caja(0.008, 0.055, 0.1, new THREE.MeshBasicMaterial({ color: 0x3a2a1a })); m.position.set(desde + (largo * i) / 10, YM + 0.07, z); reglas.add(m); }
+        // La vara se dividía en 4 cuartas; el metro, en 10 decímetros (también en el trozo que sobra)
+        const paso = mat === matVara ? largo / 4 : 0.1 / U; for (let i = 1; i * paso < largo - 0.02; i++) { const m = caja(0.012, 0.055, 0.1, new THREE.MeshBasicMaterial({ color: 0x3a2a1a })); m.position.set(desde + paso * i, YM + 0.07, z); reglas.add(m); }
       }
       function poner() {
         if (fase === "vara" && n < 3) {
           regla(X0 + n * VARA / U, VARA / U, matVara, -0.25); n++;
-          if (n === 3) { fase = "metro"; n = 0; estado("¡3 varas justas! Pero en otra provincia la vara medía distinto. Ahora mide la tela con el metro, que es igual en todas partes: haz pinza sobre la tela para poner metros.", "status-ok", "c1-metro"); }
+          if (n === 3) { fase = "metro"; n = 0; mostrarReto(); estado("¡3 varas justas! Pero en otra provincia la vara medía distinto.", "status-ok", "c1-metro"); }
           else estado("Varas: " + n + ". Sigue poniéndolas una detrás de otra.", "status-warn", "c1-v" + n);
         } else if (fase === "metro") {
           const resto = LT * U - n * MT;
@@ -1344,40 +1451,38 @@
           if (LT * U - n * MT < MT) {
             const cm = Math.round((LT * U - n * MT) * 100);
             regla(X0 + n * MT / U, (LT * U - n * MT) / U, matMetro, 0.25);
-            fase = "pregunta"; preg.mostrar(true);
-            estado("Caben " + n + " metros enteros y sobra un trozo más corto que un metro. ¿Cuánto mide la tela exactamente? Calcúlalo con las varas: una vara de Burgos mide 0,835905 m. ¿Cuánto miden 3 varas? Haz pinza sobre una tablilla.", "status-ok", "c1-preg");
+            fase = "pregunta"; mostrarReto();
+            estado("Caben " + n + " metros enteros y sobra un trozo. Calcula la medida exacta con las varas.", "status-ok", "c1-preg");
           }
         }
         refrescar();
       }
       function responder(v) {
         if (fase !== "pregunta" || hecho) return;
-        if (v === 2.51) { hecho = true; fase = "hecho"; completar(0, "¡Correcto! 3 × 0,835905 m = 2,507715 m, unos 2,51 m: los 2 metros enteros y 51 centímetros más. Desde 1849, la ley implantó en España el metro, igual en todas partes."); }
+        if (v === 2.51) { hecho = true; fase = "hecho"; mostrarReto(); completar(0, "¡Correcto! 3 × 0,835905 m = 2,507715 m, unos 2,51 m: los 2 metros enteros y 51 centímetros más. Desde 1849, la ley implantó en España el metro, igual en todas partes."); }
         else estado(v === 3 ? "Una vara mide menos que un metro, así que 3 varas miden menos de 3 m." : "0,84 m es una sola vara. Multiplica por 3.", "status-warn", "c1-mal-" + v);
       }
       function refrescar() {
         if (actual !== 0) return;
-        metricas(["Vara de Burgos: 0,835905 m", "Varas colocadas: " + (fase === "vara" ? n : 3), "Metros colocados: " + (fase === "vara" ? 0 : n), "1 m = 100 cm · 1 cm = 10 mm"]);
+        metricas(["Vara de Burgos: 0,835905 m", "Varas colocadas: " + (fase === "vara" ? n : 3), "Metros colocados: " + (fase === "vara" ? 0 : n), "1 m = 100 cm"]);
       }
       return {
         contexto: { epoca: "Siglo XIX · ley de 1849", titulo: "Una medida igual para todos",
           texto: "<p>Antes del siglo XIX, cada región tenía sus propias medidas: varas, palmos, pies, leguas… La <strong>vara de Burgos</strong> medía 0,835905 m, pero en otras provincias la vara era distinta, y eso causaba confusiones en el comercio.</p><p>A finales del siglo XVIII, en Francia, nació el <strong>sistema métrico decimal</strong>, basado en el <strong>metro</strong> y en múltiplos de 10. En España, una ley de 1849 lo implantó y fue obligatorio desde 1860, aunque costó muchos años que se usara en todas partes.</p><p class=\"reto\"><strong>Tu reto:</strong> eres comerciante y tienes que medir una pieza de tela. Mídela con varas y después con metros, y calcula cuánto miden en metros las varas de Burgos.</p>" },
-        nombre: "El metro", grupo: g, marco: { ancho: LT + 4.4, alto: 3.2, cy: 1.4 }, fondo: "taller",
+        nombre: "El metro", grupo: g, obra: true, marco: { ancho: LT + 1.95, alto: 3.45, cy: 1.45 }, fondo: "taller",
         pistas: ["Haz pinza sobre la tela, una vez por cada vara o cada metro que quieras poner.", "Una vara de Burgos mide 0,835905 m. Para 3 varas, multiplica por 3 y redondea a centímetros."],
         agarres() { return fase === "vara" || fase === "metro" ? [[0, YM + 0.05, 0.3]] : []; },
         nota: "Antes del metro, cada lugar tenía sus medidas: la vara castellana de Burgos medía 0,835905 m, pero en otras provincias había varas distintas.",
         entrar() {
-          etiqueta("tela", "", () => [0, YM + 0.45, 0.3]);
-          preg.etiquetas(() => fase === "pregunta" || fase === "hecho");
-          if (fase === "vara") estado("Tienes que vender esta pieza de tela. Haz pinza sobre la tela para poner varas de madera, una detrás de otra.", "status-warn", "c1-ini");
+          etiqueta("tela", "", () => [0, 0.5, 1.06]);
+          if (fase === "vara") estado("Vas a vender esta pieza de tela. ¿Cuánto mide?", "status-warn", "c1-ini");
+          vendedora.cargar(); mostrarReto();
           refrescar();
         },
         alternativos() {
           filaBotones([["Poner una vara o un metro", poner]], () => fase === "vara" || fase === "metro");
-          filaBotones(OPC.map((o) => ["Miden " + o[0], () => responder(o[1])]), () => fase === "pregunta");
         },
         down(x, y) {
-          if (fase === "pregunta") { const v = preg.tocar(x, y); if (v !== null) responder(v); return false; }
           const h = rayo(x, y).intersectObjects([tela, mesa, ...reglas.children], false)[0];
           if (h) poner();
           return false;
@@ -1399,11 +1504,24 @@
       const barras = new THREE.Group(); g.add(barras);
       const diag = Array(NP).fill(false);
       let carga = 0, arrastre = null, fase = "arriostrar", hecho = false, visto = false;
-      const barquilla = caja(0.9, 0.35, 0.6, TX.mat("madera", { color: 0x6a4a2a })); g.add(barquilla);
-      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), new THREE.MeshBasicMaterial({ color: 0x2a2a2a })); g.add(cable);
+      // v3.20 · Barquilla con suelo, techo y cabinas a los lados, colgada por cables de un carro que corre por la viga
+      const barquilla = new THREE.Group(), matCabina = new THREE.MeshStandardMaterial({ color: 0xc08a55, roughness: 0.7 }), matVidrio = new THREE.MeshStandardMaterial({ color: 0xbcd6e2, roughness: 0.15, metalness: 0.1 });
+      {
+        const pz = (w, h, d, mt, x, y, z) => { const m = caja(w, h, d, mt); m.position.set(x, y, z); barquilla.add(m); };
+        pz(1.0, 0.05, 0.7, matHierro, 0, -0.2, 0); pz(1.04, 0.035, 0.74, matHierro, 0, 0.17, 0);
+        for (const z of [-0.26, 0.26]) { pz(0.96, 0.16, 0.14, matCabina, 0, -0.095, z); pz(0.92, 0.13, 0.12, matVidrio, 0, 0.05, z); for (let i = 0; i < 6; i++) pz(0.025, 0.36, 0.15, matCabina, -0.465 + i * 0.186, -0.015, z); }
+      }
+      g.add(barquilla); const carro = caja(0.9, 0.07, 0.3, matHierro); carro.position.set(0, Y0 - 0.075, 0.1); g.add(carro);
+      const cable = new THREE.Group(), matCable = new THREE.MeshBasicMaterial({ color: 0x2a2a2a }); for (const x of [-0.42, -0.14, 0.14, 0.42]) for (const z of [-0.12, 0.12]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 1, 6), matCable); m.position.set(x, 0, z); cable.add(m); } g.add(cable);
       const OPC = barajar([["4", 4], ["8", 8], ["12", 12]]);
-      const preg = crearPreguntas(g, OPC, 3.25, 3.2, 0.62, 0.8);
       const barra = (a, b, mat, gr = 0.035) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], 0), m = new THREE.Mesh(new THREE.CylinderGeometry(gr, gr, d.length(), 8), mat); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.05); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); barras.add(m); };
+      let clave = "";
+      function mostrarReto() {
+        if (actual !== 1) return;
+        const k = fase + (fase === "arriostrar" ? (!libres() ? "3" : visto ? "2" : "1") : ""); if (k === clave) return; clave = k;
+        if (fase === "pregunta") ponerReto("¿Cuántos triángulos tiene ahora la viga?", OPC.map((o) => [o[0], o[1] === 8 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        else ponerReto({ arriostrar1: "¿Aguanta la viga hecha de cuadrados? Haz pinza sobre la barquilla y bájala.", arriostrar2: "Refuerza la viga: haz pinza dentro de cada cuadrado para ponerle una diagonal.", arriostrar3: "Comprueba la viga reforzada: haz pinza sobre la barquilla y bájala.", hecho: "Un triángulo no cambia de forma si sus lados no cambian." }[k], []);
+      }
       function libres() { return diag.filter((d) => !d).length; }
       function construir() {
         barras.children.slice().forEach((o) => { barras.remove(o); o.geometry.dispose(); });
@@ -1418,51 +1536,49 @@
       }
       function arriostrar(i) {
         if (fase !== "arriostrar" || diag[i]) return;
-        diag[i] = true; construir();
-        estado(libres() ? "Diagonal puesta: ese panel ya está formado por dos triángulos. Faltan " + libres() + "." : "¡Todos los paneles tienen diagonal! Ahora haz pinza sobre la barquilla y bájala para cargar el puente.", libres() ? "status-warn" : "status-ok", "c2-d" + libres());
+        diag[i] = true; construir(); mostrarReto();
+        estado(libres() ? "Diagonal puesta: ese panel ya está formado por dos triángulos. Faltan " + libres() + "." : "¡Todos los paneles tienen diagonal!", libres() ? "status-warn" : "status-ok", "c2-d" + libres());
         refrescar();
       }
       function cargar(v) {
         carga = clamp(v, 0, 1); construir();
         if (actual !== 1) return;
         if (carga > 0.85 && fase === "arriostrar") {
-          if (libres()) visto = true;
-          if (libres()) estado("¡El puente se tuerce! Los cuadrados se deforman en paralelogramos. Suelta la barquilla y pon una diagonal en cada panel: haz pinza dentro de cada cuadrado.", "status-warn", "c2-tuerce-" + libres());
-          else { fase = "pregunta"; preg.mostrar(true); estado("¡El puente aguanta sin deformarse! Un triángulo no puede cambiar de forma si sus lados no cambian. ¿Cuántos triángulos tiene ahora la viga? Haz pinza sobre una tablilla.", "status-ok", "c2-preg"); }
+          if (libres()) { visto = true; mostrarReto(); }
+          if (libres()) estado("¡El puente se tuerce! Los cuadrados se deforman en paralelogramos.", "status-warn", "c2-tuerce-" + libres());
+          else { fase = "pregunta"; mostrarReto(); estado("¡El puente aguanta sin deformarse!", "status-ok", "c2-preg"); }
         }
         refrescar();
       }
       function responder(v) {
         if (fase !== "pregunta" || hecho) return;
-        if (v === 8) { hecho = true; fase = "hecho"; completar(1, "¡Correcto! 4 paneles × 2 triángulos = 8. Las grandes estructuras de hierro del siglo XIX, como el Puente de Vizcaya (1893), están hechas de triángulos."); refrescar(); }
+        if (v === 8) { hecho = true; fase = "hecho"; mostrarReto(); completar(1, "¡Correcto! 4 paneles × 2 triángulos = 8. Las grandes estructuras de hierro del siglo XIX, como el Puente de Vizcaya (1893), están hechas de triángulos."); refrescar(); }
         else estado("Cada cuadrado con una diagonal se convierte en 2 triángulos. Cuenta los paneles.", "status-warn", "c2-mal-" + v);
       }
       function refrescar() {
         if (actual !== 1) return;
-        metricas(["Paneles con diagonal: " + (NP - libres()) + " de " + NP, "Triángulos en la viga: " + (hecho ? 2 * NP : "¡cuéntalos tú!"), "Carga: " + Math.round(carga * 100) + " %", libres() && carga > 0.1 ? "Forma: se deforma" : "Forma: rígida"]);
+        metricas(["Paneles con diagonal: " + (NP - libres()) + " de " + NP, "Triángulos: " + (hecho ? 2 * NP : "¡cuéntalos tú!"), "Carga: " + Math.round(carga * 100) + " %", libres() && carga > 0.1 ? "Forma: se deforma" : "Forma: rígida"]);
       }
       construir();
       return {
         contexto: { epoca: "Siglo XIX · 1893", titulo: "Cruzar la ría sin parar a los barcos",
           texto: "<p>En el siglo XIX, la Revolución Industrial permitió fabricar mucho hierro y acero. Con ellos se levantaron puentes, estaciones y torres enormes, hechos de <strong>barras unidas</strong>.</p><p>Entre Getxo y Portugalete, cerca de Bilbao, había que cruzar la ría sin cortar el paso a los barcos. El arquitecto Alberto de Palacio proyectó una solución nueva: una <strong>barquilla</strong> que cuelga de una viga muy alta y lleva personas y vehículos de una orilla a la otra. El <strong>Puente de Vizcaya</strong> se terminó en 1893 y fue el primer puente transbordador del mundo.</p><p>Una viga así tiene que soportar el peso sin torcerse. El secreto está en la forma que dibujan sus barras.</p><p class=\"reto\"><strong>Tu reto:</strong> baja la barquilla para cargar la viga y mira qué le pasa. Después refuérzala con diagonales hasta que no se deforme y cuenta las figuras que la hacen rígida.</p>" },
-        nombre: "El Puente de Vizcaya", grupo: g, marco: { ancho: 7.2, alto: 4.2, cy: 1.75 }, fondo: "ria",
+        nombre: "El Puente de Vizcaya", grupo: g, obra: true, marco: { ancho: 5.9, alto: 3.95, cy: 1.75 }, fondo: "ria",
         pistas: ["Haz pinza dentro de cada cuadrado de la viga para ponerle una diagonal.", "Cuando los 4 paneles tengan diagonal, baja la barquilla. Cada cuadrado con una diagonal se divide en 2 triángulos."],
         agarres() { if (fase !== "arriostrar") return []; const l = []; for (let i = 0; i < NP; i++) if (!diag[i]) l.push([X0 + (i + 0.5) * LP, Y0 + HP / 2, 0.1]); return l.length && visto ? l : [[0, barquilla.position.y, 0.4]]; },
         nota: "El Puente de Vizcaya (Getxo-Portugalete) se inauguró en 1893. Es Patrimonio Mundial desde 2006. Su barquilla cuelga de una gran viga de hierro.",
         entrar() {
           etiqueta("viga de hierro", "", () => [0, Y0 + HP + 0.3, 0.2]);
           etiqueta("barquilla", "geo", () => [0.85, barquilla.position.y, 0.2]);
-          preg.etiquetas(() => fase !== "arriostrar");
-          if (fase === "arriostrar") estado("Haz pinza sobre la barquilla y bájala: ¿aguanta la viga hecha de cuadrados?", "status-warn", "c2-ini");
+          if (fase === "arriostrar") estado("La barquilla lleva personas y vehículos: la viga soporta su peso.", "status-warn", "c2-ini");
+          clave = ""; mostrarReto();
           refrescar();
         },
         alternativos() {
-          filaRango("Carga de la barquilla (%)", 0, 100, 5, 0, (v) => cargar(v / 100), (v) => v + " por ciento");
+          filaRango("Carga de la barquilla (%)", 0, 100, 5, 0, (v) => cargar(v / 100), (v) => v + " por ciento", () => fase === "arriostrar");
           filaBotones(Array.from({ length: NP }, (_, i) => ["Diagonal en el panel " + (i + 1), () => arriostrar(i)]), () => fase === "arriostrar");
-          filaBotones(OPC.map((o) => [o[0] + " triángulos", () => responder(o[1])]), () => fase === "pregunta");
         },
         down(x, y) {
-          if (fase === "pregunta") { const v = preg.tocar(x, y); if (v !== null) responder(v); return false; }
           const p = enPlano(x, y); if (!p) return false;
           if (Math.abs(p.x) < 0.7 && Math.abs(p.y - barquilla.position.y) < 0.5) { arrastre = { py: p.y, c0: carga }; return true; }
           if (p.y > Y0 && p.y < Y0 + HP && p.x > X0 && p.x < -X0) { arriostrar(Math.floor((p.x - X0) / LP)); }
@@ -1515,35 +1631,44 @@
       g.add(poste, esfera, caraDial, aguja);
       let n = 1, T = 20, ang = 0, fase = "ajustar", hecho = false, ctrlN = null, ctrlT = null, ultimo = 0, arrastre = null;
       const OPC = barajar([["60°", 60], ["90°", 90], ["120°", 120]]);
-      const preg = crearPreguntas(g, OPC, 2.2, 3.4, 0.62, 0.9);
+      // v3.20 · Manivela de la relojería y mano del torrero que le da cuerda
+      const manivela = new THREE.Group(); manivela.position.set(XD + 0.52, YD, 0.34); g.add(manivela);
+      { const ej = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 12), matLaton); ej.rotation.z = Math.PI / 2; ej.position.set(XD + 0.32, YD, 0.3); g.add(ej); const cu = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 20), matLaton); cu.rotation.x = Math.PI / 2; manivela.add(cu); const bz = caja(0.035, 0.24, 0.03, matLaton); bz.position.set(0, 0.12, 0.02); manivela.add(bz); }
+      const manoT = manoImagen("mano-torrero", 1.0, 0.435, 0.18, 52, g);
+      function situarManivela() { const a = -(T / 30) * Math.PI * 2; manivela.rotation.z = a; manoT.situar(XD + 0.52 - Math.sin(a) * 0.24, YD + Math.cos(a) * 0.24, 0.44); }
+      function mostrarReto() {
+        if (actual !== 2) return;
+        if (fase === "pregunta") ponerReto("Los 3 haces están repartidos por igual. ¿Qué ángulo hay entre dos seguidos?", OPC.map((o) => [o[0], o[1] === 120 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        else ponerReto(fase === "ajustar" ? "Ajusta el faro: 3 haces y un destello cada 5 segundos. Haz pinza sobre la linterna o sobre la esfera." : "Segundos entre destellos = segundos por vuelta : número de haces.", []);
+      }
       function haces() {
         lente.children.slice().forEach((o) => { lente.remove(o); liberar(o); });
         for (let i = 0; i < n; i++) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.45, 4.2, 24, 1, true), matHaz); h.geometry.translate(0, -2.1, 0); h.rotation.z = Math.PI / 2; const piv = new THREE.Group(); piv.rotation.y = (i / n) * Math.PI * 2; piv.add(h); lente.add(piv); }
       }
       function poner(nn, tt) {
         n = clamp(Math.round(nn), 1, 6); T = clamp(Math.round(tt / 5) * 5, 5, 30); haces();
-        aguja.rotation.z = -(T / 30) * Math.PI * 2;     // la esfera va de 0 a 30 s; cada marca son 5 s
+        situarManivela(); aguja.rotation.z = -(T / 30) * Math.PI * 2;     // la esfera va de 0 a 30 s; cada marca son 5 s
         ctrlN && ctrlN.poner(n); ctrlT && ctrlT.poner(T);
         if (actual !== 2) return;
         if (fase === "ajustar") {
-          if (n === 3 && T / n === 5) { fase = "pregunta"; preg.mostrar(true); estado("¡El barco ve un destello cada 5 segundos! " + T + " s : 3 haces = 5 s. Puedes seguir moviendo la linterna y la relojería para comprobarlo. Los 3 haces están repartidos por igual alrededor de la lente: ¿qué ángulo hay entre dos haces? Haz pinza sobre una tablilla.", "status-ok", "c3-preg"); }
-          else if (T / n === 5) estado("Un destello cada 5 s, ¡bien calculado! Pero este faro tiene 3 haces: pon 3 haces en la linterna y vuelve a ajustar los segundos por vuelta.", "status-warn", "c3-5s-" + n);
-          else estado("Ahora el barco ve un destello cada " + T + " : " + n + " = " + fmt(T / n, 1) + " s. Este faro tiene que tener 3 haces y dar un destello cada 5 s.", "status-warn", "c3-" + n + "-" + T);
+          if (n === 3 && T / n === 5) { fase = "pregunta"; mostrarReto(); estado("¡El barco ve un destello cada 5 segundos! " + T + " s : 3 haces = 5 s.", "status-ok", "c3-preg"); }
+          else if (T / n === 5) estado("Un destello cada 5 s, ¡bien calculado! Pero este faro tiene que tener 3 haces.", "status-warn", "c3-5s-" + n);
+          else estado("Ahora el barco ve un destello cada " + T + " : " + n + " = " + fmt(T / n, 1) + " s.", "status-warn", "c3-" + n + "-" + T);
         }
         refrescar();
       }
       function responder(v) {
         if (fase !== "pregunta" || hecho) return;
-        if (v === 120) { hecho = true; fase = "hecho"; completar(2, "¡Correcto! 360° : 3 = 120°. El faro de Maspalomas, encendido en 1890, guía a los barcos en el sur de Gran Canaria."); }
+        if (v === 120) { hecho = true; fase = "hecho"; mostrarReto(); completar(2, "¡Correcto! 360° : 3 = 120°. El faro de Maspalomas, encendido en 1890, guía a los barcos en el sur de Gran Canaria."); }
         else estado("Una vuelta completa son 360°. Repártela entre 3 haces.", "status-warn", "c3-mal-" + v);
       }
       function refrescar() {
         if (actual !== 2) return;
-        metricas(["Haces de luz: " + n + " (objetivo: 3)", "Una vuelta: " + T + " s", "Destello cada: " + T + " : " + n + " = " + fmt(T / n, 1) + " s", "Objetivo: un destello cada 5 s"]);
+        metricas(["Haces de luz: " + n, "Una vuelta: " + T + " s", "Destello cada " + fmt(T / n, 1) + " s"]);
       }
       haces();
       return {
-        nombre: "El faro de Maspalomas", grupo: g, marco: { ancho: 6.4, alto: 4.6, cy: 2.1 }, fondo: "maspalomas",
+        nombre: "El faro de Maspalomas", grupo: g, obra: true, marco: { ancho: 5.3, alto: 4.75, cx: 0.75, cy: 2.15 }, fondo: "maspalomas",
         pistas: ["La linterna cambia el número de haces (sube o baja la mano). La esfera de la relojería cambia los segundos de cada vuelta (mueve la mano a los lados). Pon 3 haces.", "Destello cada = segundos por vuelta : número de haces. Con 3 haces, ¿qué número de segundos dividido entre 3 da 5? Para el ángulo: una vuelta completa son 360°."],
         agarres() { return fase !== "hecho" ? [[XT, HT + 0.25, 0.4], [XD, YD, 0.4]] : []; },
         contexto: { epoca: "Siglo XIX · 1890", titulo: "Luces para guiar a los barcos",
@@ -1552,18 +1677,15 @@
         entrar() {
           etiqueta("lente giratoria", "geo", () => [XT, HT + 0.85, 0]);
           etiqueta("barco", "", () => [2.6, 1.05, 0.6]);
-          etiqueta("relojería: segundos por vuelta", "geo", () => [XD, YD - 0.45, 0.4]).el.classList.add("abajo");
-          preg.etiquetas(() => fase !== "ajustar");
-          if (fase === "ajustar") estado("Este faro (un modelo) tiene que tener 3 haces y dar un destello cada 5 s. Haz pinza sobre la linterna y sube o baja la mano para cambiar los haces; haz pinza sobre la esfera de la relojería y mueve la mano a los lados para cambiar los segundos de cada vuelta.", "status-warn", "c3-ini");
+          etiqueta("segundos por vuelta", "geo", () => [XD, YD - 0.45, 0.4]).el.classList.add("abajo");
+          manoT.cargar(); mostrarReto();
           poner(n, T);
         },
         alternativos() {
-          ctrlN = filaRango("Haces de luz", 1, 6, 1, n, (v) => poner(v, T), (v) => v + " haces");
-          ctrlT = filaRango("Segundos por vuelta", 5, 30, 5, T, (v) => poner(n, v), (v) => v + " segundos");
-          filaBotones(OPC.map((o) => ["Hay " + o[0], () => responder(o[1])]), () => fase === "pregunta");
+          ctrlN = filaRango("Haces de luz", 1, 6, 1, n, (v) => poner(v, T), (v) => v + " haces", () => fase === "ajustar");
+          ctrlT = filaRango("Segundos por vuelta", 5, 30, 5, T, (v) => poner(n, v), (v) => v + " segundos", () => fase === "ajustar");
         },
         down(x, y) {
-          if (fase === "pregunta") { const v = preg.tocar(x, y); if (v !== null) { responder(v); return false; } }
           const p = enPlano(x, y); if (!p) return false;
           if (Math.hypot(p.x - XD, p.y - YD) < 0.5) { arrastre = { tipo: "t", px: p.x, t0: T }; return true; }
           if (Math.hypot(p.x - XT, p.y - (HT + 0.25)) < 0.9) { arrastre = { tipo: "n", py: p.y, n0: n }; return true; }
@@ -1627,52 +1749,57 @@
       const barras = XB.map((x) => { const b = new THREE.Mesh(geoCaja(0.6, 1, 0.3), matBarra); b.position.set(x, YB, 0.15); g.add(b); return b; });
       let sel = 0, arrastre = null, fase = "barras", hecho = false, ctrlS = null, ctrlV = null;
       const OPC = barajar([["Unas 2 veces", 2], ["Casi 5 veces", 5], ["Unas 10 veces", 10]]);
-      const preg = crearPreguntas(g, OPC, 3.35, 3.2, 0.62, 1.25);
+      // v3.20 · Mano con lápiz que sigue a la barra elegida
+      const manoL = manoImagen("mano-lapiz", 0.95, 0.226, 0.065, 38, g);
+      function situarLapiz() { manoL.situar(XB[sel] + 0.22, YB + alturas[sel], 0.4); manoL.ver(fase === "barras"); }
+      function mostrarReto() {
+        if (actual !== 3) return;
+        if (fase === "pregunta") ponerReto("Compara la primera barra con la última. ¿Cuántas veces más habitantes había en 2001 que en 1900?", OPC.map((o) => [o[0], o[1] === 5 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        else ponerReto(fase === "barras" ? "Completa el gráfico: haz pinza en lo alto de cada barra y súbela hasta el valor del censo." : "La altura de cada barra representa una cantidad, según la escala.", []);
+      }
       function poner(i, h) {
         if (ok[i]) return;
         const real = DATOS[i][1] * EH; h = clamp(h, 0.05, 3.1);
         if (Math.abs(h - real) / real < 0.04) { h = real; ok[i] = true; barras[i].material = matOk; }
-        alturas[i] = h; barras[i].scale.y = h; barras[i].position.y = YB + h / 2;
+        alturas[i] = h; barras[i].scale.y = h; barras[i].position.y = YB + h / 2; situarLapiz();
         ctrlV && ctrlV.poner(Math.round(h / EH / 10000) * 10);
         if (actual !== 3) return;
-        if (ok.every(Boolean) && fase === "barras") { fase = "pregunta"; preg.mostrar(true); estado("¡Gráfico terminado! Mira la primera y la última barra: ¿cuántas veces más habitantes había en 2001 que en 1900? Haz pinza sobre una tablilla.", "status-ok", "c4-preg"); }
-        else if (fase === "barras") estado(ok[i] ? "¡Barra de " + DATOS[i][0] + " correcta! Haz pinza sobre otra barra." : "Barra de " + DATOS[i][0] + ": marca unos " + Math.round(h / EH / 1000).toLocaleString("es-ES") + " mil habitantes. Debe marcar " + DATOS[i][1].toLocaleString("es-ES") + ".", ok[i] ? "status-ok" : "status-warn", "c4-" + i + "-" + ok[i] + "-" + ok.filter(Boolean).length);
+        if (ok.every(Boolean) && fase === "barras") { fase = "pregunta"; situarLapiz(); mostrarReto(); estado("¡Gráfico terminado!", "status-ok", "c4-preg"); }
+        else if (fase === "barras") estado(ok[i] ? "¡Barra de " + DATOS[i][0] + " correcta! Haz pinza sobre otra barra." : "La barra de " + DATOS[i][0] + " debe llegar a " + DATOS[i][1].toLocaleString("es-ES") + " habitantes.", ok[i] ? "status-ok" : "status-warn", "c4-" + i + "-" + ok[i] + "-" + ok.filter(Boolean).length);
         refrescar();
       }
       function responder(v) {
         if (fase !== "pregunta" || hecho) return;
-        if (v === 5) { hecho = true; fase = "hecho"; completar(3, "¡Correcto! 1.694.477 : 364.408 ≈ 4,65: casi 5 veces más. En el siglo XX mucha gente canaria emigró a Cuba y Venezuela; en la segunda mitad la situación empezó a cambiar y, sobre todo desde finales de siglo, Canarias recibe más población de la que sale."); }
+        if (v === 5) { hecho = true; fase = "hecho"; mostrarReto(); completar(3, "¡Correcto! 1.694.477 : 364.408 ≈ 4,65: casi 5 veces más. En el siglo XX mucha gente canaria emigró a Cuba y Venezuela; en la segunda mitad la situación empezó a cambiar y, sobre todo desde finales de siglo, Canarias recibe más población de la que sale."); }
         else estado("Compara: unos 364 mil en 1900 y casi 1,7 millones en 2001. ¿Cuántas veces cabe 364 mil en 1,7 millones?", "status-warn", "c4-mal-" + v);
       }
       function refrescar() {
         if (actual !== 3) return;
-        metricas(["Barras correctas: " + ok.filter(Boolean).length + " de 3", "Barra elegida: " + DATOS[sel][0] + " · " + Math.round(alturas[sel] / EH / 1000).toLocaleString("es-ES") + " mil", "Escala: cada línea, 250.000 habitantes", "Fuente: censos del INE (ISTAC)"]);
+        metricas(["Barras correctas: " + ok.filter(Boolean).length + " de 3", "Barra de " + DATOS[sel][0] + ": " + Math.round(alturas[sel] / EH / 1000).toLocaleString("es-ES") + " mil", "Cada línea: 250.000 habitantes"]);
       }
       barras.forEach((b, i) => poner(i, 0.3));
       return {
         contexto: { epoca: "Siglo XX · de 1900 a 2001", titulo: "Contar a la población",
           texto: "<p>Para saber cuántas personas viven en un lugar se hacen <strong>censos</strong>, más o menos cada diez años. Con sus datos se puede ver cómo cambia la población a lo largo del tiempo.</p><p>En el siglo XX la población de Canarias creció mucho. También hubo épocas en que mucha gente canaria emigró, sobre todo a Cuba y Venezuela. En la segunda mitad del siglo XX la situación empezó a cambiar y, sobre todo desde finales de siglo, Canarias recibe más población de la que sale.</p><p>Un <strong>gráfico de barras</strong> ayuda a comparar cantidades de un vistazo: cada barra es tan alta como el dato que representa, según una escala.</p><p class=\"reto\"><strong>Tu reto:</strong> dibuja el gráfico de barras con los datos de tres censos y compara cuántas veces creció la población entre 1900 y 2001.</p>" },
-        nombre: "La población de Canarias", grupo: g, marco: { ancho: 7.6, alto: 4.4, cy: PCY }, fondo: "ciudad_moderna",
+        nombre: "La población de Canarias", grupo: g, obra: true, marco: { ancho: 5.5, alto: 4.4, cy: PCY }, fondo: "ciudad_moderna",
         pistas: ["Haz pinza sobre la parte de arriba de una barra y sube la mano. La barra se pone verde cuando acierta.", "Cada línea de la pizarra vale 250.000 habitantes: 1900 queda algo por encima de la primera línea; 1950, algo por encima de la tercera; 2001, cerca de la séptima."],
         agarres() { return fase === "barras" ? XB.filter((x, i) => !ok[i]).map((x) => [x, YB + alturas[XB.indexOf(x)], 0.32]) : []; },
         nota: "Población de Canarias según los censos (Instituto Canario de Estadística, ISTAC). Un gráfico de barras ayuda a comparar cantidades de un vistazo.",
         entrar() {
           DATOS.forEach(([a], i) => etiqueta(String(a), "", () => [XB[i], YB - 0.2, 0.3]));
-          preg.etiquetas(() => fase !== "barras");
-          if (fase === "barras") estado("Haz pinza sobre la parte de arriba de una barra y sube la mano hasta el valor de la tabla.", "status-warn", "c4-ini");
+          if (fase === "barras") estado("Los datos están en la tabla de los censos.", "status-warn", "c4-ini");
+          manoL.cargar(); situarLapiz(); mostrarReto();
           refrescar();
         },
         alternativos() {
-          ctrlS = filaRango("Año (1 = 1900, 2 = 1950, 3 = 2001)", 1, 3, 1, sel + 1, (v) => { sel = v - 1; refrescar(); }, (v) => "año " + DATOS[v - 1][0]);
-          ctrlV = filaRango("Altura de la barra (miles de habitantes)", 0, 2000, 10, 200, (v) => poner(sel, v * 1000 * EH), (v) => v + " mil");
-          filaBotones(OPC.map((o) => [o[0], () => responder(o[1])]), () => fase === "pregunta");
+          ctrlS = filaRango("Año (1 = 1900, 2 = 1950, 3 = 2001)", 1, 3, 1, sel + 1, (v) => { sel = v - 1; situarLapiz(); refrescar(); }, (v) => "año " + DATOS[v - 1][0], () => fase === "barras");
+          ctrlV = filaRango("Altura de la barra (miles de habitantes)", 0, 2000, 10, 200, (v) => poner(sel, v * 1000 * EH), (v) => v + " mil", () => fase === "barras");
         },
         down(x, y) {
-          if (fase === "pregunta") { const v = preg.tocar(x, y); if (v !== null) responder(v); return false; }
           const p = enPlano(x, y); if (!p || fase !== "barras") return false;
           let mejor = -1, dm = 1e9; XB.forEach((bx, i) => { const d = Math.abs(p.x - bx); if (d < dm) { dm = d; mejor = i; } });
           if (dm > 0.45 || ok[mejor]) return false;
-          sel = mejor; ctrlS && ctrlS.poner(sel + 1); arrastre = { py: p.y, h0: alturas[mejor] }; refrescar(); return true;
+          sel = mejor; ctrlS && ctrlS.poner(sel + 1); arrastre = { py: p.y, h0: alturas[mejor] }; situarLapiz(); refrescar(); return true;
         },
         // Ganancia 0,5 para afinar la altura con la pinza
         move(x, y) { if (!arrastre) return; const p = enPlano(x, y); if (p) poner(sel, arrastre.h0 + 0.5 * (p.y - arrastre.py)); },
@@ -1698,25 +1825,26 @@
         for (let k = 0; k < 3; k++) { const p = caja(0.05, 0.5, 0.02, matBlanco); p.geometry.translate(0, 0.25, 0); p.rotation.z = (k * Math.PI * 2) / 3; rotor.add(p); }
         g.add(fuste, rotor); return rotor;
       });
-      const matRoca = TX.mat("tierra", { color: 0x7a5a46, rugosidad: 0.95, relieve: 3 }), matAgua = new THREE.MeshPhysicalMaterial({ color: 0x2f7fb8, roughness: 0.1, transparent: true, opacity: 0.85 });
+      const matRoca = TX.mat("tierra", { color: 0xc09a7c, rugosidad: 0.95, relieve: 2 }), matAgua = new THREE.MeshPhysicalMaterial({ color: 0x2f7fb8, roughness: 0.1, transparent: true, opacity: 0.85 });
       const depS = caja(1.4, 0.7, 0.8, matRoca); depS.position.set(0.2, 3.2, -0.3);
       const depI = caja(1.4, 0.7, 0.8, matRoca); depI.position.set(0.2, 0.45, -0.3);
       const aguaS = caja(1.2, 1, 0.6, matAgua), aguaI = caja(1.2, 1, 0.6, matAgua);
       const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1, 12), new THREE.MeshStandardMaterial({ color: 0x5a5a5a, metalness: 0.6, roughness: 0.4 })); tubo.position.set(0.2, 1.85, -0.3);
       g.add(depS, depI, aguaS, aguaI, tubo);
       // Palanca de la central: tres posiciones (bombear, parado, turbinar) que siguen a la decisión
-      const palanca = new THREE.Group(); palanca.position.set(1.15, 1.2, 0.1);
+      const palanca = new THREE.Group(); palanca.position.set(1.35, 1.2, 0.1); palanca.scale.setScalar(1.25);
       const base = caja(0.5, 0.12, 0.2, M.madera); base.position.y = -0.05;
       const brazo = caja(0.06, 0.55, 0.06, new THREE.MeshStandardMaterial({ color: 0x5a5a5a, metalness: 0.6, roughness: 0.4 })); brazo.geometry.translate(0, 0.27, 0);
       const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc2843a, roughness: 0.5 })); pomo.position.y = 0.58;
-      const mango = new THREE.Group(); mango.add(brazo, pomo); palanca.add(base, mango); g.add(palanca);
+      const mango = new THREE.Group(); mango.add(brazo, pomo);
+      // v3.20 · Mano de una operadora sobre el pomo: se mueve con la palanca
+      const manoO = manoImagen("mano-palanca", 0.85, 0.435, 0.18, 64, mango); manoO.situar(0, 0.58, 0.12); palanca.add(base, mango); g.add(palanca);
       let angPal = 0;
       const pueblo = new THREE.Group();
       for (let i = 0; i < 5; i++) { const cs = caja(0.35, 0.3 + (i % 2) * 0.15, 0.35, TX.mat("estuco", { color: 0xf4efe6 })); cs.position.set(2.0 + (i % 3) * 0.42, 0.2 + (i % 2) * 0.07, -0.3 + Math.floor(i / 3) * 0.4); pueblo.add(cs); }
       g.add(pueblo);
       let esc = 0, bomba = 0, turb = 0, nivel = 0.55, fase = "calcular", hecho = false, angM = 0, nPreg = 0;
       // Razonamiento guiado: en cada momento del día, primero calcular (¿sobra o falta?) y después decidir qué hace la central
-      const tabs = tablillasP(g, 3, 3.0, 3.75, 0.6, 2.6, 0.3);
       const MOM = ESC.map((m) => {
         const d = m.v - DEM, n = Math.abs(d);
         const calc = d > 0 ? [["Sobran " + n + " MW", null], ["Faltan " + n + " MW", "El viento da " + m.v + " MW y la isla usa " + DEM + " MW: hay más de lo que hace falta."], ["Sobran " + m.v + " MW", "La isla también consume. Resta: " + m.v + " − " + DEM + "."]]
@@ -1740,16 +1868,17 @@
       ];
       const llega = () => ESC[esc].v - bomba + turb;
       const ops = () => fase === "calcular" ? MOM[esc].calc : fase === "decidir" ? MOM[esc].acc : fase === "ver" ? [["Continuar →", null]] : fase === "pregunta" ? PREG[nPreg].ops : [];
-      const txtCalc = () => ESC[esc].txt + ": el viento da " + ESC[esc].v + " MW y la isla usa " + DEM + " MW. ¿Sobra o falta electricidad, y cuánta? Haz pinza sobre una tablilla.";
-      const txtDec = (bien) => bien + " Entonces, ¿qué tiene que hacer la central? Arriba hay un depósito de agua y abajo otro: subir agua (bombear) gasta electricidad y la guarda; dejarla caer por las turbinas (turbinar) la produce.";
-      const txtPreg = () => "Pregunta " + (nPreg + 1) + " de " + PREG.length + ". " + PREG[nPreg].txt + " Haz pinza sobre una tablilla.";
+      const txtCalc = () => ESC[esc].txt + ".";
+      const txtDec = (bien) => (bien ? bien + " " : "") + "Subir agua (bombear) gasta electricidad y la guarda; dejarla caer por las turbinas (turbinar) la produce.";
+      const txtPreg = () => "Pregunta " + (nPreg + 1) + " de " + PREG.length + ".";
       function niveles() {
         aguaS.scale.y = Math.max(0.02, nivel * 0.55); aguaS.position.set(0.2, 2.9 + aguaS.scale.y / 2, -0.25);
         const ni = 1 - nivel; aguaI.scale.y = Math.max(0.02, ni * 0.55); aguaI.position.set(0.2, 0.15 + aguaI.scale.y / 2, -0.25);
       }
-      function reAlt() { if (actual !== 4) return; alternativos.replaceChildren(); construirAlt(); }
-      function construirAlt() { const o = ops(); if (o.length) filaBotones(o.map((op, i) => [op[0], () => responder(i)])); }
-      function mostrar() { tabs.poner(ops()); reAlt(); refrescar(); }
+      function mostrar() {
+        refrescar(); if (actual !== 4) return;
+        ponerReto(fase === "calcular" ? "El viento da " + ESC[esc].v + " MW y la isla usa " + DEM + " MW. ¿Sobra o falta electricidad, y cuánta?" : fase === "decidir" ? "¿Qué tiene que hacer la central?" : fase === "ver" ? "Mira la palanca y el agua: a la isla le llegan " + llega() + " MW." : fase === "pregunta" ? PREG[nPreg].txt : "El agua en alto guarda la energía del viento, aunque se pierde una parte.", ops(), responder);
+      }
       function responder(i) {
         if (hecho) return; const op = ops()[i]; if (!op) return;
         if (op[1]) { estado(op[1], "status-warn", "c5-mal-" + fase + esc + "-" + nPreg + "-" + i); return; }
@@ -1759,7 +1888,7 @@
           fase = "ver"; mostrar();
           const txt = d > 0 ? "¡Eso es! Las bombas gastan los " + d + " MW que sobran en subir agua al depósito de arriba: la energía queda guardada (al recuperarla se perderá una parte)." : d < 0 ? "¡Eso es! El agua baja por las turbinas y produce los " + -d + " MW que faltan." : "¡Eso es! El viento da justo lo que usa la isla: bombas y turbinas paradas.";
           // Sin avance automático: el alumnado lee el resultado y continúa cuando quiere (WCAG 2.2.1)
-          estado(txt + " A la isla le llegan " + ESC[esc].v + " − " + bomba + " + " + turb + " = " + llega() + " MW. Pulsa «Continuar» cuando quieras.", "status-ok", "c5-ok" + esc);
+          estado(txt, "status-ok", "c5-ok" + esc);
           return;
         }
         if (fase === "ver") {
@@ -1769,22 +1898,21 @@
         }
         if (fase === "pregunta") {
           if (nPreg < PREG.length - 1) { nPreg++; mostrar(); estado("¡Correcto! " + txtPreg(), "status-ok", "c5-preg" + nPreg); return; }
-          hecho = true; fase = "hecho"; tabs.ocultar(); reAlt(); refrescar();
+          hecho = true; fase = "hecho"; mostrar();
           completar(4, "¡Correcto! Gorona del Viento guarda la energía del viento subiendo agua y la recupera dejándola caer, aunque por el camino se pierde una parte. Cuando el viento falta durante días, la isla aún necesita gasóleo: El Hierro avanza hacia un modelo de isla sostenible, pero el camino continúa.");
           abrirPanel("panel-final");
         }
       }
       function refrescar() {
         if (actual !== 4) return;
-        if (fase === "pregunta" || fase === "hecho") { metricas(["Tres momentos del día equilibrados", fase === "hecho" ? "Preguntas: " + PREG.length + " de " + PREG.length : "Pregunta " + (nPreg + 1) + " de " + PREG.length, "Viento: 8, 1 y 5 MW · la isla usa: " + DEM + " MW"]); return; }
+        if (fase === "pregunta" || fase === "hecho") { metricas(["Tres momentos del día equilibrados", fase === "hecho" ? "Preguntas: " + PREG.length + " de " + PREG.length : "Pregunta " + (nPreg + 1) + " de " + PREG.length, "Viento: 8, 1 y 5 MW", "La isla usa: " + DEM + " MW"]); return; }
         const decidido = fase === "ver";
-        metricas(["Momento " + (esc + 1) + " de 3 · " + ESC[esc].txt, "Viento: " + ESC[esc].v + " MW · la isla usa: " + DEM + " MW",
-          decidido ? "Palanca: " + (bomba ? "bombear (subir agua) " + bomba + " MW" : turb ? "turbinar (bajar agua) " + turb + " MW" : "parado") : "Bombeo y turbinas: ¡decide tú!",
-          decidido ? "Llega a la isla: " + ESC[esc].v + " − " + bomba + " + " + turb + " = " + llega() + " MW" : "Llega a la isla = viento − bombeo + turbinas"]);
+        metricas(["Momento " + (esc + 1) + " de 3", "Viento: " + ESC[esc].v + " MW", "La isla usa: " + DEM + " MW",
+          decidido ? "Le llegan: " + ESC[esc].v + (bomba ? " − " + bomba : turb ? " + " + turb : "") + " = " + llega() + " MW" : "Bombas y turbinas: ¡decide tú!"]);
       }
       niveles();
       return {
-        nombre: "Gorona del Viento", grupo: g, marco: { ancho: 8.6, alto: 4.4, cy: 1.95 }, fondo: "hierro",
+        nombre: "Gorona del Viento", grupo: g, obra: true, marco: { ancho: 7.3, alto: 4.35, cx: -0.45, cy: 1.95 }, fondo: "hierro",
         pistas: ["Primero compara: ¿el viento da más o menos de los 5 MW que usa la isla? Resta para saber cuánto sobra o falta.", "Si sobra electricidad, se guarda subiendo agua (bombear). Si falta, se saca dejando caer agua por las turbinas (turbinar). Si es justo, todo parado.", "Para el porcentaje: si 5 partes son el 100 %, ¿cuánto es una parte? ¿Y las cinco?", "El agua en alto guarda energía: al caer, mueve las turbinas. Pero para subirla hace falta electricidad, y esa sale del viento."],
         agarres() { return []; },
         contexto: { epoca: "Siglo XXI · 2014", titulo: "Una isla que se mueve con el viento",
@@ -1795,21 +1923,17 @@
           etiqueta("depósito de arriba", "geo", () => [0.2, 3.8, -0.3]);
           etiqueta("depósito de abajo", "geo", () => [0.2, 1.0, -0.3]);
           etiqueta("la isla: 5 MW", "", () => [2.4, 0.85, -0.3]);
-          etiqueta("palanca", "", () => [1.15, 1.9, 0.1]);
-          const ePal = etiqueta("", "geo", () => { if (fase !== "ver") return null; ePal.texto = bomba ? "bombear (subir agua)" : turb ? "turbinar (bajar agua)" : "parado"; return [1.15, 2.35, 0.1]; });
-          const eAgua = etiqueta("", "", () => { if (!(bomba || turb)) return null; eAgua.texto = bomba ? "↑ subiendo agua: " + bomba + " MW" : "↓ bajando agua: " + turb + " MW"; return [1.35, 1.85, -0.3]; });
-          tabs.etiquetas();
+          const ePal = etiqueta("", "geo", () => { ePal.texto = fase !== "ver" ? "palanca" : bomba ? "bombear (subir agua)" : turb ? "turbinar (bajar agua)" : "palanca: parado"; return [1.7, 2.55, 0.1]; });
+          const eAgua = etiqueta("", "", () => { if (!(bomba || turb)) return null; eAgua.texto = bomba ? "↑ subiendo agua: " + bomba + " MW" : "↓ bajando agua: " + turb + " MW"; return [-0.65, 1.85, -0.3]; });
+          manoO.cargar();
           mostrar();
           if (fase === "calcular") estado(txtCalc(), "status-warn", "c5-ini");
           else if (fase === "decidir") estado(txtDec(""), "status-warn", "c5-ini-d");
-          else if (fase === "ver") estado("Mira la palanca y el agua. Pulsa «Continuar» cuando quieras.", "status-ok", "c5-ini-v");
+          else if (fase === "ver") estado("Pulsa «Continuar» cuando quieras.", "status-ok", "c5-ini-v");
           else if (fase === "pregunta") estado(txtPreg(), "status-warn", "c5-ini-p" + nPreg);
         },
-        alternativos() { construirAlt(); },
-        down(x, y) {
-          if (fase === "calcular" || fase === "decidir" || fase === "ver" || fase === "pregunta") { const i = tabs.tocar(x, y); if (i !== null) responder(i); }
-          return false;
-        },
+        alternativos() {},
+        down() { return false; },
         move() {}, up() {},
         tick(dt) {
           angM += dt * (0.4 + ESC[esc].v * 0.35); molinos.forEach((m, i) => (m.rotation.z = -angM - i));
@@ -1887,6 +2011,7 @@
       actual = i; etapa = ETAPAS[i]; etapa.grupo.visible = true;
       $("titulo-etapa").textContent = "Etapa " + (i + 1) + " · " + etapa.nombre;
       porModo(notaDiv, etapa.nota);
+      montarObra(!!etapa.obra);
       limpiarEtiquetas();
       alternativos.replaceChildren();
       etapa.alternativos();
@@ -2172,24 +2297,26 @@
     const INFO = [
       `<h3>Una medida para todos</h3><p>Antes, cada reino y cada provincia tenía sus medidas: varas, palmos, leguas... La vara castellana de Burgos medía 0,835905 m, pero en otros lugares las varas medían entre 0,768 m y 0,912 m. Comprar y vender era complicado.</p>
        <h3>El sistema métrico decimal</h3><p>A finales del siglo XVIII, en Francia, se definió el <strong>metro</strong> a partir del tamaño de la Tierra, y las demás unidades se relacionaron con él de 10 en 10. En España, la Ley de 19 de julio de 1849 implantó el sistema métrico, obligatorio desde el 1 de enero de 1860.</p>
-       <p class="fuente">Cadarso Montalvo, M. (2021). <em>Un análisis de la evolución de la metrología en España</em>. Centro Español de Metrología (texto de la ley de 1849 y valor de la vara de Burgos). La tela de la actividad es inventada.</p>`,
+       <h3>Medir con las manos</h3><p>Para medir una tela se ponía la vara una y otra vez sobre la pieza. La vara se dividía en mitades y en cuartas: por eso las varas de la actividad llevan tres marcas. El metro se divide en 10 decímetros: sus marcas van de 10 en 10 centímetros. La ley también mandó enseñar el sistema métrico en las escuelas, pero las medidas antiguas se siguieron usando durante mucho tiempo.</p>
+       <p class="fuente">Cadarso Montalvo, M. (2021). <em>Un análisis de la evolución de la metrología en España</em>. Centro Español de Metrología (texto de la ley de 1849 y valor de la vara de Burgos). Real Orden de 20 de febrero de 1801 (la división de la vara), https://ddd.uab.cat/pub/pragmatiques/pragmatiques_802.pdf · González Ruiz, J. (2016), «De la vara al metro», <em>Cabás</em>, 15, 43-87, https://addi.ehu.es/handle/10810/67196 · Rodríguez Pérez, V., «Viajeras e indígenas», <em>XV Coloquio de Historia Canario-Americana</em>, 652-662 (los pañuelos amarillos o rojos y las faldas rojas de mujeres canarias que describieron dos viajeras inglesas). La tela es inventada; los rasgos y el resto de la ropa de la vendedora son una recreación.</p>`,
       `<h3>La era del hierro</h3><p>En el siglo XIX, la Revolución Industrial permitió fabricar mucho hierro y acero. Con ellos se levantaron puentes, estaciones y torres enormes, hechos de barras unidas.</p>
        <h3>¿Por qué triángulos?</h3><p>Un cuadrado hecho con barras articuladas puede torcerse y convertirse en un paralelogramo sin que cambie la longitud de sus lados. Un triángulo, no: si sus lados no cambian, su forma tampoco. Por eso las vigas de hierro se llenan de diagonales que forman triángulos.</p>
-       <h3>El Puente de Vizcaya</h3><p>Une Getxo y Portugalete sobre la ría. Lo proyectó Alberto de Palacio y se inauguró en 1893. Es un puente transbordador: una barquilla colgada de una gran viga cruza la ría con personas y vehículos. Es Patrimonio Mundial desde 2006.</p>
-       <p class="fuente">UNESCO, «Vizcaya Bridge», Patrimonio Mundial n.º 1217 (2006). La viga de la actividad es un modelo simplificado.</p>`,
+       <h3>El Puente de Vizcaya</h3><p>Une Getxo y Portugalete sobre la ría. Lo proyectó Alberto de Palacio y se inauguró en 1893. Es un puente transbordador: una barquilla, colgada con cables de un carro que corre por una gran viga, cruza la ría con personas y vehículos. Es Patrimonio Mundial desde 2006.</p>
+       <p class="fuente">UNESCO, «Vizcaya Bridge», Patrimonio Mundial n.º 1217 (2006) · Puente Bizkaia (4-10-2024), «La singularidad del Puente Bizkaia», puente-colgante.com (el carro y los cables). La viga y la barquilla de la actividad son un modelo simplificado, con menos cables que las reales.</p>`,
       `<h3>Faros en Canarias</h3><p>En el siglo XIX se construyeron faros en las costas canarias para que los barcos navegaran con seguridad de noche. El faro de Maspalomas, en el sur de Gran Canaria, se encendió en 1890; lo proyectó el ingeniero grancanario Juan León y Castillo. Está protegido como Bien de Interés Cultural.</p>
        <h3>Destellos que se reconocen</h3><p>Muchos faros tienen una lente que gira. Cada haz de luz que pasa frente a un barco se ve como un destello. Si la lente tiene n haces y da una vuelta en T segundos, se ve un destello cada T : n segundos. Los haces están repartidos por igual alrededor de la lente. Cada faro tiene su ritmo, para que los marinos sepan cuál ven.</p>
-       <p class="fuente">Turismo de Gran Canaria, «The inner light of Maspalomas Lighthouse». El ritmo de destellos de la actividad es un modelo, no el del faro real.</p>`,
+       <h3>Las manos del torrero</h3><p>El torrero, o farero, cuidaba la luz. En faros como el de Ceuta, hacia 1912, la lente giraba con una maquinaria de relojería y había que darle cuerda con una manivela cada dos horas.</p>
+       <p class="fuente">Turismo de Gran Canaria, «The inner light of Maspalomas Lighthouse». Solano, V. C. (29-10-2017), <em>El Faro de Ceuta</em> (fuente periodística: la manivela, en el faro de Ceuta hacia 1912). La maquinaria y el ritmo de destellos de la actividad son un modelo, no los del faro real; la mano del torrero es una recreación.</p>`,
       `<h3>Contar a la población</h3><p>Los <strong>censos</strong> cuentan cada cierto tiempo a todas las personas que viven en un lugar. Con sus datos se hacen tablas y gráficos.</p>
        <h3>Canarias en el siglo XX</h3><p>Según los censos, Canarias tenía 364.408 habitantes en 1900, 807.773 en 1950 y 1.694.477 en 2001. En la primera mitad del siglo XX muchas personas canarias emigraron a Cuba y, hacia mediados de siglo, a Venezuela. En la segunda mitad del siglo XX la situación empezó a cambiar y, sobre todo desde finales de siglo, llega más población de la que se va.</p>
        <h3>Leer un gráfico</h3><p>En un gráfico de barras, la altura de cada barra representa una cantidad. La <strong>escala</strong> del eje indica cuánto vale cada línea: aquí, 250.000 habitantes.</p>
-       <p class="fuente">Instituto Canario de Estadística (ISTAC) (2008). <em>Canarias en cifras 2007/08</em>: población de Canarias por periodos censales (INE).</p>`,
+       <p class="fuente">Instituto Canario de Estadística (ISTAC) (2008). <em>Canarias en cifras 2007/08</em>: población de Canarias por periodos censales (INE). La mano con el lápiz es una recreación.</p>`,
       `<h3>Una isla con energía renovable</h3><p>El Hierro produce buena parte de su electricidad con la central hidroeólica de <strong>Gorona del Viento</strong>, inaugurada en 2014. Tiene 5 aerogeneradores (11,5 MW en total), bombas, turbinas y dos depósitos de agua a distinta altura: el de arriba, en un cráter llamado La Caldera, y otro más abajo.</p>
        <h3>Guardar el viento</h3><p>Cuando sobra viento, las bombas usan esa electricidad para subir agua al depósito de arriba. Cuando falta, el agua baja por una tubería y mueve las turbinas. La energía pasa de una forma a otra: <strong>viento → electricidad → agua en alto → agua que cae → electricidad</strong>. En cada paso se pierde una parte, como una pelota que no vuelve a botar a la misma altura: el agua devuelve menos energía de la que costó subirla.</p>
        <h3>¿Ya es una isla 100 % renovable?</h3><p>Todavía no. En 2018, las renovables cubrieron algo más de la mitad de la electricidad del año (56,6 %), y algunos meses han superado el 75 %. Ha habido días y semanas seguidos solo con renovables, pero cuando pasan varios días sin viento el depósito se vacía y la isla usa su antigua central de gasóleo. La isla sostenible es un camino.</p>
        <h3>Porcentajes</h3><p>Un porcentaje dice cuántas partes de cada 100 son: la mitad es el 50 % y la cuarta parte, el 25 %.</p>
        <p class="fuente"><strong>Para el profesorado:</strong> el megavatio (MW) mide potencia, es decir, la electricidad que se usa o se produce en cada instante; la energía es esa potencia mantenida durante un tiempo (megavatios hora, MWh). La actividad habla de «electricidad que sobra o falta» en cada momento para no adelantar esa distinción.</p>
-       <p class="fuente">Briongos, F., Platero, C. A., Sánchez-Fernández, J. A. y Nicolet, C. (2020). Evaluation of the operating efficiency of a hybrid wind–hydro powerplant. <em>Sustainability</em>, 12(2), 668. doi:10.3390/su12020668 · Frydrychowicz-Jastrzębska, G. (2018). El Hierro renewable energy hybrid system: A tough compromise. <em>Energies</em>, 11(10), 2812. doi:10.3390/en11102812 · Energías Renovables (30-8-2024), «La central ha cubierto hasta un 77 %» (julio de 2024). La demanda de unos 5 MW y los momentos del día de la actividad están simplificados.</p>`
+       <p class="fuente">Briongos, F., Platero, C. A., Sánchez-Fernández, J. A. y Nicolet, C. (2020). Evaluation of the operating efficiency of a hybrid wind–hydro powerplant. <em>Sustainability</em>, 12(2), 668. doi:10.3390/su12020668 · Frydrychowicz-Jastrzębska, G. (2018). El Hierro renewable energy hybrid system: A tough compromise. <em>Energies</em>, 11(10), 2812. doi:10.3390/en11102812 · Energías Renovables (30-8-2024), «La central ha cubierto hasta un 77 %» (julio de 2024). La demanda de unos 5 MW y los momentos del día de la actividad están simplificados. La palanca y la mano son un modelo: no reproducen los mandos de la central.</p>`
     ];
     let focoPrevio = null;
     // v3.14: el panel se abre por el principio (antes el foco iba al botón final y, en pantallas pequeñas, el texto empezaba por el final)
