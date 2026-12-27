@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.36 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.37 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,13 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» borra el pasaporte abierto junto con su progreso en los capítulos.
+
+## Novedades de la v3.37 (27-12-2026): situación de aprendizaje
+
+- **«Las manos que construyeron Canarias».** La página `situacion-aprendizaje.html` reúne una propuesta de 12 sesiones de Conocimiento del Medio y Matemáticas para el tercer ciclo. Usa la etapa 5 de cada capítulo. Se enlaza desde la bienvenida y desde la línea del tiempo.
+- **Materiales imprimibles.** La carpeta `materiales/` contiene las láminas, con dos hojas para 5.º, y un anexo con lista de control, registro, organizador, tarjetas, respuestas de cierre, guion y glosario.
+- **Sin soluciones.** Las de las láminas se entregan aparte al profesorado.
+- **Límites.** No se ha probado en el aula ni se ha cotejado con la plantilla oficial de la Consejería. El trimestre y los planes del centro quedan por completar. El dosier de fuentes aún no se publica.
 
 ## Novedades de la v3.36 (27-12-2026): rigor, aviso sin 3D y un pasaporte por código
 
@@ -603,5 +610,5 @@ Su uso con menores debe valorarse con el delegado o la delegada de protección d
 - Prueba de la pinza real con alumnado y en las tabletas del aula.
 - Revisión de Safari para iPad.
 - Comprobar en las tabletas del aula si salta el modo ligero automático; si va lenta, usar `?calidad=ligera`.
-- Concretar la situación de aprendizaje.
+- Probar en el aula la situación de aprendizaje (v3.37).
 - Revisión humana de los contenidos.

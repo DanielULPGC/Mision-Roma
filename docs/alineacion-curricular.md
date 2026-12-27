@@ -109,5 +109,5 @@ Desde la v3.10, el recurso guarda en el navegador, sin enviarlos, las etapas com
 ## 4. Pendiente
 
 - ~~Cotejar los códigos con la versión oficial del BOC.~~ Hecho el 29-10-2026.
-- Concretar la situación de aprendizaje según la normativa organizativa vigente en Canarias.
+- ~~Concretar la situación de aprendizaje.~~ Hecho en la v3.37 (`situacion-aprendizaje.html`). Falta cotejarla con la plantilla oficial y probarla en el aula.
 - Revisión por el profesorado de las asignaturas implicadas.
