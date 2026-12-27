@@ -6,7 +6,7 @@
   <title>Misión Roma · Las manos que construyeron la historia</title>
   <meta name="author" content="Daniel Becerra Romero, Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez">
   <!--
-    Misión Roma v3.39 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
+    Misión Roma v3.40 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
 
     Proceso evolutivo en cinco etapas, todas manipulables con las manos (pinza) o con alternativas DUA:
@@ -404,6 +404,7 @@
     </div>
   </section>
 
+  <script src="./lib/cuaderno.js?v=3.40"></script>
   <script type="module">
     import * as THREE from "three";
     import { crearRenderizador, grafico, avisar2D } from "./lib/dibujo2d.js?v=3.39";
@@ -412,6 +413,8 @@
     // 0. UTILIDADES Y DOM
     // =====================================================================
     const $ = (id) => document.getElementById(id);
+    // v3.40 · Franja de fechas y «Explicar por qué», comunes a los cinco capítulos (lib/cuaderno.js)
+    const cuaderno = window.CUADERNO.montar("roma", { actual: () => actual, hechas: () => hechas, idea: () => IDEAS[actual] && IDEAS[actual].texto, abrir: (id) => abrirPanel(id), puede: () => !esAjeno() });
     const escena = $("escena"), video = $("video"), lienzo3d = $("lienzo3d"), lienzoManos = $("lienzoManos");
     const ctxM = lienzoManos.getContext("2d");
     const estadoTxt = $("estado"), metricasDiv = $("metricas"), notaDiv = $("nota"), alternativos = $("alternativos");
@@ -1546,7 +1549,7 @@
     function compararIdea(acierto, loQueHaPasado) {
       const d = IDEAS[actual]; if (!d || d.vista) return;
       d.vista = true; $("idea").hidden = false;
-      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo y, al terminar la etapa, escríbelo en «Explicar por qué».";
     }
     function ponerReto(texto, opciones, alResponder) {
       pidiendoIdea = false;
@@ -2329,6 +2332,7 @@
       $("btn-siguiente").disabled = !(actual < 4 && hechas[actual]);
       $("btn-siguiente").textContent = actual < 4 ? "Siguiente etapa →" : "Misión terminada";
       $("btn-anterior").disabled = actual <= 0;
+      cuaderno.refrescar();
     }
     function completar(i, mensaje) {
       const nueva = !hechas[i];
@@ -2343,7 +2347,7 @@
     function mostrarContexto() {
       if (!etapa || !etapa.contexto) return;
       const c = etapa.contexto;
-      $("epoca-contexto").textContent = c.epoca; $("t-contexto").textContent = c.titulo;
+      cuaderno.contexto(actual); $("epoca-contexto").textContent = c.epoca; $("t-contexto").textContent = c.titulo;
       $("cuerpo-contexto").innerHTML = c.texto;   // contenido estático propio, sin datos externos
       document.querySelectorAll(".panel:not([hidden])").forEach((p) => { if (p.id !== "panel-contexto") p.hidden = true; });
       abrirPanel("panel-contexto");

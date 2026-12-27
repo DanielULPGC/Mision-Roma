@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.39 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.40 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,16 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» borra el pasaporte abierto junto con su progreso en los capítulos.
+
+## Novedades de la v3.40 (27-12-2026): explicar por qué y franja de fechas
+
+- **«Explicar por qué».** Al terminar una etapa con predicción, cada alumno puede escribir su explicación (hasta 300 caracteres). Es opcional, no se corrige y no bloquea el avance.
+- **De cinco a ocho etapas.** Se predice, se observa y se explica en la pintadera, el canal, los arcos, el ingenio y el puente, y ahora también en el portulano, el metro y el faro. Son las etapas en las que el resultado se ve en la escena. No se añade a las demás para no alargar los capítulos ni volverla rutinaria.
+- **En el pasaporte.** Las explicaciones se leen y se pueden borrar en el pasaporte, y se incluyen en la descarga (HTML y CSV, columna `explicacion`). La predicción sigue sin guardarse.
+- **Privacidad.** El texto se guarda solo en el navegador, dentro del pasaporte de cada código. La pantalla pide no escribir nombres ni datos personales y avisa de que otras personas que usen el equipo podrían leerlo. El código no es una contraseña.
+- **Franja de fechas.** Cada capítulo empieza con sus etapas ordenadas en el tiempo, y el contexto de cada una marca su lugar. Avisa cuando se salta hacia delante o hacia atrás y cuando una fecha queda fuera de la edad del capítulo. No está a escala.
+- **Todo en un solo archivo**, `lib/cuaderno.js`, común a los cinco capítulos y al pasaporte.
+- **Límites.** Falta probarlo en el aula. Si dos personas comparten equipo y código, la explicación es de ambas: para que sea individual, cada una necesita su código o su cuaderno.
 
 ## Novedades de la v3.39 (27-12-2026): los cinco capítulos en 2D cuando falla el 3D
 
