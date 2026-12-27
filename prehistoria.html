@@ -207,10 +207,8 @@
     .tarjeta .opcion input{accent-color:var(--granate)}
     #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
     #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
-    /* v3.36 · Aviso cuando no hay WebGL */
+    /* v3.36 · Aviso cuando no hay WebGL. Desde la v3.39, la escena se dibuja en 2D */
     .aviso-3d{background:#fff7e0;color:#2b211a;border:2px solid #7c4a1e;border-radius:8px;padding:10px 12px;margin:10px 0;font-weight:600;line-height:1.4}
-    .aviso-3d.en-escena{position:absolute;z-index:3;left:50%;top:36%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));margin:0;font-size:.95rem;pointer-events:none}
-    #lienzoEfectos[hidden]{display:none}
     .tarjeta button:disabled{opacity:.55;cursor:not-allowed}
   </style>
 </head>
@@ -325,6 +323,7 @@
 
   <script type="module">
     import * as THREE from "three";
+    import { crearRenderizador, grafico, avisar2D } from "./lib/dibujo2d.js?v=3.39";
 
     // =====================================================================
     // 0. UTILIDADES Y DOM
@@ -531,24 +530,11 @@
     // 1. THREE.JS: MOTOR GRÁFICO (calidad alta con degradación automática)
     // =====================================================================
     const CALIDAD_LIGERA = new URLSearchParams(location.search).get("calidad") === "ligera";
-    let SIN_3D = false;
-    // v3.36 · Si el navegador no puede crear el contexto WebGL, un motor sin dibujo mantiene activos los textos, los botones y el progreso
-    function motorSinDibujo() {
-      return { domElement: lienzo3d, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, setPixelRatio() {}, setSize() {}, render() {}, getContext: () => null,
-        setAnimationLoop(paso) { const seguir = (t) => { paso(t); requestAnimationFrame(seguir); }; requestAnimationFrame(seguir); } };
-    }
-    const renderer = (() => {
-      try { return new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" }); }
-      catch (e) { SIN_3D = true; console.warn("Sin WebGL:", e.message); return motorSinDibujo(); }
-    })();
-    if (SIN_3D) {
-      $("lienzoEfectos").hidden = true;   // los anillos señalan piezas que no se ven
-      const aviso = (clase) => { const p = document.createElement("p"); p.className = "aviso-3d " + clase; p.textContent = "Este navegador no puede mostrar la escena en 3D. Puedes leer los textos y usar los botones, pero no verás el dibujo. Para hacer la actividad completa, avisa a tu docente o prueba con otro navegador o equipo."; return p; };
-      $("inicio").querySelector(".botones").before(aviso("en-tarjeta"));
-      if ($("portada")) $("t-portada").after(aviso("en-tarjeta"));
-      escena.appendChild(aviso("en-escena"));
+    // v3.39 · Si no hay WebGL, o si falla a mitad de la actividad, lib/dibujo2d.js pinta la misma escena en un lienzo 2D
+    const renderer = crearRenderizador(lienzo3d, () => { encuadrar(); if (etapa) estado("La escena en 3D ha dejado de funcionar. Puedes seguir con este dibujo en 2D: no has perdido nada.", "status-warn", "sin-3d"); });
+    if (grafico.sin3D) {
+      avisar2D([$("inicio").querySelector(".botones"), true], [grafico.pedido ? null : $("t-portada"), false]);
       $("btn-manos").disabled = true; $("chk-imagen").closest("label").hidden = true; $("btn-tactil").classList.add("principal");
-      lienzo3d.setAttribute("aria-label", "La escena en 3D no se puede mostrar en este navegador.");
     }
     let ratioMax = CALIDAD_LIGERA ? 1.25 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratioMax));
@@ -571,7 +557,7 @@
     relleno.position.set(-5, 3, 3);
     scene.add(hemi, luz, luz.target, relleno);
     // Entorno para reflejos (metales y vidriados): cielo degradado generado en el propio navegador, sin archivos externos
-    if (!SIN_3D) (() => {
+    if (!grafico.sin3D) (() => {
       const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
       const geo = new THREE.SphereGeometry(10, 48, 24), col = [], c = new THREE.Color();
       const pos = geo.attributes.position;
@@ -3332,7 +3318,7 @@
       salirDeActividad();
       inicioDlg.hidden = false;
       if (apilar) history.pushState({ p: "inicio" }, "");
-      $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
+      $(grafico.sin3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
     }
     function entrarEnEtapa() {
       if (actual < 0) irA(primeraEtapa()); else history.pushState({ p: "etapa", i: actual }, "");
@@ -3424,7 +3410,7 @@
       else if (mod > 0) filaDiag("error", "El archivo del modelo es demasiado pequeño (" + mod + " bytes): probablemente está dañado o es un enlace.", "Vuelve a descargarlo y súbelo de nuevo a modelo/.");
       else if (PERMITIR_MODELO_REMOTO) filaDiag("aviso", "No hay modelo local: se descargará de Google al empezar.");
       else filaDiag("error", "Falta el modelo de manos (modelo/hand_landmarker.task).", "Es la causa más frecuente. Descárgalo con el enlace de modelo/LEEME.txt, guárdalo con ese nombre exacto en la carpeta modelo/ y súbelo.");
-      filaDiag(renderer.getContext() ? "ok" : "error", renderer.getContext() ? "Gráficos 3D (WebGL) disponibles." : "WebGL no disponible.");
+      filaDiag(renderer.getContext() ? "ok" : "error", renderer.getContext() ? "Gráficos 3D (WebGL) disponibles." : grafico.pedido ? "Dibujo en 2D elegido." : "WebGL no disponible: la escena se dibuja en 2D.");
     }
     async function pruebaReal() {
       const btn = $("btn-prueba"); btn.disabled = true;
@@ -3490,7 +3476,7 @@
 
     pintarProgreso();
     encuadrar();
-    $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
+    $(grafico.sin3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
   </script>
 </body>
 </html>

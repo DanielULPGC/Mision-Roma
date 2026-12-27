@@ -6,7 +6,7 @@
   <title>Misión Roma · Las manos que construyeron la historia</title>
   <meta name="author" content="Daniel Becerra Romero, Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez">
   <!--
-    Misión Roma v3.38 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
+    Misión Roma v3.39 (edición para GitHub Pages) · Proyecto «Las manos que construyeron la historia»
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
 
     Proceso evolutivo en cinco etapas, todas manipulables con las manos (pinza) o con alternativas DUA:
@@ -68,7 +68,6 @@
     #lienzoEfectos{z-index:25} #lienzoManos{z-index:30}
     .mano-encima{outline:4px solid var(--ok)!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(74,222,128,.25)!important}
     #lienzo3d{touch-action:none}
-    #lienzo2d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     #lienzoManos,#lienzoEfectos{pointer-events:none}
     .etq{position:absolute;transform:translate(-50%,-100%);background:var(--panel);color:var(--texto);font-variant-numeric:tabular-nums;
       font-size:.76rem;padding:3px 7px;border-radius:6px;white-space:nowrap;pointer-events:none}
@@ -407,6 +406,7 @@
 
   <script type="module">
     import * as THREE from "three";
+    import { crearRenderizador, grafico, avisar2D } from "./lib/dibujo2d.js?v=3.39";
 
     // =====================================================================
     // 0. UTILIDADES Y DOM
@@ -613,24 +613,13 @@
     // 1. THREE.JS: MOTOR GRÁFICO (calidad alta con degradación automática)
     // =====================================================================
     const CALIDAD_LIGERA = new URLSearchParams(location.search).get("calidad") === "ligera";
-    const PEDIR_2D = new URLSearchParams(location.search).get("dibujo") === "2d";   // para ver el dibujo en 2D en un equipo que sí tiene WebGL
-    let SIN_3D = PEDIR_2D;
-    // v3.36 · Si el navegador no puede crear el contexto WebGL, este motor vacío mantiene activas las etapas. Desde la v3.38, la escena la pinta D2 en un lienzo 2D
-    function motorSinDibujo() {
-      return { domElement: lienzo3d, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, setPixelRatio() {}, setSize() {}, render() {}, getContext: () => null,
-        setAnimationLoop(paso) { const seguir = (t) => { paso(t); requestAnimationFrame(seguir); }; requestAnimationFrame(seguir); } };
-    }
-    const renderer = (() => {
-      if (PEDIR_2D) return motorSinDibujo();
-      try { return new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" }); }
-      catch (e) { SIN_3D = true; console.warn("Sin WebGL:", e.message); return motorSinDibujo(); }
-    })();
-    if (SIN_3D) {
-      const aviso = (texto) => { const p = document.createElement("p"); p.className = "aviso-3d"; p.textContent = texto; return p; };
-      $("inicio").querySelector(".botones").before(aviso((PEDIR_2D ? "Has elegido el dibujo en 2D." : "Este navegador no puede mostrar la escena en 3D, pero puedes hacer la actividad completa con un dibujo en 2D.") + " Mueve las piezas con el dedo, con el ratón o con los controles. La cámara no se usa."));
-      if (!PEDIR_2D) $("t-portada").after(aviso("Este navegador no puede mostrar escenas en 3D. El capítulo de Roma se puede hacer completo con un dibujo en 2D. En los otros cuatro puedes leer los textos y usar los botones, pero no verás el dibujo."));
+    // v3.39 · Si no hay WebGL, o si falla a mitad de la actividad, lib/dibujo2d.js pinta la misma escena en un lienzo 2D
+    const renderer = crearRenderizador(lienzo3d, () => { encuadrar(); if (etapa) estado("La escena en 3D ha dejado de funcionar. Puedes seguir con este dibujo en 2D: no has perdido nada.", "status-warn", "sin-3d"); });
+    if (grafico.sin3D) {
+      avisar2D([$("inicio").querySelector(".botones"), true], [grafico.pedido ? null : $("t-portada"), false]);
       $("btn-manos").disabled = true; $("chk-imagen").closest("label").hidden = true; $("btn-tactil").classList.add("principal");
     }
+    renderer.lupaDe = () => (etapa && etapa.lupa ? etapa.lupa() : null);   // solo la usa el dibujo en 2D
     let ratioMax = CALIDAD_LIGERA ? 1.25 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratioMax));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -652,7 +641,7 @@
     relleno.position.set(-5, 3, 3);
     scene.add(hemi, luz, luz.target, relleno);
     // Entorno para reflejos (metales y vidriados): cielo degradado generado en el propio navegador, sin archivos externos
-    if (!SIN_3D) (() => {
+    if (!grafico.sin3D) (() => {
       const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
       const geo = new THREE.SphereGeometry(10, 48, 24), col = [], c = new THREE.Color();
       const pos = geo.attributes.position;
@@ -1321,8 +1310,7 @@
       }
       // Con la imagen de la cámara visible, el decorado se retira para ver el aula (realidad aumentada)
       function ocultar(v) { oculto = v; grupo.visible = !v && !!tipo; if (v) scene.fog = null; else if (tipo && tipo !== "cenital") { scene.fog = new THREE.Fog(CFG[tipo].niebla, 10, 40); ajustar(); } }
-      const datos = () => (tipo && CFG[tipo] && !oculto ? { tipo, telon, niebla: CFG[tipo].niebla, suelo: CFG[tipo].suelo } : null);   // para el dibujo en 2D
-      return { poner, ajustar, ocultar, datos };
+      return { poner, ajustar, ocultar };
     })();
 
     // Arco de medio punto: intradós de radio r (la luz es el diámetro)
@@ -1332,7 +1320,6 @@
       f.absarc(0, 0, r, Math.PI, 0, true);
       const g = new THREE.ExtrudeGeometry(f, { depth: fondo, bevelEnabled: false, curveSegments: 32 });
       g.translate(0, 0, -fondo / 2);
-      g.userData.arco = { r, grosor, fondo };
       return g;
     }
 
@@ -1468,137 +1455,6 @@
         e.el.style.left = s.x + "px"; e.el.style.top = s.y + "px";
       }
     }
-
-    // =====================================================================
-    // 2 bis. DIBUJO EN 2D (v3.38): sustituye al motor 3D cuando falla WebGL
-    // =====================================================================
-    // Las etapas funcionan igual: aquí solo se dibujan las mismas piezas, en su sitio y con la misma cámara, sobre un lienzo 2D.
-    // Por eso se pueden tocar y arrastrar igual que en 3D. Cada etapa dice qué piezas pinta, de atrás adelante, en «dibujar».
-    const D2 = (() => {
-      let lz = null, c = null, W = 0, H = 0, K = 1, turno = 0, telon = null, claveTelon = "";
-      const v = new THREE.Vector3(), mat4 = new THREE.Matrix4(), PIEDRA = [0xd3cabb, "granito"], AGUA = 0x5bb8e8, BORDE = "rgba(43,33,26,.6)";
-      const TONOS = new Map([[M.piedra, PIEDRA], [M.seleccion, [0xf6cf3c, "granito"]], [M.correcto, [0x7fe0a0, "granito"]], [M.suelo, [0xa98a62, "tierra"]], [M.tierra, [0xbd9468, "tierra"]], [M.madera, [0xa9733f, "madera"]], [M.aguaM, [0x7dd3fc]], [M.canal, [0x1f7fbf]]]);
-      const tono = (m) => TONOS.get(m) || (m.map ? PIEDRA : [m.color.getHex()]);
-      const css = (h, f = 1) => "rgb(" + [h >> 16, (h >> 8) & 255, h & 255].map((x) => Math.min(255, Math.round(x * f))) + ")";
-      const mezcla = (a, b, t) => [16, 8, 0].reduce((s, d) => s | (Math.round(((a >> d) & 255) * (1 - t) + ((b >> d) & 255) * t) << d), 0);
-      const punto = (obj, p) => { v.set(p[0], p[1], p[2] || 0).applyMatrix4(obj.matrixWorld).project(camera); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H]; };
-      const area = (q) => q.reduce((s, p, i) => { const n = q[(i + 1) % q.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0);
-      const escala = (z) => H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - z));   // píxeles por metro a esa profundidad
-      const tramas = {};
-      function trama(nombre, p) {
-        const t = tramas[nombre] || (tramas[nombre] = c.createPattern(TX.textura(nombre).canvas, "repeat"));
-        t.setTransform(new DOMMatrix().translate(p[0], p[1]).scale(escala(0) / 400)); return t;   // va pegada a la pieza cuando se mueve
-      }
-      function camino(q, cerrar = true) { c.beginPath(); q.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); if (cerrar) c.closePath(); }
-      function cara(q, [color, textura], luz = 1, borde = true) {
-        camino(q); c.fillStyle = css(color, luz); c.fill();
-        if (textura) { c.globalAlpha = 0.28; c.fillStyle = trama(textura, q[0]); c.fill(); c.globalAlpha = 1; }
-        if (borde) { c.lineWidth = 1.2; c.strokeStyle = BORDE; c.stroke(); }
-      }
-      // Caras de una caja, en el orden que permite saber si miran a la cámara, con la luz de cada una
-      const CARAS = [[1, 0, 2, 3, 0.7], [0, 1, 5, 4, 0.55], [0, 4, 6, 2, 0.74], [5, 1, 3, 7, 0.86], [6, 7, 3, 2, 1.12], [4, 5, 7, 6, 1]];
-      function pieza(m, color, soloFrente = false) {
-        if (!m.visible) return;
-        const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox();
-        const { min, max } = g.boundingBox, t = color === undefined ? tono(m.material) : [color];
-        const e = Array.from({ length: 8 }, (_, i) => punto(m, [i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z]));
-        for (const [a, b, d, f, luz] of soloFrente ? CARAS.slice(5) : CARAS) { const q = [e[a], e[b], e[d], e[f]]; if (area(q) < 0) cara(q, t, luz); }
-      }
-      function arco(m) {
-        if (!m.visible) return;
-        const { r, grosor, fondo } = m.geometry.userData.arco, N = 24, z = fondo / 2, t = tono(m.material);
-        const borde = (radio, prof) => Array.from({ length: N + 1 }, (_, i) => punto(m, [radio * Math.cos(Math.PI * i / N), radio * Math.sin(Math.PI * i / N), prof]));
-        const df = borde(r, z), db = borde(r, -z), ff = borde(r + grosor, z), fb = borde(r + grosor, -z);
-        for (const [a, b, s, luz] of [[df, db, -1, 0.62], [ff, fb, 1, 1.1]]) for (let i = 0; i < N; i++) { const q = [a[i], a[i + 1], b[i + 1], b[i]]; if (area(q) * s > 0) { cara(q, [t[0]], luz, false); c.strokeStyle = c.fillStyle; c.lineWidth = 1; c.stroke(); } }
-        cara([...ff, ...df.reverse()], t);
-      }
-      // Los arcos se apoyan dentro de los pilares: al pintar otra vez la cara delantera del pilar, el arranque del arco queda detrás
-      const pilaresYArcos = (pilares, arcos) => { pilares.forEach((m) => pieza(m)); arcos.forEach(arco); pilares.forEach((m) => pieza(m, undefined, true)); };
-      function trazo(obj, puntos, color, ancho = 2, rayas = []) { camino(puntos.map((p) => punto(obj, p)), false); c.setLineDash(rayas); c.lineCap = "round"; c.lineWidth = ancho; c.strokeStyle = css(color); c.stroke(); c.setLineDash([]); }
-      function gotas(m, radio = 0.07) {
-        if (!m || !m.visible) return;
-        c.beginPath();
-        for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, mat4); const e = mat4.elements, p = punto(m, [e[12], e[13], e[14]]), r = radio * escala(e[14]); c.moveTo(p[0] + r, p[1]); c.arc(p[0], p[1], r, 0, 6.2832); }
-        c.fillStyle = css(AGUA); c.fill(); c.lineWidth = 1; c.strokeStyle = "rgba(3,105,161,.75)"; c.stroke();
-      }
-      // Las personas usan el mismo modelo que en 3D: se calcula una sola vez su imagen de frente y después se reutiliza
-      const retratos = new Map();
-      function retratar(malla) {
-        const g = malla.geometry, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color.array, I = g.index.array; g.computeBoundingBox();
-        const { min, max } = g.boundingBox, alto = max.y - min.y, S = 900 / alto, cs = Math.cos(malla.rotation.y), sn = Math.sin(malla.rotation.y);
-        const px = new Float32Array(P.count), py = new Float32Array(P.count), pz = new Float32Array(P.count), lu = new Float32Array(P.count); let x0 = 1e9, x1 = -1e9;
-        for (let i = 0; i < P.count; i++) {
-          const x = P.getX(i), z = P.getZ(i), nx = N.getX(i), nz = N.getZ(i); px[i] = x * cs + z * sn; pz[i] = z * cs - x * sn; py[i] = (max.y - P.getY(i)) * S;
-          x0 = Math.min(x0, px[i]); x1 = Math.max(x1, px[i]); lu[i] = 0.42 + 0.95 * Math.max(0, (nx * cs + nz * sn) * 0.45 + N.getY(i) * 0.5 + (nz * cs - nx * sn) * 0.74);
-        }
-        const w = Math.ceil((x1 - x0) * S) + 2, h = 902, img = new ImageData(w, h), zb = new Float32Array(w * h).fill(-1e9);
-        for (let i = 0; i < P.count; i++) px[i] = (px[i] - x0) * S;
-        for (let t = 0; t < I.length; t += 3) {
-          const a = I[t], b = I[t + 1], d = I[t + 2], den = (py[b] - py[d]) * (px[a] - px[d]) + (px[d] - px[b]) * (py[a] - py[d]); if (Math.abs(den) < 1e-6) continue;
-          const ya = Math.max(0, Math.floor(Math.min(py[a], py[b], py[d]))), yb = Math.min(h - 1, Math.ceil(Math.max(py[a], py[b], py[d]))), xa = Math.max(0, Math.floor(Math.min(px[a], px[b], px[d]))), xb = Math.min(w - 1, Math.ceil(Math.max(px[a], px[b], px[d])));
-          for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
-            const u = ((py[b] - py[d]) * (x - px[d]) + (px[d] - px[b]) * (y - py[d])) / den, k = ((py[d] - py[a]) * (x - px[d]) + (px[a] - px[d]) * (y - py[d])) / den, q = 1 - u - k; if (u < -0.001 || k < -0.001 || q < -0.001) continue;
-            const z = u * pz[a] + k * pz[b] + q * pz[d], n = y * w + x; if (z <= zb[n]) continue; zb[n] = z;
-            const l = u * lu[a] + k * lu[b] + q * lu[d]; for (let j = 0; j < 3; j++) img.data[n * 4 + j] = 255 * Math.pow(Math.min(1, l * (u * C[a * 3 + j] + k * C[b * 3 + j] + q * C[d * 3 + j])), 1 / 2.2); img.data[n * 4 + 3] = 255;
-          }
-        }
-        const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").putImageData(img, 0, 0);
-        return { cv, x0, x1, y0: min.y, y1: max.y };
-      }
-      function persona(f) {
-        if (!f.lista) return;
-        if (!retratos.has(f)) retratos.set(f, retratar(f.malla));
-        const r = retratos.get(f), p = f.malla.position, a = punto(scene, [p.x + r.x0, p.y + r.y1, p.z]), b = punto(scene, [p.x + r.x1, p.y + r.y0, p.z]);
-        c.drawImage(r.cv, a[0], a[1], b[0] - a[0], b[1] - a[1]);
-      }
-      // Lupa: vuelve a pintar un detalle, ampliado, dentro de un círculo
-      function lupa(obj, desde, hasta, radio, aumento, detalle) {
-        const a = punto(obj, desde), b = punto(obj, hasta), r = radio * escala(0), s = r / aumento;
-        c.lineWidth = 2; c.strokeStyle = "#7c1d16"; c.beginPath(); c.arc(a[0], a[1], s, 0, 6.2832); c.stroke();
-        const n = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / n, uy = (b[1] - a[1]) / n; c.beginPath(); c.moveTo(a[0] + ux * s, a[1] + uy * s); c.lineTo(b[0] - ux * r, b[1] - uy * r); c.stroke();
-        c.save(); c.beginPath(); c.arc(b[0], b[1], r, 0, 6.2832); c.clip(); c.fillStyle = "#f7efe0"; c.fill(); c.translate(b[0], b[1]); c.scale(aumento, aumento); c.translate(-a[0], -a[1]); detalle(); c.restore();
-        c.lineWidth = 4; c.beginPath(); c.arc(b[0], b[1], r, 0, 6.2832); c.stroke();
-      }
-      // Paisaje: el telón de la escena, algo aclarado para que las piezas destaquen. Se guarda y solo se rehace si cambia el encuadre
-      function paisaje() {
-        const d = DEC.datos(); if (!d) return;
-        const clave = [d.tipo, W, H, K, ...camera.position.toArray().map((n) => n.toFixed(3)), camera.view ? camera.view.offsetX + "/" + camera.view.offsetY : ""].join();
-        if (clave !== claveTelon) {
-          claveTelon = clave; telon = telon || document.createElement("canvas"); telon.width = lz.width; telon.height = lz.height;
-          const t = telon.getContext("2d"), img = d.telon.material.map.image, { repeat, offset } = d.telon.material.map; t.setTransform(K, 0, 0, K, 0, 0);
-          const a = punto(d.telon, [-0.5, 0.5]), b = punto(d.telon, [0.5, -0.5]), w = (b[0] - a[0]) / repeat.x, h = (b[1] - a[1]) / repeat.y, arriba = b[1] - h;
-          t.fillStyle = "#" + new THREE.Color(...[...img.getContext("2d").getImageData(4, 1, 1, 1).data].slice(0, 3).map((x) => x / 255)).convertSRGBToLinear().getHexString(); t.fillRect(0, 0, W, H);
-          for (let i = Math.floor(offset.x); i < offset.x + repeat.x; i++) { const x = a[0] + (i - offset.x) * w; if (x > W || x + w < 0) continue; t.save(); t.translate(x + (i % 2 ? w : 0), arriba); t.scale(i % 2 ? -1 : 1, 1); t.drawImage(img, 0, 0, w + 0.5, h); t.restore(); }
-          const s = t.createLinearGradient(0, b[1], 0, H); s.addColorStop(0, css(d.niebla)); s.addColorStop(1, css(mezcla(d.suelo, d.niebla, 0.4))); t.fillStyle = s; t.fillRect(0, b[1] - 1, W, H - b[1] + 1);
-          t.fillStyle = "rgba(255,252,244,.3)"; t.fillRect(0, 0, W, H);
-        }
-        c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(telon, 0, 0); c.setTransform(K, 0, 0, K, 0, 0);
-      }
-      const D = { pieza, arco, pilaresYArcos, lupa, trazo, escala, gotas, persona, cara, punto, css };
-      return {
-        montar() {
-          lz = document.createElement("canvas"); lz.id = "lienzo2d"; lz.setAttribute("aria-hidden", "true"); lienzo3d.after(lz); c = lz.getContext("2d"); lienzo3d.style.opacity = 0;
-          lienzo3d.setAttribute("aria-label", "Dibujo en 2D de la etapa actual. Los elementos marcados se pueden mover con el dedo, con el ratón o con los controles alternativos.");
-        },
-        pintar() {
-          scene.updateMatrixWorld(); camera.updateMatrixWorld();   // sin el motor 3D nadie más recoloca las piezas
-          if (!etapa || !etapa.dibujar || turno++ % 2) return;   // 30 imágenes por segundo bastan y cansan menos al equipo
-          const k = Math.min(window.devicePixelRatio || 1, ratioMax);
-          if (W !== escena.clientWidth || H !== escena.clientHeight || K !== k) { W = escena.clientWidth; H = escena.clientHeight; K = k; lz.width = Math.round(W * K); lz.height = Math.round(H * K); }
-          c.setTransform(K, 0, 0, K, 0, 0); c.clearRect(0, 0, W, H); c.lineJoin = "round";
-          paisaje(); etapa.dibujar(D);
-        }
-      };
-    })();
-    if (SIN_3D) D2.montar();
-    // Si la tarjeta gráfica falla a mitad de la actividad y no vuelve en 3 s, se sigue con el dibujo en 2D sin perder nada
-    let sinTarjeta = 0;
-    lienzo3d.addEventListener("webglcontextlost", () => { clearTimeout(sinTarjeta); sinTarjeta = setTimeout(() => {
-      if (SIN_3D) return;
-      SIN_3D = true; D2.montar(); encuadrar();
-      if (etapa) estado("La escena en 3D ha dejado de funcionar. Puedes seguir con este dibujo en 2D: no has perdido nada.", "status-warn", "sin-3d");
-    }, 3000); });
-    lienzo3d.addEventListener("webglcontextrestored", () => clearTimeout(sinTarjeta));
 
     // Desordena las opciones para que la respuesta correcta no esté siempre en el mismo sitio
     function barajar(l) { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1832,18 +1688,6 @@
           else estado("Etapa completada.", "status-ok", "e1-hecha");
           refrescar();
         },
-        // v3.38 · Dibujo en 2D
-        dibujar(D) {
-          const xs = Array.from({ length: 121 }, (_, i) => i * 10), borde = (z) => xs.map((x) => D.punto(relieve, [wx(x), (zT(x) - 400) * k, z]));
-          D.pieza(base, 0x9a8f62);
-          const delante = borde(0.6);
-          D.cara([...delante, ...borde(-0.6).reverse()], [0x95a061]);
-          D.cara([...delante, D.punto(relieve, [wx(L), 0, 0.6]), D.punto(relieve, [wx(0), 0, 0.6])], [0xbd9468, "tierra"]);
-          if (pilaresGuia.visible) pilaresGuia.children.forEach((m) => D.pieza(m, 0xc2843a));
-          D.pieza(canal, 0x0284c7);
-          if (arcada.visible) { const l = arcada.children, esArco = (m) => !!m.geometry.userData.arco; D.pilaresYArcos(l.filter((m) => m.geometry === CUBO_ARC), l.filter(esArco)); l.slice(-2).forEach((m) => D.pieza(m)); }
-          D.gotas(gotasE1, 0.028);
-        },
         // En el paso «b» no se señala nada: encontrar el valle es la pregunta
         agarres() { return paso === "a" ? [[wx(300), (zT(300) - 400) * k * E, 0.3]] : []; },
         alternativos() { construirAltE1(); },
@@ -1972,12 +1816,6 @@
         contexto: { epoca: "Imperio romano · siglos I y II d. C.", titulo: "Que el agua no se pare",
           texto: "<p>En un acueducto, el canal va por encima de los arcos. El agua corre sola desde el manantial hasta la ciudad, sin que nadie la empuje.</p><p>Por eso los ingenieros calculaban con cuidado la altura de cada pilar. La inclinación de un canal se expresa como <strong>pendiente</strong>, en porcentaje: una pendiente del −8 % significa que baja 8 m por cada 100 m que avanza en horizontal.</p><p>En esta etapa la pendiente está muy exagerada para que se vea bien; los canales romanos bajaban mucho menos.</p><p class=\"reto\"><strong>Tu reto:</strong> ajusta la altura del pilar central para que el agua baje igual en los dos tramos, desde el manantial hasta la ciudad. Después calcula cuánto baja el agua en un tramo.</p>" },
         pistas: ["Haz pinza sobre el pilar amarillo y sube o baja la mano. El agua solo corre si los dos tramos del canal bajan; la cima del pilar debe quedar a medio camino entre el manantial (3,40 m) y la ciudad (3,00 m).", "Para la pregunta: −8 % quiere decir 8 m de bajada por cada 100 m. En 2,5 m baja el 8 % de 2,5, es decir, 2,5 × 8 : 100."],
-        // v3.38 · Dibujo en 2D
-        dibujar(D) {
-          const [delante, detras, izq, der] = fuente.children;
-          D.pieza(g.children[0]); D.pilaresYArcos([pIzq, pDer, pilar], [a1, a2]); [c1, c2].forEach((m) => D.pieza(m)); D.gotas(agua);
-          D.pieza(cano); [detras, izq, der, lleno].forEach((m) => D.pieza(m)); D.gotas(chorro, 0.05); D.pieza(delante); D.persona(medidor);
-        },
         agarres() { return faseE2 === "nivelar" ? [[0, h - 0.25, 0.5]] : []; },
         nota: "Modelo con exageración vertical: la inclinación real era mucho menor (lo verás en la etapa 4).",
         entrar() {
@@ -2136,18 +1974,6 @@
       return {
         nombre: "Construir el pilar", grupo: g, obra: true, marco: MARCO_E3, fondo: "valle",
         pistas: ["Para saber cuántos sillares: ¿cuántas veces cabe 0,40 m en 3,20 m? Después coge un sillar del montón con la pinza y suéltalo sobre la marca del pilar.", "El volumen de un prisma es el área de la base por la altura: 0,90 × 0,90 × 3,20. El de un sillar, 0,90 × 0,90 × 0,40; multiplícalo por el número de sillares y compara."],
-        // v3.38 · Dibujo en 2D
-        dibujar(D) {
-          if (piso) D.pieza(piso);
-          D.pieza(g.children[0]);
-          const l = tramosE3.filter((t) => t.visible);
-          D.pilaresYArcos([...l.map((t) => t.children[0]), pIzq, pDer, ...colocados], [...l.map((t) => t.children[1]), a1, a2]);
-          const x = LADO_PILAR / 2; D.trazo(g, [[-x, 0, x], [x, 0, x], [x, H_OBJ, x], [-x, H_OBJ, x], [-x, 0, x]], 0x1c1917, 2, [7, 6]);
-          if (cotaR.visible) { D.trazo(a1, [[0, 0, 0.45], [0, RADIO_ARCO, 0.45]], 0xc2843a, 3); D.trazo(a1, [[-RADIO_ARCO, 0, 0.45], [RADIO_ARCO, 0, 0.45]], 0xc2843a, 3); }
-          l.forEach((t) => D.pieza(t.children[2]));
-          D.pieza(c1); D.pieza(c2); D.gotas(agua); D.gotas(aguaL);
-          D.persona(persona); if (monton.visible) monton.children.forEach((m) => D.pieza(m)); if (enMano) D.pieza(enMano);
-        },
         agarres() { return faseE3 === "construir" ? [[X_MONTON, 0.8, 0.5]] : []; },
         contexto: { epoca: "Imperio romano · siglos I y II d. C.", titulo: "Piedra sobre piedra",
           texto: "<p>Los pilares de los acueductos se levantaban con <strong>sillares</strong>: bloques de piedra tallados con medidas regulares que se colocaban unos sobre otros. En el acueducto de Segovia, los bloques de granito se sostienen sin argamasa, solo por su peso y su buen encaje.</p><p>Para preparar la obra había que calcular cuántos bloques hacían falta y cuánta piedra se iba a mover: el <strong>volumen</strong>. Un pilar con forma de caja es un <strong>prisma</strong>, y su volumen es el área de la base por la altura.</p><p class=\"reto\"><strong>Tu reto:</strong> calcula cuántos sillares necesita el pilar, apílalos hasta el canal y comprueba que el volumen del pilar es el de todos sus sillares juntos.</p>" },
@@ -2286,19 +2112,7 @@
           texto: "<p>En las etapas anteriores la pendiente estaba muy exagerada para que se viera. En realidad, los canales romanos bajaban <strong>muy poco</strong>: a veces menos de un metro por cada cien. Para conseguirlo había que medir con mucha precisión, sin láseres ni aparatos modernos.</p><p>El arquitecto romano <strong>Vitruvio</strong>, en su libro <em>De architectura</em> (siglo I a. C.), describe el <strong>corobate</strong>: una regla larga de unos veinte pies con patas, unas plomadas que deben caer justo sobre unas marcas y, para los días de viento, un canalito con agua que debe quedar igual de lleno en los dos extremos.</p><p class=\"reto\"><strong>Tu reto:</strong> el suelo de la derecha está más bajo. Pon una cuña bajo la pata derecha hasta que el corobate quede horizontal (agua pareja y plomadas sobre las marcas). Después quita la exageración y mira cuánto bajaba de verdad un canal.</p>" },
         nombre: "Cómo lo hacían los romanos", grupo: g, obra: true, marco: { ancho: 7.8, alto: 4.2, cy: 1.2 }, fondo: "valle",
         pistas: ["Mira el agua del canalito y las plomadas: si el agua se va a un lado, el corobate está inclinado. Haz pinza sobre la cuña de la derecha y súbela poco a poco.", "Si te pasas, baja la cuña. Cuando esté nivelado, haz pinza en cualquier sitio y baja la mano hasta quitar toda la exageración (×1)."],
-        // v3.38 · Dibujo en 2D
-        dibujar(D) {
-          D.pieza(sIzq); D.pieza(sDer); D.persona(nivelador); [cuna, pata1, pata2].forEach((m) => D.pieza(m));
-          for (const [xa, xb] of [[0.05, 0.75], [2 * XP - 0.05, 2 * XP - 0.75]]) D.trazo(corobate, [[xa, 0.35, 0.16], [xb, PATA - 0.07, 0.16]], 0x5b3a1a, 5);
-          D.pieza(regla); D.pieza(canalito, 0x5b3a1a); D.pieza(aguaC, 0x5bb8e8);
-          const marcaYPlomada = (i, f = 1) => {
-            const { gr } = plomadas[i], xm = marcas[i]; D.trazo(corobate, [[xm, 0.45, 0.17], [xm, 0.7, 0.17]], 0xe08a1e, 4 * f);
-            D.trazo(gr, [[0, 0, 0.18], [0, -0.5, 0.18]], 0x1c1917, 1.6 * f); D.cara([[-0.045, -0.46, 0.18], [0.045, -0.46, 0.18], [0, -0.56, 0.18]].map((p) => D.punto(gr, p)), [0x44403c], 1, false);
-          };
-          marcaYPlomada(0); marcaYPlomada(1);
-          if (paso === "a") D.lupa(g, [plomadas[1].gr.position.x, plomadas[1].gr.position.y - 0.4, 0.18], LUPA, 0.36, 5, () => marcaYPlomada(1, 0.2));
-          D.pieza(canalEj); D.gotas(gotasE4, 0.05);
-        },
+        lupa() { const p = plomadas[1].gr.position; return paso === "a" ? { desde: [p.x, p.y - 0.4, 0.18], hasta: LUPA, radio: 0.36, aumento: 5 } : null; },
         agarres() { return paso === "a" ? [[XP, -DESNIVEL + 0.45, 0.4]] : []; },
         nota: "El corobate lo describe Vitruvio (libro VIII, cap. 5). La pendiente de ejemplo es 0,3 %; cada acueducto tenía la suya.",
         entrar() {
@@ -2306,7 +2120,7 @@
           etiqueta("nivelador", "abajo", () => (nivelador.lista ? [-1.6, -0.2] : null));
           etiqueta("corobate (≈ 20 pies)", "", () => [0.4, PATA + 0.45]);
           etiqueta("cuña", "geo", () => (paso === "a" ? [XP + 0.55, -DESNIVEL + 0.3] : null));
-          etiqueta("plomada y marca, de cerca", "abajo", () => (SIN_3D && paso === "a" ? [LUPA[0], LUPA[1] - 0.4, LUPA[2]] : null));
+          etiqueta("plomada y marca, de cerca", "abajo", () => (grafico.sin3D && paso === "a" ? [LUPA[0], LUPA[1] - 0.4, LUPA[2]] : null));
           etiqueta("plomada", "", () => [plomadas[0].gr.position.x, plomadas[0].gr.position.y - 0.62]).el.classList.add("abajo");
           etiqueta("canal de ejemplo", "agua", () => (paso !== "a" ? [0, 2.75] : null));
           mostrarRetoE4();
@@ -2432,15 +2246,6 @@
       return {
         nombre: "El agua en Canarias", grupo: g, obra: true, marco: { ancho: 8.2, alto: 5.1, cy: 1.2 }, fondo: "barranco",
         pistas: ["Todas las bocas son iguales: cada una es una azada de agua. Haz pinza sobre una boca para cambiar su finca (A, B o C); el color de la piedra lo indica.", "Cuenta las bocas: la finca A necesita la mitad de las 8 y las fincas B y C, la cuarta parte cada una."],
-        // v3.38 · Dibujo en 2D
-        dibujar(D) {
-          const [tierra, , , , ...resto] = g.children, pilares = resto.slice(0, N_BOCAS + 1);
-          [tierra, entrada, fondo, aguaDep, ...pilares, muroAlto, ...canalillos].forEach((m) => D.pieza(m));
-          parcelas.forEach((m) => D.pieza(m, 0x8a5a3a)); g.children.filter((m) => m.position.z === Z_FINCA && !parcelas.includes(m)).forEach((m) => D.pieza(m));
-          D.gotas(agua, 0.055); piedras.forEach((m) => D.pieza(m));
-          if (hojas.visible) { const q = new THREE.Vector3(); for (let i = 0; i < hojas.count; i++) { hojas.getMatrixAt(i, aux.matrix); D.trazo(g, [[0, 0, 0], [0.2, 0, 0]].map((p) => q.fromArray(p).applyMatrix4(aux.matrix).toArray()), i % 2 ? 0x3f8f3a : 0x2f7a2c, 0.03 * D.escala(Z_FINCA)); } }
-          D.persona(acequiero);
-        },
         agarres() { return faseE5 === "repartir" ? XB.map((x) => [x, 0.45, 0.9]) : []; },
         contexto: { epoca: "Canarias · de la conquista a hoy", titulo: "Repartir el agua con justicia",
           texto: "<p><strong>Damos un salto en el tiempo:</strong> de la Roma antigua a las islas Canarias, a partir del siglo XV.</p><p>En Canarias el agua es escasa y muy valiosa. Durante siglos se ha llevado por <strong>acequias</strong>, canales que también tienen que bajar siempre, como los romanos.</p><p>Tras la conquista, quienes tenían derecho al agua se organizaron en <strong>heredades</strong>, como la Heredad de Aguas de Arucas y Firgas, en el norte de Gran Canaria. Los derechos se medían en <strong>azadas</strong>. Para repartir el agua se usa la <strong>cantonera</strong>, una caja de piedra con varias <strong>bocas</strong> por las que sale el agua.</p><p>En nuestro modelo, todas las bocas son iguales y dan la misma agua durante el mismo tiempo: cada boca es una azada. En la realidad también contaban los <strong>turnos de riego</strong>, y la azada no tuvo el mismo valor en todas las épocas.</p><p class=\"reto\"><strong>Tu reto:</strong> esta cantonera tiene 8 bocas iguales. Decide a qué finca va el agua de cada boca para que la finca A reciba la mitad y las fincas B y C, un cuarto cada una. Al final tendrás que calcularlo para otra cantonera sin probar.</p>" },
@@ -2892,7 +2697,7 @@
       if (modo === "manos") procesarManos();
       if (etapa) { etapa.tick(dt); actualizarFilas(); if (tablillasVisibles().length !== nTablillas) encuadrar(); if (cuadros++ % 30 === 0) prepararSombras(etapa.grupo); }
       actualizarEtiquetas();
-      if (SIN_3D) D2.pintar(); else renderer.render(scene, camera);
+      renderer.render(scene, camera);
       pintarEfectos(dt);
       contarTiempo();
       if (cuadros % 60 === 0) revisarInactividad();
@@ -3020,7 +2825,7 @@
       salirDeActividad();
       portada.hidden = true; inicioDlg.hidden = false;
       if (apilar) history.pushState({ p: "inicio" }, "");
-      $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
+      $(grafico.sin3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
     }
     function entrarEnEtapa() {
       portada.hidden = true;
@@ -3120,7 +2925,7 @@
       else if (mod > 0) filaDiag("error", "El archivo del modelo es demasiado pequeño (" + mod + " bytes): probablemente está dañado o es un enlace.", "Vuelve a descargarlo y súbelo de nuevo a modelo/.");
       else if (PERMITIR_MODELO_REMOTO) filaDiag("aviso", "No hay modelo local: se descargará de Google al empezar.");
       else filaDiag("error", "Falta el modelo de manos (modelo/hand_landmarker.task).", "Es la causa más frecuente. Descárgalo con el enlace de modelo/LEEME.txt, guárdalo con ese nombre exacto en la carpeta modelo/ y súbelo.");
-      filaDiag(renderer.getContext() ? "ok" : "error", renderer.getContext() ? "Gráficos 3D (WebGL) disponibles." : PEDIR_2D ? "Dibujo en 2D elegido." : "WebGL no disponible: la escena se dibuja en 2D.");
+      filaDiag(renderer.getContext() ? "ok" : "error", renderer.getContext() ? "Gráficos 3D (WebGL) disponibles." : grafico.pedido ? "Dibujo en 2D elegido." : "WebGL no disponible: la escena se dibuja en 2D.");
     }
     async function pruebaReal() {
       const btn = $("btn-prueba"); btn.disabled = true;

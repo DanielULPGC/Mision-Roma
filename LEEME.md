@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.38 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.39 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,15 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» borra el pasaporte abierto junto con su progreso en los capítulos.
+
+## Novedades de la v3.39 (27-12-2026): los cinco capítulos en 2D cuando falla el 3D
+
+- **Las veinticinco etapas, sin WebGL.** Prehistoria, Edad Media, Edad Moderna y Edad Contemporánea se dibujan ahora en 2D, como Roma desde la v3.38: las mismas piezas, personas y paisaje, los mismos gestos y los mismos retos.
+- **Un solo motor de dibujo.** `lib/dibujo2d.js` sirve a los cinco capítulos: un fallo se corrige una sola vez. Roma deja su dibujo propio y pasa a usarlo, con más detalle; conserva la lupa del corobate.
+- **Si el 3D falla a mitad de una etapa**, a los tres segundos aparece el dibujo en 2D y se conserva lo hecho, en cualquier capítulo.
+- **En equipos lentos**, el dibujo pierde algo de nitidez mientras hay movimiento y la recupera cuando la escena se detiene.
+- **Para verlo en cualquier equipo**, añade `?dibujo=2d` a la dirección del capítulo, por ejemplo `prehistoria.html?dibujo=2d`.
+- **Límites.** En 2D no se usa la cámara. Falta probarlo en los equipos del aula, en Safari y en Firefox.
 
 ## Novedades de la v3.38 (27-12-2026): Roma en 2D cuando falla el 3D
 
