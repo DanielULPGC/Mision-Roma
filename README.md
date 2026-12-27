@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.34 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.35 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,11 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.35 (27-12-2026): caña de azúcar, no bambú
+
+- **Cañas rehechas.** En «Saber más», el trabajador del ingenio sostiene ahora una caña de azúcar reconocible, con nudos anchos, yemas y hojas. Las del haz también se han corregido.
+- **Con fuentes.** Los rasgos de la planta están en `docs/matriz-evidencias.md`.
 
 ## Novedades de la v3.34 (27-12-2026): las figuras, de cerca
 
