@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.33 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.34 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,12 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.34 (27-12-2026): las figuras, de cerca
+
+- **Diez imágenes más para observar.** «Saber más» muestra también al medidor, al cantero, al nivelador, al acequiero, a la obrera, al maestro de obra, a la pareja florentina, al trabajador del ingenio y a la vendedora de telas. Las figuras 3D de las escenas no cambian.
+- **Rotuladas.** Están hechas con inteligencia artificial y así se indica. No son fotografías ni pruebas históricas.
+- **Retocadas según las fuentes.** Las varas del medidor y de la vendedora miden lo que deben, el maestro lleva guantes, el barreño de la obrera lleva argamasa y la ropa de trabajo no está deshilachada.
 
 ## Novedades de la v3.33 (27-12-2026): el calafate, de cerca
 
