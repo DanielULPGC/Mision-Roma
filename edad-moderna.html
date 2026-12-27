@@ -188,6 +188,11 @@
       .obra:is(:has(#idea:not([hidden])),:has(#respuestas button)) #alternativos{max-height:20vh}
       .obra #alternativos{max-height:92px} .obra #alternativos button{min-height:28px;padding:3px 7px;font-size:.74rem} .rotulo-fila{display:none} .obra #hud>button,.obra #hud .cabecera button{white-space:nowrap}
     }
+    /* v3.33 · Reconstrucciones para observar en «Saber más» */
+    .reconstruccion{margin:12px auto 14px;max-width:340px}
+    .reconstruccion img{display:block;width:100%;height:auto;border:1px solid #b79a6b;border-radius:6px}
+    .reconstruccion figcaption{margin-top:6px;font-size:.86rem;line-height:1.4}
+    .reconstruccion .aviso{display:block;font-weight:700;color:#6b1f17}
     /* v3.29 · La portada, la presentación y los paneles comparten el lenguaje visual de las etapas: papel, tinta y granate */
     :root{--papel:#f6efe1;--papel-2:#ece1c9;--tinta:#2b211a;--granate:#6b1f17;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
     #inicio,.panel{background:rgba(43,33,26,.6)}
@@ -2630,7 +2635,8 @@
        <h3>¿Por qué cambiar las velas?</h3><p>Las velas latinas permiten navegar con viento de costado. Para cruzar el océano con los vientos alisios, que soplan casi siempre desde el nordeste, convenían velas redondas, que reciben el viento por detrás.</p>
        <h3>Las cuentas de la tela</h3><p>Un triángulo es la mitad del rectángulo que tiene su base y su altura: área del triángulo = base × altura : 2; área del rectángulo = base × altura.</p>
        <h3>¿Quién reparaba los barcos?</h3><p>Los <strong>carpinteros de ribera</strong> construían y arreglaban los barcos, también en Canarias. Los <strong>calafates</strong> cerraban las costuras entre las tablas: metían estopa, con hierros y un mazo, y las cubrían con pez o brea para que no entrara el agua. El calafate de la escena lleva el mazo y tiene al lado el cubo de brea. Está dibujado a la misma escala que el barco: así puedes imaginar su tamaño.</p>
-       <p><strong>Lo sabemos.</strong> El oficio, sus herramientas y el bonete rojo y cónico de la gente de mar. <strong>Lo hemos imaginado.</strong> Que un calafate llevara ese bonete, con la punta caída, el resto de la ropa, la cara y los gestos.</p>
+       <figure class="reconstruccion"><img src="./modelo/calafate-reconstruccion.webp" width="880" height="1501" alt="Hombre de pie con un bonete rojo de punta caída, túnica azul con cinturón sobre una camisa clara, calzas pardas y botines de cuero. Sostiene un mazo de madera con aros de metal. A su lado hay un cubo de brea con un palo dentro."><figcaption><span class="aviso">Reconstrucción hecha con inteligencia artificial. No es una fotografía ni una prueba histórica.</span> Obsérvala antes de seguir: ¿qué crees que sabemos por los documentos y qué hemos tenido que imaginar?</figcaption></figure>
+       <p><strong>Lo sabemos.</strong> El oficio, sus herramientas y el bonete rojo y cónico de la gente de mar. <strong>Lo hemos imaginado.</strong> Que un calafate llevara ese bonete, con la punta caída, el resto de la ropa, los botines, la cara y los gestos.</p>
        <p class="fuente">Lobo Cabrera, M. (1985), «Construcciones y reparaciones navales en Canarias en los siglos XVI y XVII», <em>Anuario de Estudios Atlánticos</em>, 31, 345-375 · Chaín-Navarro, C., Sánchez-Baena, J. J. y Hoces-García, A. (2023), «Técnica, cultura y patrimonio marítimo», <em>Arbor</em>, 199(807), a695, https://doi.org/10.3989/arbor.2023.807009 · Fernández Duro, C. (1892-1893), «La vida en las carabelas de Colón», <em>El Centenario</em>, III, 177-180 (el bonete, p. 177).</p>
        <p class="fuente">Diario del primer viaje, en el resumen de Bartolomé de las Casas (texto en Early Modern Spain, King's College London). Las ediciones no coinciden en qué carabela cambió las velas: unas dicen la Niña y otras la Pinta. Las medidas de la vela de la actividad son inventadas.</p>`,
       `<h3>Dibujar la profundidad</h3><p>En el Renacimiento, artistas italianos como Filippo Brunelleschi y Leon Battista Alberti idearon un método para pintar el espacio como lo ven nuestros ojos: la <strong>perspectiva lineal</strong>.</p>

@@ -145,3 +145,5 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.31 | No cambiar rostros, posturas ni manos | Ninguna fuente los fija | Rehacer las figuras completas |
 | 3.32 | Bonete cónico al calafate, alpargatas al trabajador del ingenio y guantes al maestro de obra | Son detalles que las fuentes citadas sí mencionan | Dejarlos como recreación |
 | 3.32 | Declarar como imaginada la forma exacta de las alpargatas | Las cuentas de Agaete las nombran, pero no las describen, y no se ha localizado una descripción de la época | Presentarlas como documentadas |
+| 3.33 | Poner la reconstrucción realista del calafate en «Saber más» y no en la escena | En la escena apenas se vería y rompería el estilo; en «Saber más» sirve para observar y separar evidencia e interpretación | Sustituir la figura 3D |
+| 3.33 | Rotularla como hecha con inteligencia artificial y convertir los bordes deshilachados en dobladillo | Una imagen de aspecto fotográfico puede tomarse por una prueba; el deshilachado sugería una pobreza sin documentar | Publicarla tal cual |
