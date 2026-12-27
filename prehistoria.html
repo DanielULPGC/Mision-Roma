@@ -207,6 +207,11 @@
     .tarjeta .opcion input{accent-color:var(--granate)}
     #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
     #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
+    /* v3.36 · Aviso cuando no hay WebGL */
+    .aviso-3d{background:#fff7e0;color:#2b211a;border:2px solid #7c4a1e;border-radius:8px;padding:10px 12px;margin:10px 0;font-weight:600;line-height:1.4}
+    .aviso-3d.en-escena{position:absolute;z-index:3;left:50%;top:36%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));margin:0;font-size:.95rem;pointer-events:none}
+    #lienzoEfectos[hidden]{display:none}
+    .tarjeta button:disabled{opacity:.55;cursor:not-allowed}
   </style>
 </head>
 <body>
@@ -526,7 +531,25 @@
     // 1. THREE.JS: MOTOR GRÁFICO (calidad alta con degradación automática)
     // =====================================================================
     const CALIDAD_LIGERA = new URLSearchParams(location.search).get("calidad") === "ligera";
-    const renderer = new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" });
+    let SIN_3D = false;
+    // v3.36 · Si el navegador no puede crear el contexto WebGL, un motor sin dibujo mantiene activos los textos, los botones y el progreso
+    function motorSinDibujo() {
+      return { domElement: lienzo3d, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, setPixelRatio() {}, setSize() {}, render() {}, getContext: () => null,
+        setAnimationLoop(paso) { const seguir = (t) => { paso(t); requestAnimationFrame(seguir); }; requestAnimationFrame(seguir); } };
+    }
+    const renderer = (() => {
+      try { return new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" }); }
+      catch (e) { SIN_3D = true; console.warn("Sin WebGL:", e.message); return motorSinDibujo(); }
+    })();
+    if (SIN_3D) {
+      $("lienzoEfectos").hidden = true;   // los anillos señalan piezas que no se ven
+      const aviso = (clase) => { const p = document.createElement("p"); p.className = "aviso-3d " + clase; p.textContent = "Este navegador no puede mostrar la escena en 3D. Puedes leer los textos y usar los botones, pero no verás el dibujo. Para hacer la actividad completa, avisa a tu docente o prueba con otro navegador o equipo."; return p; };
+      $("inicio").querySelector(".botones").before(aviso("en-tarjeta"));
+      if ($("portada")) $("t-portada").after(aviso("en-tarjeta"));
+      escena.appendChild(aviso("en-escena"));
+      $("btn-manos").disabled = true; $("chk-imagen").closest("label").hidden = true; $("btn-tactil").classList.add("principal");
+      lienzo3d.setAttribute("aria-label", "La escena en 3D no se puede mostrar en este navegador.");
+    }
     let ratioMax = CALIDAD_LIGERA ? 1.25 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratioMax));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -548,7 +571,7 @@
     relleno.position.set(-5, 3, 3);
     scene.add(hemi, luz, luz.target, relleno);
     // Entorno para reflejos (metales y vidriados): cielo degradado generado en el propio navegador, sin archivos externos
-    (() => {
+    if (!SIN_3D) (() => {
       const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
       const geo = new THREE.SphereGeometry(10, 48, 24), col = [], c = new THREE.Color();
       const pos = geo.attributes.position;
@@ -2020,9 +2043,9 @@
       return {
         nombre: "La mano en la pared", grupo: g, obra: true, marco: { ancho: 5.2, alto: 3.5, cy: 1.6 }, fondo: "cueva",
         pistas: ["Haz pinza muy cerca del borde de la mano y muévete a su alrededor para soplar el pigmento.", "La longitud se cuenta en cuadros de 5 cm, de la muñeca a la punta del dedo corazón. La superficie se cuenta en cuadros enteros de 25 cm², y cada trozo cuenta como medio cuadro; la pared libre es la pared menos la mano."],
-        contexto: { epoca: "Paleolítico superior · hace más de 37 000 años", titulo: "Una huella en la roca",
-          texto: "<p>En las cuevas del norte de la península ibérica, grupos de cazadores y recolectores apoyaban la mano en la pared y soplaban pigmento a su alrededor, con la boca o con un tubo. Al retirarla quedaba su silueta en <strong>negativo</strong>. En la cueva de El Castillo (Cantabria) hay una con al menos 37 300 años.</p><p>No sabemos con seguridad por qué lo hacían: quizá como señal, para contar o como parte de un ritual. Lo que sí podemos hacer es medirlas, y algunos especialistas usan esas medidas para estimar si eran manos de personas adultas o de niños y niñas.</p><p class=\"reto\"><strong>Tu reto:</strong> deja la mano en negativo y mide su <strong>longitud</strong> (de la muñeca a la punta del dedo corazón) y la <strong>superficie</strong> que ocupa en la pared.</p>" },
-        nota: "Manos en negativo: se apoyaba la mano en la roca y se soplaba pigmento alrededor. En El Castillo (Cantabria) hay una con más de 37 300 años.",
+        contexto: { epoca: "Paleolítico superior · desde hace al menos 37 000 años hasta hace unos 27 000", titulo: "Una huella en la roca",
+          texto: "<p>En las cuevas del norte de la península ibérica, grupos de cazadores y recolectores apoyaban la mano en la pared y soplaban pigmento a su alrededor, con la boca o con un tubo. Al retirarla quedaba su silueta en <strong>negativo</strong>. En la cueva de El Castillo (Cantabria) hay una con al menos 37 300 años. Se fechó la capa mineral que la cubre: la mano es anterior, pero no sabemos cuánto.</p><p>No sabemos con seguridad por qué lo hacían: quizá como señal, para contar o como parte de un ritual. Lo que sí podemos hacer es medirlas, y algunos especialistas usan esas medidas para estimar si eran manos de personas adultas o de niños y niñas.</p><p class=\"reto\"><strong>Tu reto:</strong> deja la mano en negativo y mide su <strong>longitud</strong> (de la muñeca a la punta del dedo corazón) y la <strong>superficie</strong> que ocupa en la pared.</p>" },
+        nota: "Manos en negativo: se apoyaba la mano en la roca y se soplaba pigmento alrededor. En El Castillo (Cantabria) hay una con al menos 37 300 años.",
         entrar() {
           etiqueta("pared de la cueva", "", () => [-1.55, CY + 1.45]);
           const enPared = (px, py) => [(px / CW - 0.5) * W, CY + (0.5 - py / CH) * H, 0.1];
@@ -2747,7 +2770,7 @@
       construirPieza(); componer();
       return {
         controlesSiempre: true,   // forma, técnica, orden y esquemas están en el menú: visible también con la cámara
-        contexto: { epoca: "Sociedad indígena de Gran Canaria · antes de la conquista (siglo XV)", titulo: "Sellos de barro",
+        contexto: { epoca: "Sociedad indígena de Gran Canaria · entre el poblamiento de las islas (siglos I-III) y la conquista (siglo XV)", titulo: "Sellos de barro",
           texto: "<p>Las islas Canarias se poblaron mucho más tarde que la península: los estudios recientes sitúan la llegada de sus primeros pobladores, desde el norte de África, entre los siglos I y III d. C., aunque la fecha sigue en debate. Las sociedades indígenas vivieron en las islas hasta la conquista castellana del siglo XV.</p><p>En Gran Canaria se han encontrado <strong>pintaderas</strong>: pequeñas piezas de barro cocido con dibujos geométricos y, a menudo, un mango perforado. El Museo Canario conserva más de doscientas. No se sabe con certeza para qué servían: quizá para pintar la piel, para marcar objetos o como signo de identidad.</p><p class=\"reto\"><strong>Tu reto:</strong> elige la forma de tu pintadera, decórala con las técnicas de la época (en el menú de abajo) y estámpala en el papel. Observa qué le pasa al dibujo al imprimirlo.</p>" },
         nombre: "La pintadera canaria", grupo: g, obra: true, marco: { ancho: 5.8, alto: 3.0, cy: 1.45 }, fondo: "canarias",
         pistas: ["Haz pinza sobre el campo de la pintadera y arrastra: el punzón deja hileras de impresiones que se repiten al girar.", "Cuando hayas decorado bastante, haz pinza sobre el papel para estampar. Fíjate en cómo sale el dibujo: ¿igual o al revés?"],
@@ -2808,8 +2831,13 @@
     const CLAVE_REG = CLAVE.replace(/progreso$/, "registro");
     registro = Array.from({ length: 5 }, () => ({ seg: 0, errores: 0, pistas: 0, fin: null }));
     try { const r = JSON.parse(localStorage.getItem(CLAVE_REG) || "null"); if (Array.isArray(r) && r.length === 5) registro = r.map((x) => Object.assign({ seg: 0, errores: 0, pistas: 0, fin: null }, x)); } catch (e) {}
+    // v3.36 · Cada código tiene su pasaporte. Si el código cambia en la bienvenida, esta página no escribe sobre el pasaporte nuevo: se recarga
+    const codigoActivo = () => { try { return localStorage.getItem("lasManos.pasaporte.alumno") || '""'; } catch (e) { return '""'; } };
+    const DUENO = codigoActivo(), esAjeno = () => codigoActivo() !== DUENO;
+    for (const tipo of ["pageshow", "storage"]) window.addEventListener(tipo, () => { if (esAjeno()) location.reload(); });
     let ultimoGuardado = 0;
     function guardarRegistro(forzar = true) {
+      if (esAjeno()) return;
       const ahora = performance.now(); if (!forzar && ahora - ultimoGuardado < 5000) return; ultimoGuardado = ahora;
       try { localStorage.setItem(CLAVE_REG, JSON.stringify(registro)); } catch (e) {}
     }
@@ -2841,7 +2869,7 @@
     function completar(i, mensaje) {
       const nueva = !hechas[i];
       estado(mensaje, "status-ok", "completa-" + i);
-      if (nueva) { hechas[i] = true; try { localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
+      if (nueva) { hechas[i] = true; try { if (!esAjeno()) localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
       pintarProgreso();
       $("pista").hidden = true; $("btn-pista").classList.remove("llamativa");
       if (nueva) { sonar("fin"); celebrar(i); if (i < 4) $("btn-siguiente").classList.add("llamativa"); }
@@ -3223,11 +3251,12 @@
        <h3>¿Desde cuándo?</h3><p>Entre los bifaces más antiguos que se conocen están los de Kokiselei (Kenia), de hace unos 1,76 millones de años. En la península ibérica, en el Barranc de la Boella (Tarragona), hay bifaces de hace alrededor de un millón de años.</p>
        <p class="fuente">Lepre et al. (2011), <em>Nature</em>, 477, 82-85, doi:10.1038/nature10372 · Vallverdú et al. (2014), <em>PLoS ONE</em>, 9(7), e103634, doi:10.1371/journal.pone.0103634. La piedra de la actividad es un modelo.</p>`,
       `<h3>Manos en negativo</h3><p>Se apoyaba la mano sobre la roca y se soplaba pigmento alrededor, con la boca o con un tubo. Al retirar la mano quedaba su silueta sin pintar: una mano en <strong>negativo</strong>.</p>
-       <h3>Patrimonio</h3><p>En la cueva de El Castillo (Puente Viesgo, Cantabria) hay una mano en negativo con más de 37 300 años. Forma parte de «Cueva de Altamira y arte rupestre paleolítico del norte de España», Patrimonio Mundial de la UNESCO.</p>
+       <h3>Patrimonio</h3><p>En la cueva de El Castillo (Puente Viesgo, Cantabria) hay una mano en negativo con al menos 37 300 años. Forma parte de «Cueva de Altamira y arte rupestre paleolítico del norte de España», Patrimonio Mundial de la UNESCO.</p>
+       <h3>Qué significa «al menos»</h3><p>No se fechó la pintura, sino la capa de calcita que creció encima. Esa capa tiene unos 37 300 años, así que la mano es más antigua, pero no sabemos cuánto. En Europa se siguieron haciendo manos en negativo durante miles de años: las más recientes con fecha fiable tienen unos 27 000.</p>
        <h3>Un debate abierto</h3><p>En 2018 un equipo propuso que una mano de la cueva de Maltravieso (Cáceres) tenía más de 64 000 años y que la habrían pintado neandertales. Otros especialistas no están de acuerdo. La ciencia también avanza así: discutiendo las pruebas.</p>
        <h3>Medir sin regla</h3><p>Una cuadrícula permite medir: si cada cuadro mide 5 cm, basta con contarlos y multiplicar. ¿Cuántos cuadros ocuparía tu mano?</p>
        <h3>Longitud y superficie</h3><p>La <strong>longitud</strong> dice cuánto mide algo de un extremo a otro y se mide en centímetros (cm). La <strong>superficie</strong> dice cuánto espacio tapa y se mide en centímetros cuadrados (cm²): cada cuadro de 5 × 5 cm ocupa 25 cm². Para estimarla se cuentan los cuadros enteros y se juntan los trozos.</p>
-       <p class="fuente">Pike et al. (2012), <em>Science</em>, 336, 1409-1413, doi:10.1126/science.1219957 · Hoffmann et al. (2018), <em>Science</em>, 359, 912-915, doi:10.1126/science.aap7778 · White et al. (2020), <em>Journal of Human Evolution</em>, 144, 102640, doi:10.1016/j.jhevol.2019.102640 · UNESCO, Lista del Patrimonio Mundial, n.º 310. La mano de la actividad es un modelo: figura propia sobre una base anatómica de dominio público (MakeHuman, CC0).</p>`,
+       <p class="fuente">Pike et al. (2012), <em>Science</em>, 336, 1409-1413, doi:10.1126/science.1219957 · García-Diez et al. (2015), <em>Journal of Anthropological Sciences</em>, 93, 135-152, doi:10.4436/JASS.93004 · Hoffmann et al. (2018), <em>Science</em>, 359, 912-915, doi:10.1126/science.aap7778 · White et al. (2020), <em>Journal of Human Evolution</em>, 144, 102640, doi:10.1016/j.jhevol.2019.102640 · UNESCO, Lista del Patrimonio Mundial, n.º 310. La mano de la actividad es un modelo: figura propia sobre una base anatómica de dominio público (MakeHuman, CC0).</p>`,
       `<h3>El barro del Neolítico</h3><p>En el Neolítico las personas empezaron a cultivar, a criar animales y a guardar alimentos. Para guardarlos modelaron vasijas de barro a mano, sin torno, a menudo uniendo rollos de arcilla («churros»), y las cocían al fuego.</p>
        <h3>Un cuerpo de revolución</h3><p>Una vasija es un perfil que gira alrededor de un eje, igual que un cilindro, un cono o una esfera. Por eso, al cambiar la anchura de cada anillo, cambia toda la forma.</p>
        <h3>Cerámica cardial</h3><p>Muchas de las primeras vasijas neolíticas de la península ibérica se decoraban presionando el barro con el borde de una concha de berberecho, que antes se clasificaba en el género <em>Cardium</em> (hoy <em>Cerastoderma</em>): por eso se llama cerámica <strong>cardial</strong>. En la Cova de l'Or (Alicante) se han datado semillas de trigo de esos niveles hacia el 5300 a. C.</p>
@@ -3303,7 +3332,7 @@
       salirDeActividad();
       inicioDlg.hidden = false;
       if (apilar) history.pushState({ p: "inicio" }, "");
-      $("btn-manos").focus({ preventScroll: true });
+      $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
     }
     function entrarEnEtapa() {
       if (actual < 0) irA(primeraEtapa()); else history.pushState({ p: "etapa", i: actual }, "");
@@ -3461,7 +3490,7 @@
 
     pintarProgreso();
     encuadrar();
-    $("btn-manos").focus({ preventScroll: true });
+    $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
   </script>
 </body>
 </html>

@@ -10,7 +10,7 @@
     Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º-6.º)
     Mismo motor que Misión Roma. Cinco etapas en orden cronológico:
       1. Las velas de la carabela (Gran Canaria, 1492): área del triángulo y del rectángulo.
-      2. La perspectiva del Renacimiento (Alberti, 1435): punto de fuga, horizonte, semejanza.
+      2. La perspectiva del Renacimiento (Alberti, 1435): punto de fuga, horizonte, tamaño aparente.
       3. La ciudadela de Jaca (1592): pentágono regular, ángulo central e interior.
       4. La expedición al meridiano (1735-1744): triangulación y escala.
       5. Canarias: el ingenio de azúcar (s. XVI): ruedas dentadas y proporcionalidad.
@@ -212,6 +212,11 @@
     .tarjeta .opcion input{accent-color:var(--granate)}
     #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
     #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
+    /* v3.36 · Aviso cuando no hay WebGL */
+    .aviso-3d{background:#fff7e0;color:#2b211a;border:2px solid #7c4a1e;border-radius:8px;padding:10px 12px;margin:10px 0;font-weight:600;line-height:1.4}
+    .aviso-3d.en-escena{position:absolute;z-index:3;left:50%;top:36%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));margin:0;font-size:.95rem;pointer-events:none}
+    #lienzoEfectos[hidden]{display:none}
+    .tarjeta button:disabled{opacity:.55;cursor:not-allowed}
   </style>
 </head>
 <body>
@@ -532,7 +537,25 @@
     // 1. THREE.JS: MOTOR GRÁFICO (calidad alta con degradación automática)
     // =====================================================================
     const CALIDAD_LIGERA = new URLSearchParams(location.search).get("calidad") === "ligera";
-    const renderer = new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" });
+    let SIN_3D = false;
+    // v3.36 · Si el navegador no puede crear el contexto WebGL, un motor sin dibujo mantiene activos los textos, los botones y el progreso
+    function motorSinDibujo() {
+      return { domElement: lienzo3d, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, setPixelRatio() {}, setSize() {}, render() {}, getContext: () => null,
+        setAnimationLoop(paso) { const seguir = (t) => { paso(t); requestAnimationFrame(seguir); }; requestAnimationFrame(seguir); } };
+    }
+    const renderer = (() => {
+      try { return new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" }); }
+      catch (e) { SIN_3D = true; console.warn("Sin WebGL:", e.message); return motorSinDibujo(); }
+    })();
+    if (SIN_3D) {
+      $("lienzoEfectos").hidden = true;   // los anillos señalan piezas que no se ven
+      const aviso = (clase) => { const p = document.createElement("p"); p.className = "aviso-3d " + clase; p.textContent = "Este navegador no puede mostrar la escena en 3D. Puedes leer los textos y usar los botones, pero no verás el dibujo. Para hacer la actividad completa, avisa a tu docente o prueba con otro navegador o equipo."; return p; };
+      $("inicio").querySelector(".botones").before(aviso("en-tarjeta"));
+      if ($("portada")) $("t-portada").after(aviso("en-tarjeta"));
+      escena.appendChild(aviso("en-escena"));
+      $("btn-manos").disabled = true; $("chk-imagen").closest("label").hidden = true; $("btn-tactil").classList.add("principal");
+      lienzo3d.setAttribute("aria-label", "La escena en 3D no se puede mostrar en este navegador.");
+    }
     let ratioMax = CALIDAD_LIGERA ? 1.25 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratioMax));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -554,7 +577,7 @@
     relleno.position.set(-5, 3, 3);
     scene.add(hemi, luz, luz.target, relleno);
     // Entorno para reflejos (metales y vidriados): cielo degradado generado en el propio navegador, sin archivos externos
-    (() => {
+    if (!SIN_3D) (() => {
       const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
       const geo = new THREE.SphereGeometry(10, 48, 24), col = [], c = new THREE.Color();
       const pos = geo.attributes.position;
@@ -1620,7 +1643,7 @@
       let pf = [CW * 0.3, CH * 0.25], fase = "fuga", hecho = false, arrastre = null, ctrlX = null, ctrlY = null;
       const PREG_N2 = [
         { txt: "Todas las baldosas de la plaza miden lo mismo. ¿Por qué las del fondo se ven más pequeñas?",
-          ops: [["Porque están más lejos", null], ["Porque son más pequeñas", "Todas las baldosas miden lo mismo. Fíjate en dónde están."], ["Porque están rotas", "No están rotas: todas son iguales. Fíjate en dónde están."]], bien: "¡Eso es! Las lejanas se ven más pequeñas: sus formas son semejantes." },
+          ops: [["Porque están más lejos", null], ["Porque son más pequeñas", "Todas las baldosas miden lo mismo. Fíjate en dónde están."], ["Porque están rotas", "No están rotas: todas son iguales. Fíjate en dónde están."]], bien: "¡Eso es! Las lejanas se ven más pequeñas y también más aplastadas." },
         { txt: "Los bordes de la plaza real son paralelos. En el cuadro se juntan en el punto de fuga. ¿Cómo son en el dibujo?",
           ops: [["Secantes: se cortan en un punto", null], ["Paralelas: nunca se cortan", "En la plaza real sí son paralelas, pero en el dibujo se juntan. ¿Se cortan o no?"], ["Perpendiculares", "No forman ángulos rectos entre ellas: se juntan poco a poco en un punto."], ["Tangentes", "Tangente es una recta que toca una curva en un solo punto. Aquí son rectas que se cortan."]], bien: "" }
       ];
@@ -1741,7 +1764,7 @@
           return ["Piensa en lo que pasa cuando algo se aleja de ti: ¿cambia de tamaño o solo lo parece?", "Dos rectas son secantes si se cortan en un punto, paralelas si nunca se cortan y perpendiculares si se cortan formando ángulos rectos."];
         },
         contexto: { epoca: "Renacimiento · siglo XV", titulo: "Pintar la profundidad",
-          texto: "<p>En el Renacimiento, los pintores italianos buscaron cómo dibujar en una superficie plana lo que el ojo ve en tres dimensiones. <strong>Leon Battista Alberti</strong> explicó en 1435, en su tratado <em>De pictura</em>, un método: las líneas que en la realidad son paralelas y se alejan, en el cuadro se juntan en un punto, el <strong>punto de fuga</strong>, situado en la <strong>línea del horizonte</strong>, a la altura de los ojos.</p><p>Así, los objetos iguales se dibujan más pequeños cuanto más lejos están, y el cuadro parece tener profundidad.</p><p class=\"reto\"><strong>Tu reto:</strong> encuentra el punto de fuga del cuadro. Después explica por qué las baldosas lejanas parecen más pequeñas y cómo son las líneas que se juntan en el punto de fuga.</p>" },
+          texto: "<p><strong>Damos un salto atrás.</strong> Esta etapa empieza antes de 1492: el Renacimiento nació en Italia en el siglo XV y continuó en la Edad Moderna.</p><p>En el Renacimiento, los pintores italianos buscaron cómo dibujar en una superficie plana lo que el ojo ve en tres dimensiones. <strong>Leon Battista Alberti</strong> explicó en 1435, en su tratado <em>De pictura</em>, un método: las líneas que en la realidad son paralelas y se alejan, en el cuadro se juntan en un punto, el <strong>punto de fuga</strong>, situado en la <strong>línea del horizonte</strong>, a la altura de los ojos.</p><p>Así, los objetos iguales se dibujan más pequeños cuanto más lejos están, y el cuadro parece tener profundidad.</p><p class=\"reto\"><strong>Tu reto:</strong> encuentra el punto de fuga del cuadro. Después explica por qué las baldosas lejanas parecen más pequeñas y cómo son las líneas que se juntan en el punto de fuga.</p>" },
         agarres() { return fase === "fuga" ? [[pf[0] / CW * W - W / 2, CY + H / 2 - pf[1] / CH * H, 0.1]] : []; },
         nota: "En el Renacimiento, los pintores aprendieron a dibujar la profundidad: las rectas que se alejan parecen juntarse en un punto de fuga situado en la línea del horizonte.",
         entrar() {
@@ -2222,8 +2245,13 @@
     const CLAVE_REG = CLAVE.replace(/progreso$/, "registro");
     registro = Array.from({ length: 5 }, () => ({ seg: 0, errores: 0, pistas: 0, fin: null }));
     try { const r = JSON.parse(localStorage.getItem(CLAVE_REG) || "null"); if (Array.isArray(r) && r.length === 5) registro = r.map((x) => Object.assign({ seg: 0, errores: 0, pistas: 0, fin: null }, x)); } catch (e) {}
+    // v3.36 · Cada código tiene su pasaporte. Si el código cambia en la bienvenida, esta página no escribe sobre el pasaporte nuevo: se recarga
+    const codigoActivo = () => { try { return localStorage.getItem("lasManos.pasaporte.alumno") || '""'; } catch (e) { return '""'; } };
+    const DUENO = codigoActivo(), esAjeno = () => codigoActivo() !== DUENO;
+    for (const tipo of ["pageshow", "storage"]) window.addEventListener(tipo, () => { if (esAjeno()) location.reload(); });
     let ultimoGuardado = 0;
     function guardarRegistro(forzar = true) {
+      if (esAjeno()) return;
       const ahora = performance.now(); if (!forzar && ahora - ultimoGuardado < 5000) return; ultimoGuardado = ahora;
       try { localStorage.setItem(CLAVE_REG, JSON.stringify(registro)); } catch (e) {}
     }
@@ -2255,7 +2283,7 @@
     function completar(i, mensaje) {
       const nueva = !hechas[i];
       estado(mensaje, "status-ok", "completa-" + i);
-      if (nueva) { hechas[i] = true; try { localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
+      if (nueva) { hechas[i] = true; try { if (!esAjeno()) localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
       pintarProgreso();
       $("pista").hidden = true; $("btn-pista").classList.remove("llamativa");
       if (nueva) { sonar("fin"); celebrar(i); if (i < 4) $("btn-siguiente").classList.add("llamativa"); }
@@ -2641,7 +2669,7 @@
        <p class="fuente">Lobo Cabrera, M. (1985), «Construcciones y reparaciones navales en Canarias en los siglos XVI y XVII», <em>Anuario de Estudios Atlánticos</em>, 31, 345-375 · Chaín-Navarro, C., Sánchez-Baena, J. J. y Hoces-García, A. (2023), «Técnica, cultura y patrimonio marítimo», <em>Arbor</em>, 199(807), a695, https://doi.org/10.3989/arbor.2023.807009 · Fernández Duro, C. (1892-1893), «La vida en las carabelas de Colón», <em>El Centenario</em>, III, 177-180 (el bonete, p. 177).</p>
        <p class="fuente">Diario del primer viaje, en el resumen de Bartolomé de las Casas (texto en Early Modern Spain, King's College London). Las ediciones no coinciden en qué carabela cambió las velas: unas dicen la Niña y otras la Pinta. Las medidas de la vela de la actividad son inventadas.</p>`,
       `<h3>Dibujar la profundidad</h3><p>En el Renacimiento, artistas italianos como Filippo Brunelleschi y Leon Battista Alberti idearon un método para pintar el espacio como lo ven nuestros ojos: la <strong>perspectiva lineal</strong>.</p>
-       <h3>El punto de fuga</h3><p>Las rectas que se alejan de nosotros parecen juntarse en un punto, el <strong>punto de fuga</strong>, que está en la línea del horizonte, a la altura de los ojos. Las rectas paralelas al cuadro siguen paralelas. Por eso las baldosas iguales se ven más pequeñas cuanto más lejos están: sus formas son <strong>semejantes</strong>.</p>
+       <h3>El punto de fuga</h3><p>Las rectas que se alejan de nosotros parecen juntarse en un punto, el <strong>punto de fuga</strong>, que está en la línea del horizonte, a la altura de los ojos. Las rectas paralelas al cuadro siguen paralelas. Las baldosas iguales se ven más pequeñas cuanto más lejos están, y también cambian de forma: parecen más aplastadas.</p><p>En cambio, una misma figura colocada de frente conserva su forma y solo cambia de tamaño. Esas imágenes sí son <strong>semejantes</strong>. Compara a las personas de la plaza que tienen la misma ropa.</p>
        <h3>Las personas del cuadro</h3><p>Alberti dividía la altura de una persona en tres partes, los <strong>brazos</strong>, y con esa medida trazaba las baldosas. Mira a las cuatro personas de la plaza: todas miden casi lo mismo y pisan el mismo suelo. Por eso sus ojos quedan en la línea del horizonte, estén cerca o lejos; lo que cambia es dónde tienen los pies.</p>
        <figure class="reconstruccion doble"><div><img src="./modelo/florentino-reconstruccion.webp" width="640" height="1637" alt="Hombre de pie con capuchón rojo de cola larga, sobreveste roja con pliegues y cinturón sobre un jubón azul, calzas moradas y zapatos oscuros."><img src="./modelo/florentina-reconstruccion.webp" width="640" height="1637" alt="Mujer de pie con el pelo trenzado y recogido con una cofia ligera, vestido verde de cuerpo ceñido y falda amplia, con cinturón."></div><figcaption><span class="aviso">Reconstrucciones hechas con inteligencia artificial. No son fotografías ni pruebas históricas.</span> Obsérvalas antes de seguir: ¿qué crees que sabemos por los documentos y qué hemos tenido que imaginar?</figcaption></figure>
        <p><strong>Lo sabemos.</strong> Las prendas de moda en Florencia hacia 1450. Él lleva una <strong>giornea</strong>, una sobreveste con pliegues abierta por los lados, encima de un jubón, con calzas y capuchón. Ella lleva una <strong>gamurra</strong>, un vestido de cuerpo ceñido y falda amplia, y el cabello recogido con una cofia ligera. <strong>Lo hemos imaginado.</strong> Los colores, los cinturones, el calzado, los detalles, las caras y los gestos: no son retratos.</p>
@@ -2718,7 +2746,7 @@
       salirDeActividad();
       inicioDlg.hidden = false;
       if (apilar) history.pushState({ p: "inicio" }, "");
-      $("btn-manos").focus({ preventScroll: true });
+      $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
     }
     function entrarEnEtapa() {
       if (actual < 0) irA(primeraEtapa()); else history.pushState({ p: "etapa", i: actual }, "");
@@ -2877,7 +2905,7 @@
 
     pintarProgreso();
     encuadrar();
-    $("btn-manos").focus({ preventScroll: true });
+    $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
   </script>
 </body>
 </html>

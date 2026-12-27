@@ -211,6 +211,11 @@
     .tarjeta .opcion input{accent-color:var(--granate)}
     #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
     #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
+    /* v3.36 · Aviso cuando no hay WebGL */
+    .aviso-3d{background:#fff7e0;color:#2b211a;border:2px solid #7c4a1e;border-radius:8px;padding:10px 12px;margin:10px 0;font-weight:600;line-height:1.4}
+    .aviso-3d.en-escena{position:absolute;z-index:3;left:50%;top:36%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));margin:0;font-size:.95rem;pointer-events:none}
+    #lienzoEfectos[hidden]{display:none}
+    .tarjeta button:disabled{opacity:.55;cursor:not-allowed}
   </style>
 </head>
 <body>
@@ -530,7 +535,25 @@
     // 1. THREE.JS: MOTOR GRÁFICO (calidad alta con degradación automática)
     // =====================================================================
     const CALIDAD_LIGERA = new URLSearchParams(location.search).get("calidad") === "ligera";
-    const renderer = new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" });
+    let SIN_3D = false;
+    // v3.36 · Si el navegador no puede crear el contexto WebGL, un motor sin dibujo mantiene activos los textos, los botones y el progreso
+    function motorSinDibujo() {
+      return { domElement: lienzo3d, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, setPixelRatio() {}, setSize() {}, render() {}, getContext: () => null,
+        setAnimationLoop(paso) { const seguir = (t) => { paso(t); requestAnimationFrame(seguir); }; requestAnimationFrame(seguir); } };
+    }
+    const renderer = (() => {
+      try { return new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" }); }
+      catch (e) { SIN_3D = true; console.warn("Sin WebGL:", e.message); return motorSinDibujo(); }
+    })();
+    if (SIN_3D) {
+      $("lienzoEfectos").hidden = true;   // los anillos señalan piezas que no se ven
+      const aviso = (clase) => { const p = document.createElement("p"); p.className = "aviso-3d " + clase; p.textContent = "Este navegador no puede mostrar la escena en 3D. Puedes leer los textos y usar los botones, pero no verás el dibujo. Para hacer la actividad completa, avisa a tu docente o prueba con otro navegador o equipo."; return p; };
+      $("inicio").querySelector(".botones").before(aviso("en-tarjeta"));
+      if ($("portada")) $("t-portada").after(aviso("en-tarjeta"));
+      escena.appendChild(aviso("en-escena"));
+      $("btn-manos").disabled = true; $("chk-imagen").closest("label").hidden = true; $("btn-tactil").classList.add("principal");
+      lienzo3d.setAttribute("aria-label", "La escena en 3D no se puede mostrar en este navegador.");
+    }
     let ratioMax = CALIDAD_LIGERA ? 1.25 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratioMax));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -552,7 +575,7 @@
     relleno.position.set(-5, 3, 3);
     scene.add(hemi, luz, luz.target, relleno);
     // Entorno para reflejos (metales y vidriados): cielo degradado generado en el propio navegador, sin archivos externos
-    (() => {
+    if (!SIN_3D) (() => {
       const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
       const geo = new THREE.SphereGeometry(10, 48, 24), col = [], c = new THREE.Color();
       const pos = geo.attributes.position;
@@ -2107,8 +2130,13 @@
     const CLAVE_REG = CLAVE.replace(/progreso$/, "registro");
     registro = Array.from({ length: 5 }, () => ({ seg: 0, errores: 0, pistas: 0, fin: null }));
     try { const r = JSON.parse(localStorage.getItem(CLAVE_REG) || "null"); if (Array.isArray(r) && r.length === 5) registro = r.map((x) => Object.assign({ seg: 0, errores: 0, pistas: 0, fin: null }, x)); } catch (e) {}
+    // v3.36 · Cada código tiene su pasaporte. Si el código cambia en la bienvenida, esta página no escribe sobre el pasaporte nuevo: se recarga
+    const codigoActivo = () => { try { return localStorage.getItem("lasManos.pasaporte.alumno") || '""'; } catch (e) { return '""'; } };
+    const DUENO = codigoActivo(), esAjeno = () => codigoActivo() !== DUENO;
+    for (const tipo of ["pageshow", "storage"]) window.addEventListener(tipo, () => { if (esAjeno()) location.reload(); });
     let ultimoGuardado = 0;
     function guardarRegistro(forzar = true) {
+      if (esAjeno()) return;
       const ahora = performance.now(); if (!forzar && ahora - ultimoGuardado < 5000) return; ultimoGuardado = ahora;
       try { localStorage.setItem(CLAVE_REG, JSON.stringify(registro)); } catch (e) {}
     }
@@ -2140,7 +2168,7 @@
     function completar(i, mensaje) {
       const nueva = !hechas[i];
       estado(mensaje, "status-ok", "completa-" + i);
-      if (nueva) { hechas[i] = true; try { localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
+      if (nueva) { hechas[i] = true; try { if (!esAjeno()) localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
       pintarProgreso();
       $("pista").hidden = true; $("btn-pista").classList.remove("llamativa");
       if (nueva) { sonar("fin"); celebrar(i); if (i < 4) $("btn-siguiente").classList.add("llamativa"); }
@@ -2598,7 +2626,7 @@
       salirDeActividad();
       inicioDlg.hidden = false;
       if (apilar) history.pushState({ p: "inicio" }, "");
-      $("btn-manos").focus({ preventScroll: true });
+      $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
     }
     function entrarEnEtapa() {
       if (actual < 0) irA(primeraEtapa()); else history.pushState({ p: "etapa", i: actual }, "");
@@ -2756,7 +2784,7 @@
 
     pintarProgreso();
     encuadrar();
-    $("btn-manos").focus({ preventScroll: true });
+    $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
   </script>
 </body>
 </html>

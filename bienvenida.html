@@ -127,6 +127,7 @@
     }
     #video-mano{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
     .bloque-alumno{width:100%} .nota-alumno{margin-top:4px}
+    #cambio-codigo{margin-top:8px;padding:10px 12px;border:2px solid #f3dcb4;border-radius:9px} #cambio-codigo[hidden]{display:none} #cambio-codigo p{margin:0 0 8px}
     .campo{display:block;font-weight:700;margin:4px 0 4px}
     .campo small{font-weight:400;opacity:.85}
     .tapa input[type=text]{width:100%;font:inherit;font-size:1rem;padding:9px 11px;border-radius:9px;border:2px solid rgba(243,220,180,.55);background:#2a1a12;color:#f8e9cc}
@@ -252,7 +253,8 @@
             <div class="bloque-alumno">
               <label class="campo" for="alumno">Nombre o código <small>(el que te indique tu docente)</small></label>
               <input id="alumno" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="nota-alumno">
-              <p class="fuente nota-alumno" id="nota-alumno">Mejor un código que tu nombre completo. Se guarda solo en este navegador y aparece en el pasaporte que descargues.</p>
+              <p class="fuente nota-alumno" id="nota-alumno">Mejor un código que tu nombre completo. Se guarda solo en este navegador y aparece en el pasaporte que descargues. En un equipo compartido, cada código tiene su propio pasaporte.</p>
+              <div id="cambio-codigo" role="group" aria-labelledby="t-cambio" hidden><p id="t-cambio"></p><div class="botones"></div></div>
             </div>
             <p>Orden recomendado: de la Prehistoria a hoy. Puedes volver a cualquier capítulo cuando quieras.</p>
             <div class="botones">
@@ -273,12 +275,13 @@
         <p id="autoria"><strong>Autoría.</strong> Daniel Becerra Romero, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC). Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez, Departamento de Matemáticas, área de Didáctica de las Matemáticas, Universidad de Las Palmas de Gran Canaria.</p>
         <p><strong>Privacidad.</strong> La cámara solo se enciende si pulsas «Usar mi mano real»: la imagen se procesa en este dispositivo para localizar la mano y nunca se graba ni se envía. El dibujo de tu mano, tu código, tus ideas, tus valoraciones y los datos de cada etapa (tiempo, intentos y pistas) se guardan solo en este navegador. Salen de él únicamente si descargas tu pasaporte para entregarlo.</p>
         <p class="fuente">La mano más antigua fechada en la cueva de El Castillo (Puente Viesgo, Cantabria) tiene al menos 37 300 años: Pike, A. W. G. et al. (2012). U-series dating of Paleolithic art in 11 caves in Spain. <em>Science</em>, 336(6087), 1409-1413. <a href="https://doi.org/10.1126/science.1219957">https://doi.org/10.1126/science.1219957</a>.</p>
-        <p class="fuente">«Empezar de cero» borra en este navegador el pasaporte y el progreso de los cinco capítulos, para que otra persona (o tú misma) pueda repetir la experiencia desde el principio.</p>
+        <p class="fuente">«Empezar de cero» borra el pasaporte que está abierto y su progreso en los cinco capítulos. Los pasaportes de otros códigos se conservan en este navegador; si los hay, aparece el botón «Borrar todos los pasaportes». El código separa los pasaportes, pero no es una contraseña.</p>
       </div>
       <div class="botones">
         <a class="boton" href="index.html#linea">Ver la línea del tiempo</a>
         <a class="boton" href="maquina-del-tiempo.html">Máquina del tiempo · profesorado</a>
         <button type="button" id="btn-borrar" class="peligro">Empezar de cero</button>
+        <button type="button" id="btn-borrar-todos" class="peligro" hidden>Borrar todos los pasaportes</button>
       </div>
     </div>
   </footer>
@@ -805,7 +808,7 @@
       { edad: "Edad Media", fecha: "Del 476 al 1492", titulo: "El compás y la piedra", url: "edad-media.html", etapas: ["Medir con el astrolabio", "Del medio punto al arco apuntado", "Trazar el rosetón", "La lacería de la Alhambra", "El portulano y Canarias"], clave: "lasManos.edadMedia.progreso", color: "#1e3a8a",
         manos: "Medirás el sol con un astrolabio, trazarás arcos y un rosetón, girarás una lacería de la Alhambra y buscarás el rumbo hacia Canarias.",
         pregunta: "Con el compás abierto como el radio, ¿cuántas veces puedes marcarlo sobre su circunferencia?", opciones: ["4 veces", "6 veces", "8 veces"], buena: 1,
-        respuesta: "Exactamente 6 veces: los puntos forman un hexágono regular, la base de muchos rosetones." },
+        respuesta: "6 veces: al unir los seis puntos con segmentos sale un hexágono regular, y cada lado mide lo mismo que el radio." },
       { edad: "Edad Moderna", fecha: "Del 1492 al 1789", titulo: "Nuevos horizontes", url: "edad-moderna.html", etapas: ["Las velas de la carabela", "La perspectiva del Renacimiento", "La ciudadela de Jaca", "La expedición al meridiano", "El ingenio de azúcar"], clave: "lasManos.edadModerna.progreso", color: "#14532d",
         manos: "Cambiarás las velas de una carabela en Gran Canaria, pintarás en perspectiva, trazarás una ciudadela, medirás con triángulos y moverás un ingenio de azúcar.",
         pregunta: "Dos velas miden 8 m de base y 7 m de altura. Una es triangular y la otra, rectangular. ¿Cuál tiene más tela?", opciones: ["Tienen la misma", "La rectangular: el doble", "La triangular"], buena: 1,
@@ -905,17 +908,69 @@
     window.addEventListener("pageshow", (e) => { if (e.persisted) pintarPasaporte(); });
     // ---- Nombre o código para el seguimiento docente ----
     const campoAlumno = $("alumno");
-    campoAlumno.value = leer(K_ALUMNO, "") || "";
-    campoAlumno.addEventListener("input", () => guardar(K_ALUMNO, campoAlumno.value.trim().slice(0, 40)));
-    const alumno = () => campoAlumno.value.trim().slice(0, 40);
+    const alumno = () => leer(K_ALUMNO, "") || "";
+    campoAlumno.value = alumno();
+    // v3.36 · Un pasaporte por código. El que está abierto usa las claves de siempre, que son las que leen los capítulos; los demás
+    // esperan en «lasManos.perfil.<código>». Separa los datos, pero no los protege: quien escriba otro código puede abrir su pasaporte.
+    const PERFIL = "lasManos.perfil.", K_AVISO = "lasManos.aviso", cambio = $("cambio-codigo");
+    const idPerfil = (cod) => PERFIL + encodeURIComponent(cod.toLowerCase());
+    const claves = () => Array.from({ length: localStorage.length }, (_, k) => localStorage.key(k));
+    const clavesAbiertas = () => claves().filter((k) => (k.startsWith("lasManos.") && k !== "lasManos.sonido" && !k.startsWith(PERFIL)) || k.startsWith("misionRoma."));
+    const otrosPerfiles = () => claves().filter((k) => k.startsWith(PERFIL));
+    const hayDatos = () => clavesAbiertas().some((k) => k !== K_ALUMNO && k !== K_VISTOS);
+    const deQuien = (cod) => (cod ? "«" + cod + "»" : "sin código");
+    function recargar(aviso) {
+      try { sessionStorage.setItem(K_AVISO, aviso); } catch (e) {}
+      history.replaceState(history.state, "", "#pasaporte"); location.reload();
+    }
+    function ponerClaves(datos) { clavesAbiertas().forEach((k) => localStorage.removeItem(k)); Object.keys(datos).forEach((k) => localStorage.setItem(k, datos[k])); }
+    // Guarda el pasaporte abierto y abre el del código nuevo. Si no cabe en el navegador, todo queda como estaba
+    function abrirPerfil(nuevo) {
+      const previo = {}, idPrevio = idPerfil(alumno()), id = idPerfil(nuevo), habiaDatos = hayDatos();
+      clavesAbiertas().forEach((k) => (previo[k] = localStorage.getItem(k)));
+      try {
+        const datos = JSON.parse(localStorage.getItem(id) || "{}");
+        datos[K_ALUMNO] = JSON.stringify(nuevo);
+        if (habiaDatos) localStorage.setItem(idPrevio, JSON.stringify(previo));
+        ponerClaves(datos); localStorage.removeItem(id);
+      } catch (e) {
+        if (habiaDatos) localStorage.removeItem(idPrevio);
+        ponerClaves(previo); campoAlumno.value = alumno(); cerrarCambio();
+        avisoTapa("No se ha podido cambiar de pasaporte: puede que no quede espacio en este navegador. El que estaba abierto sigue igual.");
+        return;
+      }
+      recargar("Pasaporte abierto: " + deQuien(nuevo) + ".");
+    }
+    function cerrarCambio() { cambio.hidden = true; }
+    function confirmarCodigo() {
+      const nuevo = campoAlumno.value.trim().slice(0, 40), actual = alumno(); campoAlumno.value = nuevo;
+      cerrarCambio(); avisoTapa("");
+      if (nuevo === actual) return;
+      const guardado = localStorage.getItem(idPerfil(nuevo)) !== null, renombrar = () => { guardar(K_ALUMNO, nuevo); cerrarCambio(); avisoTapa("Código guardado: " + deQuien(nuevo) + "."); };
+      if (nuevo.toLowerCase() === actual.toLowerCase()) return renombrar();
+      if (!hayDatos()) return guardado ? abrirPerfil(nuevo) : renombrar();
+      if (!actual && !guardado) return renombrar();   // lo hecho sin código pasa al primer código que se escribe
+      $("t-cambio").textContent = "Está abierto el pasaporte " + deQuien(actual) + ". " + (guardado ? "También hay uno guardado " + (nuevo ? "con el código " : "") + deQuien(nuevo) + "." : "¿Qué quieres hacer?");
+      const boton = (txt, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.addEventListener("click", fn); return b; };
+      cambio.querySelector(".botones").replaceChildren(
+        boton((guardado ? "Abrir el pasaporte " : "Empezar otro pasaporte ") + deQuien(nuevo), () => abrirPerfil(nuevo)),
+        ...(guardado ? [] : [boton("Es el mismo: solo corregir el código", () => { renombrar(); campoAlumno.focus(); })]),
+        boton("Cancelar", () => { campoAlumno.value = actual; cerrarCambio(); campoAlumno.focus(); }));
+      cambio.hidden = false; cambio.querySelector("button").focus();
+    }
+    campoAlumno.addEventListener("change", () => { try { confirmarCodigo(); } catch (e) { avisoTapa("Este navegador no permite guardar el código."); } });
+    // Si el código cambia en otra pestaña, o se vuelve con «atrás» a una copia antigua de esta página, se recarga
+    const DUENO = alumno();
+    window.addEventListener("storage", (e) => { if (e.key === K_ALUMNO || e.key === null) location.reload(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted && alumno() !== DUENO) location.reload(); });
 
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.35", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.36", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
-          return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean),
+          return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean), respuesta: C.respuesta,
             idea_previa: ideas[i] !== undefined ? C.opciones[ideas[i]] : null, idea_acertada: ideas[i] !== undefined ? ideas[i] === C.buena : null,
             valoracion: { dificultad: v.dif !== undefined ? DIFICULTAD[v.dif] : null, gusto: v.gusto !== undefined ? GUSTO[v.gusto] : null, comentario: v.comentario || "" },
             etapas: C.etapas.map((nombre, k) => ({ nombre, completada: p[k], segundos: r ? Math.round(r[k].seg || 0) : null, intentos_fallidos: r ? r[k].errores || 0 : null, pistas: r ? r[k].pistas || 0 : null, terminada: r ? r[k].fin : null })) };
@@ -931,7 +986,9 @@
       return "pasaporte-" + cod + "-" + new Date().toISOString().slice(0, 10) + "." + ext;
     }
     function avisoTapa(t) { $("aviso-tapa").textContent = t; }
+    try { const a = sessionStorage.getItem(K_AVISO); if (a) { sessionStorage.removeItem(K_AVISO); avisoTapa(a); } } catch (e) {}
     function exigirCodigo() {
+      if (!cambio.hidden) { avisoTapa("Elige antes qué hacer con el código nuevo."); cambio.querySelector("button").focus(); return false; }
       if (alumno()) return true;
       avisoTapa("Escribe primero tu nombre o código, para que tu docente sepa de quién es el pasaporte.");
       campoAlumno.focus(); return false;
@@ -945,7 +1002,8 @@
           '<table><thead><tr><th>Etapa</th><th>Completada</th><th>Tiempo</th><th>Intentos fallidos</th><th>Pistas</th></tr></thead><tbody>' +
           c.etapas.map((e) => '<tr><td>' + esc(e.nombre) + '</td><td>' + (e.completada ? "Sí" : "No") + '</td><td>' + mmss(e.segundos) + '</td><td>' + (e.intentos_fallidos ?? "—") + '</td><td>' + (e.pistas ?? "—") + '</td></tr>').join("") +
           '</tbody><tfoot><tr><th>Total</th><td>' + c.etapas.filter((e) => e.completada).length + ' de 5</td><td>' + (tot("segundos") === "—" ? "—" : mmss(tot("segundos"))) + '</td><td>' + tot("intentos_fallidos") + '</td><td>' + tot("pistas") + '</td></tr></tfoot></table>' +
-          '<p><strong>Idea previa:</strong> ' + (c.idea_previa ? esc(c.idea_previa) + (c.idea_acertada ? " (acertada)" : " (la ha revisado al hacer el capítulo)") : "sin responder") + '</p>' +
+          '<p><strong>Idea previa:</strong> ' + (c.idea_previa ? esc(c.idea_previa) + (!c.completo ? " (pendiente de comprobar: el capítulo no está terminado)" : c.idea_acertada ? " (coincide con lo comprobado)" : " (no coincide con lo comprobado)") : "sin responder") + '</p>' +
+          (c.completo ? '<p><strong>Respuesta comprobada en el capítulo:</strong> ' + esc(c.respuesta) + '</p>' : "") +
           '<p><strong>Valoración:</strong> retos ' + (c.valoracion.dificultad ? esc(c.valoracion.dificultad.toLowerCase()) : "—") + ' · le han gustado: ' + (c.valoracion.gusto ? esc(c.valoracion.gusto.toLowerCase()) : "—") + (c.valoracion.comentario ? '<br><em>«' + esc(c.valoracion.comentario) + '»</em>' : "") + '</p></section>';
       }).join("");
       const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pasaporte del aprendiz · ' + esc(d.alumno) + '</title>' +
@@ -953,7 +1011,7 @@
         'table{border-collapse:collapse;width:100%;font-size:.92rem;background:#fff}th,td{border:1px solid #d8c8a8;padding:5px 8px;text-align:left}thead th,tfoot th{background:#ece1c9}.ok{color:#1d7a46;font-size:.85rem}.nota{font-size:.82rem;opacity:.8}@media print{body{background:#fff}}</style></head><body>' +
         '<p class="nota">Las manos que construyeron la historia · Geometría, patrimonio histórico y realidad aumentada</p><h1>Pasaporte del aprendiz</h1>' +
         '<p><strong>Nombre o código:</strong> ' + esc(d.alumno) + ' · <strong>Descargado:</strong> ' + esc(fecha) + ' · <strong>Sellos:</strong> ' + d.capitulos.filter((c) => c.completo).length + ' de 5</p>' + filas +
-        '<p class="nota">Datos registrados en el navegador del dispositivo. El tiempo solo cuenta mientras la etapa está a la vista y sin terminar; es aproximado. «Intentos fallidos» son respuestas o acciones erróneas detectadas por la actividad. Un guion (—) indica que no hay datos: por ejemplo, etapas hechas antes de que existiera este registro.</p>' +
+        '<p class="nota">El sello indica que se han terminado las cinco etapas de un capítulo; no es una calificación. Datos registrados en el navegador del dispositivo. El tiempo solo cuenta mientras la etapa está a la vista y sin terminar; es aproximado. «Intentos fallidos» son respuestas o acciones erróneas detectadas por la actividad. Un guion (—) indica que no hay datos: por ejemplo, etapas hechas antes de que existiera este registro.</p>' +
         '<script type="application/json" id="datos">' + JSON.stringify(d).replace(/</g, "\\u003c") + '<\/script></body></html>';
       descargar(nombreArchivo("html"), html, "text/html;charset=utf-8");
       avisoTapa("Pasaporte descargado. Entrégaselo a tu docente como te indique (por ejemplo, en el aula virtual).");
@@ -979,19 +1037,31 @@
     $("btn-borrar").addEventListener("click", () => {
       const b = $("btn-borrar");
       if (performance.now() > confirmarHasta) {
-        confirmarHasta = performance.now() + 6000; b.classList.add("confirmar"); b.textContent = "¿Seguro? Pulsa otra vez para borrarlo todo";
+        confirmarHasta = performance.now() + 6000; b.classList.add("confirmar"); b.textContent = "¿Seguro? Pulsa otra vez para borrar este pasaporte";
         setTimeout(() => { if (performance.now() > confirmarHasta) { b.classList.remove("confirmar"); b.textContent = "Empezar de cero"; } }, 6100);
         return;
       }
       confirmarHasta = 0; b.classList.remove("confirmar"); b.textContent = "Empezar de cero";
       try {
-        for (let k = localStorage.length - 1; k >= 0; k--) { const key = localStorage.key(k); if ((key.startsWith("lasManos.") && key !== "lasManos.sonido") || key.startsWith("misionRoma.")) localStorage.removeItem(key); }
+        clavesAbiertas().forEach((k) => localStorage.removeItem(k));
       } catch (e) {}
       for (const o of [ideas, valoraciones]) for (const k of Object.keys(o)) delete o[k];
-      vistos.fill(false); campoAlumno.value = "";
+      vistos.fill(false); campoAlumno.value = ""; cerrarCambio();
       const d = $("mi-marca"); d.style.backgroundImage = ""; d.removeAttribute("role"); d.removeAttribute("aria-label"); d.textContent = "Aquí aparecerá la mano que dejes en la cueva";
       pintarPasaporte(); avisoTapa("");
-      $("contador").textContent += " · Todo borrado: puedes empezar de nuevo";
+      $("contador").textContent += " · Pasaporte borrado: puedes empezar de nuevo";
+    });
+    // ---- Borrar también los pasaportes de los demás códigos (con confirmación) ----
+    const btnTodos = $("btn-borrar-todos"); let todosHasta = 0;
+    btnTodos.hidden = !otrosPerfiles().length;
+    btnTodos.addEventListener("click", () => {
+      if (performance.now() > todosHasta) {
+        todosHasta = performance.now() + 6000; btnTodos.classList.add("confirmar"); btnTodos.textContent = "¿Seguro? Pulsa otra vez: se borrarán también los " + otrosPerfiles().length + " guardados";
+        setTimeout(() => { if (performance.now() > todosHasta) { btnTodos.classList.remove("confirmar"); btnTodos.textContent = "Borrar todos los pasaportes"; } }, 6100);
+        return;
+      }
+      [...clavesAbiertas(), ...otrosPerfiles()].forEach((k) => localStorage.removeItem(k));
+      recargar("Se han borrado todos los pasaportes de este navegador.");
     });
   })();
   </script>

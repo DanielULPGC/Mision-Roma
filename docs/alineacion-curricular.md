@@ -71,7 +71,7 @@ Este documento es público, así que la columna de evidencias describe lo que ha
 | Etapa | CM, tercer ciclo | MAT, tercer ciclo (saberes) | Evidencia observable |
 |---|---|---|---|
 | N1 Las velas de la carabela | III.2.1 (Edad Moderna; Canarias en la ruta atlántica); CE 7.1 | II.2.7 y II.2.8 áreas del triángulo y del rectángulo | Convierte la vela, calcula las dos áreas y explica la relación entre ellas |
-| N2 La perspectiva del Renacimiento | III.2.4 (arte moderno) | III.3.2 semejanza; III.2.2 rectas paralelas | Sitúa el punto de fuga en el horizonte; explica el tamaño aparente |
+| N2 La perspectiva del Renacimiento | III.2.4 (arte moderno) | III.3.2 semejanza; III.2.2 rectas paralelas | Sitúa el punto de fuga en el horizonte; explica el tamaño aparente y distingue las figuras semejantes (personas de frente) de las que no lo son (baldosas) |
 | N3 La ciudadela de Jaca | III.2.4; III.2.5 patrimonio | III.1.3 polígonos regulares; II.2.10 ángulos | Reparte los cinco baluartes por igual; calcula el ángulo interior y clasifica los ángulos |
 | N4 La expedición al meridiano | III.2.1 (ciencia en el siglo XVIII); CE 7.1 | III.3.2 semejanza; I.4.2 escalas; II.2.10 ángulos | Orienta los dos rayos con los ángulos medidos; calcula el ángulo de la cumbre y estima la distancia con la escala |
 | N5 El ingenio de azúcar | III.2.1; III.2.5 patrimonio de Canarias; CE 7.2; CE 5.3 | I.4.1 proporcionalidad; I.2.1 estructura multiplicativa | Calcula los dientes de la rueda pequeña y lo comprueba |
