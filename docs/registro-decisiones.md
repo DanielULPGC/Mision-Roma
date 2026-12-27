@@ -157,3 +157,6 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.36 | El pasaporte muestra la idea previa y la respuesta comprobada, sin decir que se ha revisado | Terminar un capítulo no demuestra un cambio de idea | Mantener «la ha revisado» |
 | 3.37 | Publicar la situación de aprendizaje en una página abierta y sus materiales en PDF | Cualquier docente puede consultarla sin contraseña | Incluirla en el área cifrada |
 | 3.37 | No publicar las soluciones de las láminas ni el dosier de fuentes | Las primeras facilitarían las respuestas; el segundo tiene páginas por cotejar | Publicar todo |
+| 3.38 | Dibujar en 2D las mismas piezas de la escena, con la misma cámara, cuando falla WebGL. Piloto en Roma | Se conservan los gestos, los textos y el progreso, y el dibujo no puede contradecir a la actividad | Esquemas independientes para cada etapa, que habría que mantener aparte; imágenes fijas, que no se pueden manipular |
+| 3.38 | Mantener la cámara desactivada en el dibujo en 2D | El detector de manos también depende de WebGL en muchos equipos y no se ha probado sin él | Ofrecerla sin garantías |
+| 3.38 | Soltar la cuña del corobate en cuanto queda nivelado | El mismo gesto pasaba a la exageración y completaba la etapa sin que se viera el canal | Exigir dos gestos con un aviso |
