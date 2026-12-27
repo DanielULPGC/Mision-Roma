@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.32 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.33 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,12 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+
+## Novedades de la v3.33 (27-12-2026): el calafate, de cerca
+
+- **Una imagen para observar.** «Saber más» de la etapa 1 de la Edad Moderna muestra una reconstrucción realista del calafate, con una pregunta: qué sabemos y qué hemos imaginado. La figura 3D de la escena no cambia.
+- **Rotulada.** La imagen está hecha con inteligencia artificial y así se indica. No es una fotografía ni una prueba histórica.
+- **Límites.** Solo están documentados el oficio, las herramientas y el bonete de la gente de mar. No se ha localizado fuente para los botines con cordones.
 
 ## Novedades de la v3.32 (26-12-2026): últimos detalles de las figuras
 
