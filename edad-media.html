@@ -326,6 +326,7 @@
     </div>
   </section>
 
+  <script src="./lib/cuaderno.js?v=3.40"></script>
   <script type="module">
     import * as THREE from "three";
     import { crearRenderizador, grafico, avisar2D } from "./lib/dibujo2d.js?v=3.39";
@@ -334,6 +335,8 @@
     // 0. UTILIDADES Y DOM
     // =====================================================================
     const $ = (id) => document.getElementById(id);
+    // v3.40 · Franja de fechas y «Explicar por qué», comunes a los cinco capítulos (lib/cuaderno.js)
+    const cuaderno = window.CUADERNO.montar("media", { actual: () => actual, hechas: () => hechas, idea: () => IDEAS[actual] && IDEAS[actual].texto, abrir: (id) => abrirPanel(id), puede: () => !esAjeno() });
     const escena = $("escena"), video = $("video"), lienzo3d = $("lienzo3d"), lienzoManos = $("lienzoManos");
     const ctxM = lienzoManos.getContext("2d");
     const estadoTxt = $("estado"), metricasDiv = $("metricas"), notaDiv = $("nota"), alternativos = $("alternativos");
@@ -1475,7 +1478,7 @@
     function compararIdea(acierto, loQueHaPasado) {
       const d = IDEAS[actual]; if (!d || d.vista) return;
       d.vista = true; $("idea").hidden = false;
-      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo y, al terminar la etapa, escríbelo en «Explicar por qué».";
     }
     function ponerReto(texto, opciones, alResponder) {
       pidiendoIdea = false;
@@ -2103,13 +2106,14 @@
       for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.006, Math.hypot(PASO_U / 2, 0.8), 12), matPuntas); b.position.set((s * PASO_U) / 4, 0.4, 0); b.rotation.z = s * Math.atan2(PASO_U / 2, 0.8); puntas.add(b); }
       { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 24), matPuntas); b.rotation.x = Math.PI / 2; b.position.y = 0.8; puntas.add(b); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.16, 12), matPuntas); c.position.y = 0.92; puntas.add(c); }
       function situarPuntas() {                         // paso 0: sobre la barra de escala
-        puntas.visible = fase !== "rumbo";
+        puntas.visible = fase !== "rumbo" && fase !== "idea";
         if (!pasos) { puntas.position.set(W / 2 - (40 * K5m) / CWp * W - PASO_U / 2, Y0 + (28 * K5m) / CHp * Hm, 0.16); puntas.rotation.z = 0; return; }
         const d = pLanza.clone().sub(pMallorca).normalize(); puntas.position.copy(pMallorca).addScaledVector(d, (pasos - 0.5) * PASO_U); puntas.position.z = 0.16; puntas.rotation.z = Math.atan2(-d.y, -d.x);
       }
       function mostrarRetoM5() {
         if (actual !== 4) return;
-        if (fase === "distancia") ponerReto("¿Cuántos kilómetros hay, más o menos, de Mallorca a Lanzarote?", respM5, responder);
+        if (fase === "idea") pedirIdea("Un barco va a viajar de Mallorca a Lanzarote. ¿Qué camino crees que hará?", ["En línea recta", "Bordeando la costa", "Lejos de la costa"], () => { fase = "rumbo"; mostrarRetoM5(); estado("Primero, busca el rumbo: la regla gira desde Mallorca. Al final verás el viaje del barco.", "status-warn", "m5-comprobar"); });
+        else if (fase === "distancia") ponerReto("¿Cuántos kilómetros hay, más o menos, de Mallorca a Lanzarote?", respM5, responder);
         else ponerReto({ rumbo: "Encuentra el rumbo de Mallorca a Lanzarote: haz pinza sobre el mapa y gira la regla.", medir: "Mide la distancia: haz pinza sobre el mapa para dar pasos de 500 km con el compás de puntas.", hecho: "El rumbo es la línea recta. El barco bordea la costa, cruza el Estrecho y llega a Lanzarote." }[fase], fase === "hecho" ? [["Terminar el capítulo →", null]] : [], () => abrirPanel("panel-final"));
       }
       // v3.22 · Final: el barco hace el viaje por mar. La ruta es orientativa
@@ -2149,7 +2153,7 @@
         ctrl = filaRango("Rumbo (°)", 0, 359, 1, rumbo, (v) => { if (fase === "rumbo") poner(v); }, (v) => v + " grados, hacia el " + viento(v), () => fase === "rumbo");
         filaBotones([["Dar un paso con el compás (500 km)", darPaso]], () => fase === "medir");
       }
-      let rumbo = 120, fase = "rumbo", arrastre = false, hecho = false, ctrl = null;
+      let rumbo = 120, fase = "idea", arrastre = false, hecho = false, ctrl = null;
       const VIENTOS = ["norte", "nornordeste", "nordeste", "estenordeste", "este", "estesudeste", "sudeste", "sudsudeste", "sur", "sudsudoeste", "sudoeste", "oestesudoeste", "oeste", "oestenoroeste", "noroeste", "nornoroeste"];
       const viento = (a) => VIENTOS[Math.round(a / 22.5) % 16];
       function ponerRegla() {
@@ -2175,7 +2179,7 @@
         if (hecho || fase !== "distancia" || !respM5[i]) return;
         const mal = respM5[i][1];
         if (mal) { estado(mal, "status-error", "m5-mal-" + i); return; }
-        hecho = true; fase = "hecho"; mostrarRetoM5();
+        hecho = true; fase = "hecho"; mostrarRetoM5(); compararIdea("Bordeando la costa", "el barco bordea la costa y cruza el Estrecho.");
         completar(4, "¡Bien calculado! " + N_PASOS + " pasos de 500 km son " + N_PASOS * 500 + " km, pero el último se pasa un poco: hay unos " + Math.round(distKm / 100) * 100 + " km. Así estimaban las distancias los marinos con la carta y el compás.");
       }
       function refrescar() {
@@ -2194,7 +2198,8 @@
           etiqueta("Lanzarote", "agua", () => [pLanza.x + 0.2, pLanza.y + 0.24, 0.1]);
           etiqueta("Islas Canarias", "", () => [pLanza.x - 0.45, pLanza.y - 0.32, 0.1]).el.classList.add("abajo");
           mostrarRetoM5(); situarPuntas();
-          if (fase === "rumbo") estado("La regla gira desde Mallorca: tiene que pasar por Lanzarote.", "status-warn", "m5-ini");
+          if (fase === "idea") estado("No hace falta acertar: elige lo que crees que pasará y después lo compruebas.", "status-warn", "m5-idea");
+          else if (fase === "rumbo") estado("La regla gira desde Mallorca: tiene que pasar por Lanzarote.", "status-warn", "m5-ini");
           else if (fase === "medir") estado("Cuenta los pasos desde Mallorca hasta Lanzarote.", "status-warn", "m5-medir-ini");
           poner(rumbo);
         },
@@ -2257,6 +2262,7 @@
       $("btn-siguiente").disabled = !(actual < 4 && hechas[actual]);
       $("btn-siguiente").textContent = actual < 4 ? "Siguiente etapa →" : "Capítulo terminado";
       $("btn-anterior").disabled = actual <= 0;
+      cuaderno.refrescar();
     }
     function completar(i, mensaje) {
       const nueva = !hechas[i];
@@ -2271,7 +2277,7 @@
     function mostrarContexto() {
       if (!etapa || !etapa.contexto) return;
       const c = etapa.contexto;
-      $("epoca-contexto").textContent = c.epoca; $("t-contexto").textContent = c.titulo;
+      cuaderno.contexto(actual); $("epoca-contexto").textContent = c.epoca; $("t-contexto").textContent = c.titulo;
       $("cuerpo-contexto").innerHTML = c.texto;   // contenido estático propio, sin datos externos
       document.querySelectorAll(".panel:not([hidden])").forEach((p) => { if (p.id !== "panel-contexto") p.hidden = true; });
       abrirPanel("panel-contexto");

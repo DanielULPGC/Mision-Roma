@@ -11,7 +11,7 @@
     Portada-experiencia (mano en negativo en la pared de una cueva) y «Pasaporte del aprendiz»,
     que lee el progreso de los cinco capítulos y estampa un sello por cada capítulo completado.
     La cámara es optativa (botón «Usar mi mano real») y no hay peticiones externas. Se guardan solo en este navegador:
-    el dibujo de la mano, el nombre o código, las ideas previas, las valoraciones, los sellos vistos y el registro por etapa.
+    el dibujo de la mano, el nombre o código, las ideas previas, las valoraciones, las explicaciones, los sellos vistos y el registro por etapa.
   -->
   <script type="importmap">
   {
@@ -141,6 +141,8 @@
     .valora legend{font-weight:700;padding:0 4px}
     .valora .opciones{margin:4px 0 8px}
     .valora textarea{width:100%;font:inherit;font-size:.88rem;border-radius:8px;border:1px solid rgba(90,60,30,.4);padding:6px 8px;background:rgba(255,255,255,.7);color:var(--tinta);resize:vertical;min-height:52px}
+    .explica{border-left:4px solid #7c4a1e;background:var(--papel-2);padding:8px 12px;margin:4px 0 0} .explica h4{margin:0 0 4px;font-family:var(--serif);font-size:1.05rem;color:var(--granate)} .explica .dicho{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 6px} .explica button{font-size:.8rem;padding:6px 10px;background:var(--papel);color:var(--tinta);border-color:#8a7350}
+    .explica :is(h4,button):focus-visible{outline:3px solid #0369a1;outline-offset:2px}
     .valora label{font-size:.84rem;font-weight:700;display:block;margin-top:2px}
     .peligro{border-color:#f87171!important;color:#fecaca!important}
     .peligro.confirmar{background:#7f1d1d!important;color:#fff!important}
@@ -273,7 +275,7 @@
     <div class="contenedor">
       <div>
         <p id="autoria"><strong>Autoría.</strong> Daniel Becerra Romero, Departamento de Didácticas Específicas, Facultad de Ciencias de la Educación, Universidad de Las Palmas de Gran Canaria (ULPGC). Alejandro Santana Sánchez y Eduardo Quevedo Gutiérrez, Departamento de Matemáticas, área de Didáctica de las Matemáticas, Universidad de Las Palmas de Gran Canaria.</p>
-        <p><strong>Privacidad.</strong> La cámara solo se enciende si pulsas «Usar mi mano real»: la imagen se procesa en este dispositivo para localizar la mano y nunca se graba ni se envía. El dibujo de tu mano, tu código, tus ideas, tus valoraciones y los datos de cada etapa (tiempo, intentos y pistas) se guardan solo en este navegador. Salen de él únicamente si descargas tu pasaporte para entregarlo.</p>
+        <p><strong>Privacidad.</strong> La cámara solo se enciende si pulsas «Usar mi mano real»: la imagen se procesa en este dispositivo para localizar la mano y nunca se graba ni se envía. El dibujo de tu mano, tu código, tus ideas, tus valoraciones, tus explicaciones y los datos de cada etapa (tiempo, intentos y pistas) se guardan solo en este navegador. Salen de él únicamente si descargas tu pasaporte para entregarlo.</p>
         <p class="fuente">La mano más antigua fechada en la cueva de El Castillo (Puente Viesgo, Cantabria) tiene al menos 37 300 años: Pike, A. W. G. et al. (2012). U-series dating of Paleolithic art in 11 caves in Spain. <em>Science</em>, 336(6087), 1409-1413. <a href="https://doi.org/10.1126/science.1219957">https://doi.org/10.1126/science.1219957</a>.</p>
         <p class="fuente">«Empezar de cero» borra el pasaporte que está abierto y su progreso en los cinco capítulos. Los pasaportes de otros códigos se conservan en este navegador; si los hay, aparece el botón «Borrar todos los pasaportes». El código separa los pasaportes, pero no es una contraseña.</p>
       </div>
@@ -287,6 +289,7 @@
     </div>
   </footer>
 
+  <script src="./lib/cuaderno.js?v=3.40"></script>
   <script>
   (() => {
     "use strict";
@@ -855,6 +858,12 @@
       return '<fieldset class="valora"><legend>Tu valoración de esta edad</legend>' + grupo("vd", "Los retos me han parecido…", DIFICULTAD, "dif") + grupo("vg", "Me han gustado…", GUSTO, "gusto") +
         '<label for="com' + i + '">Comentario (opcional)</label><textarea id="com' + i + '" maxlength="200" data-campo="comentario">' + esc(v.comentario || "") + '</textarea></fieldset>';
     }
+    // v3.40 · Explicaciones escritas en los capítulos («Explicar por qué»): se leen, se pueden borrar y se incluyen en la descarga
+    const CUAD = window.CUADERNO, explicaciones = (i) => CUAD.lista(CUAD.ORDEN[i]);
+    function explicacionesHTML(i) {
+      const l = explicaciones(i).filter((x) => x.texto); if (!l.length) return "";
+      return '<section class="explica" aria-labelledby="ex' + i + '"><h4 id="ex' + i + '" tabindex="-1">Mis explicaciones</h4>' + l.map((x) => '<p class="pregunta">' + esc(x.pregunta) + '</p><p class="dicho">' + esc(x.texto) + '</p><button type="button" data-borrar="' + x.i + '">Borrar<span class="sr-only"> mi explicación de la etapa ' + (x.i + 1) + '</span></button>').join("") + '</section>';
+    }
     function pintarPasaporte() {
       const libro = $("libro");
       libro.querySelectorAll(".pagina").forEach((p) => p.remove());
@@ -866,12 +875,12 @@
         const nuevo = completo && !vistos[i];
         art.innerHTML =
           '<span class="numero" aria-hidden="true">' + (i + 1) + '</span>' +
-          '<p class="edad">' + C.edad + '</p><h3 id="t-cap' + i + '">' + C.titulo + '</h3><p class="fecha">' + C.fecha + '</p>' +
+          '<p class="edad">' + C.edad + '</p><h3 id="t-cap' + i + '" tabindex="-1">' + C.titulo + '</h3><p class="fecha">' + C.fecha + '</p>' +
           '<p>' + C.manos + '</p>' +
           '<div class="etapas" role="img" aria-label="' + n + ' de 5 etapas completadas">' + p.map((h) => '<i class="' + (h ? "hecha" : "") + '"></i>').join("") + '<span aria-hidden="true">&nbsp;' + n + ' de 5 etapas</span></div>' +
           '<div class="sello">' + (completo ? sello(i, nuevo) : '<div class="hueco">Sello pendiente: completa las 5 etapas</div>') + '</div>' +
           (() => { const r = registroDe(C.clave); if (!r || !r.some((x) => x.seg > 0 || x.errores || x.pistas)) return ""; return '<p class="registro">Tiempo: ' + mmss(sumar(r, "seg")) + ' · Intentos fallidos: ' + sumar(r, "errores") + ' · Pistas: ' + sumar(r, "pistas") + '</p>'; })() +
-          '<div class="idea"></div>' +
+          '<div class="idea"></div>' + explicacionesHTML(i) +
           '<div class="acciones"><a class="boton ' + (n < 5 ? "principal" : "") + '" href="' + C.url + '">' + (n === 0 ? "Entrar en el capítulo" : n < 5 ? "Seguir el capítulo" : "Repasar el capítulo") + '<span class="sr-only">: ' + C.titulo + '</span> →</a></div>';
         const idea = art.querySelector(".idea");
         const elegida = ideas[i];
@@ -894,6 +903,10 @@
           const nota = document.createElement("p"); nota.className = "fuente"; nota.style.marginTop = "6px"; nota.textContent = "No hay nota: al terminar el capítulo verás si tenías razón.";
           idea.appendChild(nota);
         }
+        art.querySelectorAll("[data-borrar]").forEach((b) => b.addEventListener("click", () => {
+          if (b.dataset.seguro !== "si") { b.dataset.seguro = "si"; b.textContent = "¿Seguro? Pulsa otra vez para borrarla"; return; }
+          CUAD.guardar(CUAD.ORDEN[i], +b.dataset.borrar, ""); pintarPasaporte(); ($("ex" + i) || $("t-cap" + i)).focus({ preventScroll: true });
+        }));
         libro.appendChild(art);
         if (completo) vistos[i] = true;
       });
@@ -968,13 +981,13 @@
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.39", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.40", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
           return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean), respuesta: C.respuesta,
             idea_previa: ideas[i] !== undefined ? C.opciones[ideas[i]] : null, idea_acertada: ideas[i] !== undefined ? ideas[i] === C.buena : null,
             valoracion: { dificultad: v.dif !== undefined ? DIFICULTAD[v.dif] : null, gusto: v.gusto !== undefined ? GUSTO[v.gusto] : null, comentario: v.comentario || "" },
-            etapas: C.etapas.map((nombre, k) => ({ nombre, completada: p[k], segundos: r ? Math.round(r[k].seg || 0) : null, intentos_fallidos: r ? r[k].errores || 0 : null, pistas: r ? r[k].pistas || 0 : null, terminada: r ? r[k].fin : null })) };
+            etapas: C.etapas.map((nombre, k) => ({ nombre, completada: p[k], segundos: r ? Math.round(r[k].seg || 0) : null, intentos_fallidos: r ? r[k].errores || 0 : null, pistas: r ? r[k].pistas || 0 : null, terminada: r ? r[k].fin : null, explicacion: (explicaciones(i).find((x) => x.i === k) || { texto: "" }).texto, pregunta: (explicaciones(i).find((x) => x.i === k) || { pregunta: null }).pregunta })) };
         })
       };
     }
@@ -1005,6 +1018,7 @@
           '</tbody><tfoot><tr><th>Total</th><td>' + c.etapas.filter((e) => e.completada).length + ' de 5</td><td>' + (tot("segundos") === "—" ? "—" : mmss(tot("segundos"))) + '</td><td>' + tot("intentos_fallidos") + '</td><td>' + tot("pistas") + '</td></tr></tfoot></table>' +
           '<p><strong>Idea previa:</strong> ' + (c.idea_previa ? esc(c.idea_previa) + (!c.completo ? " (pendiente de comprobar: el capítulo no está terminado)" : c.idea_acertada ? " (coincide con lo comprobado)" : " (no coincide con lo comprobado)") : "sin responder") + '</p>' +
           (c.completo ? '<p><strong>Respuesta comprobada en el capítulo:</strong> ' + esc(c.respuesta) + '</p>' : "") +
+          c.etapas.filter((e) => e.explicacion).map((e) => '<p><strong>' + esc(e.nombre) + '. ' + esc(e.pregunta) + '</strong><br>«' + esc(e.explicacion) + '»</p>').join("") +
           '<p><strong>Valoración:</strong> retos ' + (c.valoracion.dificultad ? esc(c.valoracion.dificultad.toLowerCase()) : "—") + ' · le han gustado: ' + (c.valoracion.gusto ? esc(c.valoracion.gusto.toLowerCase()) : "—") + (c.valoracion.comentario ? '<br><em>«' + esc(c.valoracion.comentario) + '»</em>' : "") + '</p></section>';
       }).join("");
       const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pasaporte del aprendiz · ' + esc(d.alumno) + '</title>' +
@@ -1012,7 +1026,7 @@
         'table{border-collapse:collapse;width:100%;font-size:.92rem;background:#fff}th,td{border:1px solid #d8c8a8;padding:5px 8px;text-align:left}thead th,tfoot th{background:#ece1c9}.ok{color:#1d7a46;font-size:.85rem}.nota{font-size:.82rem;opacity:.8}@media print{body{background:#fff}}</style></head><body>' +
         '<p class="nota">Las manos que construyeron la historia · Geometría, patrimonio histórico y realidad aumentada</p><h1>Pasaporte del aprendiz</h1>' +
         '<p><strong>Nombre o código:</strong> ' + esc(d.alumno) + ' · <strong>Descargado:</strong> ' + esc(fecha) + ' · <strong>Sellos:</strong> ' + d.capitulos.filter((c) => c.completo).length + ' de 5</p>' + filas +
-        '<p class="nota">El sello indica que se han terminado las cinco etapas de un capítulo; no es una calificación. Datos registrados en el navegador del dispositivo. El tiempo solo cuenta mientras la etapa está a la vista y sin terminar; es aproximado. «Intentos fallidos» son respuestas o acciones erróneas detectadas por la actividad. Un guion (—) indica que no hay datos: por ejemplo, etapas hechas antes de que existiera este registro.</p>' +
+        '<p class="nota">El sello indica que se han terminado las cinco etapas de un capítulo; no es una calificación. Datos registrados en el navegador del dispositivo. El tiempo solo cuenta mientras la etapa está a la vista y sin terminar; es aproximado. «Intentos fallidos» son respuestas o acciones erróneas detectadas por la actividad. Un guion (—) indica que no hay datos: por ejemplo, etapas hechas antes de que existiera este registro. Las explicaciones son opcionales: aparecen tal como se escribieron, sin corregir.</p>' +
         '<script type="application/json" id="datos">' + JSON.stringify(d).replace(/</g, "\\u003c") + '<\/script></body></html>';
       descargar(nombreArchivo("html"), html, "text/html;charset=utf-8");
       avisoTapa("Pasaporte descargado. Entrégaselo a tu docente como te indique (por ejemplo, en el aula virtual).");
@@ -1021,8 +1035,8 @@
       if (!exigirCodigo()) return;
       const d = datosPasaporte(), // Un texto que empieza por = + - @ se marca con un apóstrofo para que la hoja de cálculo no lo ejecute como fórmula
         q = (t) => { const v = String(t ?? ""); return '"' + (/^\s*[=+\-@]/.test(v) ? "'" : "") + v.replace(/"/g, '""') + '"'; };
-      const lineas = [["alumno", "edad", "capitulo", "etapa", "completada", "segundos", "intentos_fallidos", "pistas", "terminada", "idea_previa", "idea_acertada", "dificultad", "gusto", "comentario"].join(";")];
-      d.capitulos.forEach((c) => c.etapas.forEach((e) => lineas.push([d.alumno, c.edad, c.titulo, e.nombre, e.completada ? "si" : "no", e.segundos ?? "", e.intentos_fallidos ?? "", e.pistas ?? "", e.terminada || "", c.idea_previa || "", c.idea_acertada === null ? "" : c.idea_acertada ? "si" : "no", c.valoracion.dificultad || "", c.valoracion.gusto || "", c.valoracion.comentario].map(q).join(";"))));
+      const lineas = [["alumno", "edad", "capitulo", "etapa", "completada", "segundos", "intentos_fallidos", "pistas", "terminada", "idea_previa", "idea_acertada", "dificultad", "gusto", "comentario", "explicacion"].join(";")];
+      d.capitulos.forEach((c) => c.etapas.forEach((e) => lineas.push([d.alumno, c.edad, c.titulo, e.nombre, e.completada ? "si" : "no", e.segundos ?? "", e.intentos_fallidos ?? "", e.pistas ?? "", e.terminada || "", c.idea_previa || "", c.idea_acertada === null ? "" : c.idea_acertada ? "si" : "no", c.valoracion.dificultad || "", c.valoracion.gusto || "", c.valoracion.comentario, e.explicacion.replace(/\s+/g, " ")].map(q).join(";"))));
       descargar(nombreArchivo("csv"), "\ufeff" + lineas.join("\r\n"), "text/csv;charset=utf-8");
       avisoTapa("Datos descargados en formato CSV (se abren con una hoja de cálculo).");
     });

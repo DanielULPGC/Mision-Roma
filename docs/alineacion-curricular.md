@@ -95,7 +95,7 @@ Toda la colección se apoya también en el saber MAT III.1.4, que cita expresame
 Desde la v3.10, el recurso guarda en el navegador, sin enviarlos, las etapas completas y el tiempo, los intentos fallidos y las pistas de cada una; el alumnado puede entregarlos al descargar su pasaporte (HTML o CSV). Son indicios del proceso, no una calificación: el tiempo es aproximado y un intento fallido puede deberse a la pinza. Por eso la evaluación se apoya en la observación y en productos del aula:
 
 1. **Lista de control por etapa.** Usa la columna «Evidencia observable», marcando «logrado», «con ayuda» o «no logrado».
-2. **Explicación oral, escrita o con un dibujo** de cada etapa (fase «¿Por qué?»), valorada desde la v3.23 con una rúbrica cualitativa: Insuficiente, Suficiente / Bien, Notable y Sobresaliente. Está en el área del profesorado. Cada fila concreta un criterio de evaluación:
+2. **Explicación oral, escrita o con un dibujo** de cada etapa (fase «¿Por qué?»; en ocho etapas, desde la v3.40, puede escribirse en el propio recurso y entregarse con el pasaporte), valorada desde la v3.23 con una rúbrica cualitativa: Insuficiente, Suficiente / Bien, Notable y Sobresaliente. Está en el área del profesorado. Cada fila concreta un criterio de evaluación:
    - resuelve y comprueba (MAT 2.1 y 2.3);
    - explica con lenguaje matemático (MAT 6.2);
    - sitúa la técnica en su época (CM 7.1);

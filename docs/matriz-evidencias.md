@@ -162,3 +162,14 @@ Protocolo ARQ-3D-01, fase 1, adoptada de forma parcial. Para cada elemento recon
 | Censo anual (v3.27) | Decenal hasta el de 2021; desde entonces, anual | INE, *Censo anual de población. Metodología*, https://www.ine.es/metodologia/t20/meto_censo_poblacion_anual.pdf | Documentado |
 | Gorona del Viento | 2014; bombeo y turbinado entre dos depósitos | Endesa; Energías Renovables (2016) | Documentado |
 | Predicciones (v3.25) | Predecir, observar y explicar | White y Gunstone (1992), *Probing Understanding*, Falmer Press; Brod (2021), *Psychonomic Bulletin & Review*, 28(6), 1839-1847, https://doi.org/10.3758/s13423-021-01904-1; Breitwieser y Brod (2021), *Child Development*, 92(1), 258-272, https://doi.org/10.1111/cdev.13393 | Fundamento didáctico; efecto de este recurso sin evaluar |
+
+## Franja de fechas de los capítulos (v3.40)
+
+La franja repite fechas ya recogidas en esta matriz o en el contexto de cada etapa. No añade ninguna nueva.
+
+| Elemento | Afirmación | Procedencia | Certeza |
+|---|---|---|---|
+| Fechas de yacimientos, obras, leyes, censos y expediciones | Las de cada capítulo | Filas correspondientes de esta matriz | La de cada fila |
+| Acueductos, siglos I y II d. C.; arcos, siglos XI-XV; rosetones y Alhambra nazarí, siglos XIII-XV; ingenios, siglo XVI | Horquillas generales | Contexto de cada etapa | Aproximado: indican el periodo, no la fecha de una obra |
+| Reparto del agua en Canarias, desde finales del siglo XV | Heredades surgidas tras la conquista | Nuez Yánez y Carnero Lorenzo (2003); Alemán Ruiz et al. (2017) | Aproximado: las fuentes documentan las heredades; no se ha localizado la fecha de la primera cantonera |
+| Límites entre edades | 476, 1492 y 1789 | Convención escolar | Convencional: por eso la perspectiva de Alberti (1435) aparece al final de la Edad Media |

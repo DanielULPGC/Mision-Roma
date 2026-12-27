@@ -325,6 +325,7 @@
     </div>
   </section>
 
+  <script src="./lib/cuaderno.js?v=3.40"></script>
   <script type="module">
     import * as THREE from "three";
     import { crearRenderizador, grafico, avisar2D } from "./lib/dibujo2d.js?v=3.39";
@@ -333,6 +334,8 @@
     // 0. UTILIDADES Y DOM
     // =====================================================================
     const $ = (id) => document.getElementById(id);
+    // v3.40 · Franja de fechas y «Explicar por qué», comunes a los cinco capítulos (lib/cuaderno.js)
+    const cuaderno = window.CUADERNO.montar("contemporanea", { actual: () => actual, hechas: () => hechas, idea: () => IDEAS[actual] && IDEAS[actual].texto, abrir: (id) => abrirPanel(id), puede: () => !esAjeno() });
     const escena = $("escena"), video = $("video"), lienzo3d = $("lienzo3d"), lienzoManos = $("lienzoManos");
     const ctxM = lienzoManos.getContext("2d");
     const estadoTxt = $("estado"), metricasDiv = $("metricas"), notaDiv = $("nota"), alternativos = $("alternativos");
@@ -1509,7 +1512,7 @@
     function compararIdea(acierto, loQueHaPasado) {
       const d = IDEAS[actual]; if (!d || d.vista) return;
       d.vista = true; $("idea").hidden = false;
-      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo.";
+      $("idea").textContent = "Tu idea: «" + d.texto + "». " + (d.texto === acierto ? "Se ha cumplido: " : "Ha pasado otra cosa: ") + loQueHaPasado + " ¿Por qué? Coméntalo con tu grupo y, al terminar la etapa, escríbelo en «Explicar por qué».";
     }
     function ponerReto(texto, opciones, alResponder) {
       pidiendoIdea = false;
@@ -1540,7 +1543,7 @@
       g.rotation.x = 0.55;                                // la mesa se inclina hacia quien mira, para ver las reglas
       const matVara = new THREE.MeshStandardMaterial({ color: 0xa8743c, roughness: 0.6, bumpMap: TX.textura("madera").bump, bumpScale: 1, userData: { veta: true } }), matMetro = new THREE.MeshStandardMaterial({ color: 0xf4d35e, roughness: 0.5 });
       const reglas = new THREE.Group(); g.add(reglas);
-      let fase = "vara", n = 0, hecho = false;
+      let fase = "idea", n = 0, hecho = false;
       const OPC = barajar([["2,51 m", 2.51], ["3 m", 3], ["0,84 m", 0.84]]);
       // v3.20 · Vendedora de telas con su vara, a la misma escala que la mesa (1 unidad = 0,6 m). La mesa está inclinada; la figura, no
       const depie = new THREE.Group(); depie.rotation.x = -g.rotation.x; g.add(depie);
@@ -1561,7 +1564,8 @@
       }
       function mostrarReto() {
         if (actual !== 0) return; cartel.visible = hecho;
-        if (fase === "pregunta") ponerReto("La tela mide 3 varas y cada vara, 0,835905 m. ¿Cuántos metros mide la tela?", OPC.map((o) => [o[0], o[1] === 2.51 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        if (fase === "idea") pedirIdea("Vas a medir la tela dos veces: con varas y con metros. ¿De qué medida cabrán más?", ["Más varas", "Más metros", "Igual de las dos"], () => { fase = "vara"; mostrarReto(); estado("Empieza por las varas y compruébalo.", "status-warn", "c1-comprobar"); });
+        else if (fase === "pregunta") ponerReto("La tela mide 3 varas y cada vara, 0,835905 m. ¿Cuántos metros mide la tela?", OPC.map((o) => [o[0], o[1] === 2.51 ? null : "mal"]), (i) => responder(OPC[i][1]));
         else ponerReto({ vara: "Mide la tela con varas de madera: haz pinza sobre la tela para ponerlas una detrás de otra.", metro: "Ahora mide la misma tela con el metro: haz pinza sobre la tela.", hecho: "Hoy, un metro mide lo mismo en Canarias, en Madrid y en París: ya no hay confusiones al comprar." }[fase], []);
       }
       function regla(desde, largo, mat, z) {
@@ -1588,12 +1592,12 @@
       }
       function responder(v) {
         if (fase !== "pregunta" || hecho) return;
-        if (v === 2.51) { hecho = true; fase = "hecho"; mostrarReto(); completar(0, "¡Correcto! 3 × 0,835905 m = 2,507715 m, unos 2,51 m: los 2 metros enteros y 51 centímetros más. Desde 1849, la ley implantó en España el metro, igual en todas partes."); }
+        if (v === 2.51) { hecho = true; fase = "hecho"; mostrarReto(); compararIdea("Más varas", "han cabido 3 varas, pero solo 2 metros y un trozo."); completar(0, "¡Correcto! 3 × 0,835905 m = 2,507715 m, unos 2,51 m: los 2 metros enteros y 51 centímetros más. Desde 1849, la ley implantó en España el metro, igual en todas partes."); }
         else estado(v === 3 ? "Una vara mide menos que un metro, así que 3 varas miden menos de 3 m." : "0,84 m es una sola vara. Multiplica por 3.", "status-warn", "c1-mal-" + v);
       }
       function refrescar() {
         if (actual !== 0) return;
-        metricas(["Vara de Burgos: 0,835905 m", "Varas colocadas: " + (fase === "vara" ? n : 3), "Metros colocados: " + (fase === "vara" ? 0 : n), "1 m = 100 cm"]);
+        metricas(["Vara de Burgos: 0,835905 m", "Varas colocadas: " + (fase === "vara" || fase === "idea" ? n : 3), "Metros colocados: " + (fase === "vara" || fase === "idea" ? 0 : n), "1 m = 100 cm"]);
       }
       return {
         contexto: { epoca: "Siglo XIX · ley de 1849", titulo: "Una medida igual para todos",
@@ -1604,7 +1608,8 @@
         nota: "Antes del metro, cada lugar tenía sus medidas: la vara castellana de Burgos medía 0,835905 m, pero en otras provincias había varas distintas.",
         entrar() {
           etiqueta("tela", "", () => [0, 0.5, 1.06]);
-          if (fase === "vara") estado("Vas a vender esta pieza de tela. ¿Cuánto mide?", "status-warn", "c1-ini");
+          if (fase === "idea") estado("No hace falta acertar: elige lo que crees que pasará y después lo compruebas.", "status-warn", "c1-idea");
+          else if (fase === "vara") estado("Vas a vender esta pieza de tela. ¿Cuánto mide?", "status-warn", "c1-ini");
           vendedora.cargar(); mostrarReto();
           refrescar();
         },
@@ -1764,7 +1769,7 @@
       const aguja = new THREE.Group(); aguja.position.set(XD, YD, 0.37);
       const pAguja = caja(0.03, 0.22, 0.01, new THREE.MeshBasicMaterial({ color: 0x9b2d20 })); pAguja.position.y = 0.1; aguja.add(pAguja);
       g.add(poste, esfera, caraDial, aguja);
-      let n = 1, T = 20, ang = 0, fase = "ajustar", hecho = false, ctrlN = null, ctrlT = null, ultimo = 0, arrastre = null;
+      let n = 1, T = 20, ang = 0, fase = "idea", hecho = false, ctrlN = null, ctrlT = null, ultimo = 0, arrastre = null;
       const OPC = barajar([["60°", 60], ["90°", 90], ["120°", 120]]);
       // v3.20 · Manivela de la relojería y mano del torrero que le da cuerda
       const manivela = new THREE.Group(); manivela.position.set(XD + 0.52, YD, 0.34); g.add(manivela);
@@ -1773,7 +1778,8 @@
       function situarManivela() { const a = -(T / 30) * Math.PI * 2; manivela.rotation.z = a; manoT.situar(XD + 0.52 - Math.sin(a) * 0.24, YD + Math.cos(a) * 0.24, 0.44); }
       function mostrarReto() {
         if (actual !== 2) return;
-        if (fase === "pregunta") ponerReto("Los 3 haces están repartidos por igual. ¿Qué ángulo hay entre dos seguidos?", OPC.map((o) => [o[0], o[1] === 120 ? null : "mal"]), (i) => responder(OPC[i][1]));
+        if (fase === "idea") pedirIdea("Este faro lanza 1 haz de luz y da una vuelta en 20 s. Si le pones más haces, ¿cómo verá el barco los destellos?", ["Más seguidos", "Igual", "Más separados"], () => { fase = "ajustar"; mostrarReto(); estado("Pon más haces y compruébalo.", "status-warn", "c3-comprobar"); });
+        else if (fase === "pregunta") ponerReto("Los 3 haces están repartidos por igual. ¿Qué ángulo hay entre dos seguidos?", OPC.map((o) => [o[0], o[1] === 120 ? null : "mal"]), (i) => responder(OPC[i][1]));
         else ponerReto(fase === "ajustar" ? "Ajusta el faro: 3 haces y un destello cada 5 segundos. Haz pinza sobre la linterna o sobre la esfera." : "Es de noche: el barco ve un destello cada 5 segundos, reconoce el faro y sabe dónde está la costa.", []);
       }
       function haces() {
@@ -1782,7 +1788,8 @@
       }
       function poner(nn, tt) {
         // v3.27 · Conseguido el ajuste, los haces no cambian: la pregunta habla de 3 haces
-        if (fase !== "ajustar") { refrescar(); return; }
+        if (fase !== "ajustar" && fase !== "idea") { refrescar(); return; }
+        const masHaces = fase === "ajustar" && Math.round(nn) > n;
         n = clamp(Math.round(nn), 1, 6); T = clamp(Math.round(tt / 5) * 5, 5, 30); haces();
         situarManivela(); aguja.rotation.z = -(T / 30) * Math.PI * 2;     // la esfera va de 0 a 30 s; cada marca son 5 s
         ctrlN && ctrlN.poner(n); ctrlT && ctrlT.poner(T);
@@ -1791,6 +1798,7 @@
           if (n === 3 && T / n === 5) { fase = "pregunta"; arrastre = null; mostrarReto(); estado("¡El barco ve un destello cada 5 segundos! " + T + " s : 3 haces = 5 s.", "status-ok", "c3-preg"); }
           else if (T / n === 5) estado("Un destello cada 5 s, ¡bien calculado! Pero este faro tiene que tener 3 haces.", "status-warn", "c3-5s-" + n);
           else estado("Ahora el barco ve un destello cada " + T + " : " + n + " = " + fmt(T / n, 1) + " s.", "status-warn", "c3-" + n + "-" + T);
+          if (masHaces) compararIdea("Más seguidos", "con más haces, el barco ve los destellos más seguidos.");
         }
         refrescar();
       }
@@ -1816,6 +1824,7 @@
           etiqueta("barco", "", () => [barco.position.x, 1.05, 0.6]);
           etiqueta("segundos por vuelta", "geo", () => [XD, YD - 0.45, 0.4]).el.classList.add("abajo");
           manoT.cargar(); mostrarReto();
+          if (fase === "idea") estado("No hace falta acertar: elige lo que crees que pasará y después lo compruebas.", "status-warn", "c3-idea");
           poner(n, T);
         },
         alternativos() {
@@ -2150,6 +2159,7 @@
       $("btn-siguiente").disabled = !(actual < 4 && hechas[actual]);
       $("btn-siguiente").textContent = actual < 4 ? "Siguiente etapa →" : "Capítulo terminado";
       $("btn-anterior").disabled = actual <= 0;
+      cuaderno.refrescar();
     }
     function completar(i, mensaje) {
       const nueva = !hechas[i];
@@ -2164,7 +2174,7 @@
     function mostrarContexto() {
       if (!etapa || !etapa.contexto) return;
       const c = etapa.contexto;
-      $("epoca-contexto").textContent = c.epoca; $("t-contexto").textContent = c.titulo;
+      cuaderno.contexto(actual); $("epoca-contexto").textContent = c.epoca; $("t-contexto").textContent = c.titulo;
       $("cuerpo-contexto").innerHTML = c.texto;   // contenido estático propio, sin datos externos
       document.querySelectorAll(".panel:not([hidden])").forEach((p) => { if (p.id !== "panel-contexto") p.hidden = true; });
       abrirPanel("panel-contexto");
