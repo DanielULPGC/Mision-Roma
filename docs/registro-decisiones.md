@@ -150,3 +150,4 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.34 | Llevar otras diez reconstrucciones a «Saber más», con el mismo rótulo y la misma pregunta que el calafate | Un formato común ayuda a separar evidencia e interpretación | Incluir solo el calafate |
 | 3.34 | Acortar la vara de la vendedora y quitarle las marcas pequeñas | La imagen recibida mostraba una vara de casi dos metros, incompatible con los 0,836 m de la actividad | Dejarla como estaba |
 | 3.34 | Alargar la vara del medidor hasta diez partes iguales | La imagen recibida mostraba catorce partes y una vara de unos dos metros; en la actividad mide diez pies, 2,96 m | Dejarla como estaba |
+| 3.35 | Rehacer las cañas del trabajador del ingenio en la imagen de «Saber más» | Parecían bambú: nudos finos, entrenudos largos y rectos y ninguna hoja | Dejarlas como estaban |
