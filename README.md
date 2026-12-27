@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.37 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.38 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -44,6 +44,14 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
 - **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» borra el pasaporte abierto junto con su progreso en los capítulos.
+
+## Novedades de la v3.38 (27-12-2026): Roma en 2D cuando falla el 3D
+
+- **Las cinco etapas de Roma, sin WebGL.** Si el navegador no puede mostrar el 3D, la escena se dibuja en 2D con las mismas piezas, personas y paisaje. Las piezas se mueven con el dedo, el ratón o los controles, y los retos no cambian.
+- **Si el 3D falla a mitad de la actividad**, a los tres segundos aparece el dibujo en 2D y se conserva lo hecho.
+- **Para verlo en cualquier equipo**, añade `?dibujo=2d` a la dirección: `index.html?dibujo=2d#roma`.
+- **Corobate.** El dibujo en 2D añade una lupa para ver si la plomada cae sobre la marca. Además se corrige un fallo que también afectaba al 3D: al nivelarlo arrastrando, el mismo gesto quitaba la exageración y terminaba la etapa sin dar tiempo a ver el canal.
+- **Límites.** Es un piloto: los otros cuatro capítulos siguen sin dibujo cuando falla el 3D. En 2D no se usa la cámara. Falta probarlo en los equipos del aula.
 
 ## Novedades de la v3.37 (27-12-2026): situación de aprendizaje
 
