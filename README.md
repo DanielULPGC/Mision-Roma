@@ -1,4 +1,4 @@
-# Las manos que construyeron la historia · v3.35 (edición para GitHub Pages)
+# Las manos que construyeron la historia · v3.36 (edición para GitHub Pages)
 
 Proyecto «Las manos que construyeron la historia». Geometría, patrimonio histórico y realidad aumentada en Educación Primaria (5.º y 6.º).
 
@@ -43,7 +43,15 @@ Los botones «← Línea del tiempo» de los capítulos llevan a la línea del t
 - **El pasaporte.** Tiene una tapa con la mano que se ha dejado en la cueva y una página por capítulo, en orden cronológico. Cada página muestra qué se hará con las manos, cuántas etapas están hechas (lee el progreso que guarda cada capítulo) y un enlace para entrar o seguir.
 - **Ideas previas.** Antes de entrar, cada página plantea una pregunta sencilla con tres opciones, sin nota. Al completar el capítulo, se estampa el sello y aparece «Antes pensabas…» junto con la respuesta comprobada. Sirve para iniciar la sesión en el aula activando conocimientos previos.
 - **Sellos.** Son dibujos originales (pintadera, arcos, rosetón, carabela y faro). La primera vez que se ve un sello nuevo, se estampa con una animación, que no aparece si el sistema pide reducir el movimiento.
-- **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» los borra junto con el progreso de los capítulos.
+- **Privacidad.** Los datos se guardan solo en el navegador (detalle en el apartado «Privacidad»). El botón «Empezar de cero» borra el pasaporte abierto junto con su progreso en los capítulos.
+
+## Novedades de la v3.36 (27-12-2026): rigor, aviso sin 3D y un pasaporte por código
+
+- **Textos científicos.** Se corrigen el rosetón, las baldosas en perspectiva, las soluciones romanas para cruzar un valle, el reparto del agua y la fecha de las manos paleolíticas. Las respuestas de los retos no cambian.
+- **Saltos en el tiempo.** Se avisa en la perspectiva y en el agua en Canarias, y el encabezado de la pintadera indica su periodo.
+- **Sin WebGL.** Si el navegador no puede mostrar el 3D, el capítulo lo avisa y mantiene activos los textos y los botones. La escena no se dibuja: algunas etapas no se entienden sin ella. Falta una versión 2D.
+- **Un pasaporte por código.** Al escribir otro código se puede empezar o abrir otro pasaporte, o corregir el código. Lo guardado hasta ahora se conserva.
+- **Idea previa.** El pasaporte descargado ya no dice que una idea se ha revisado: la da por pendiente si el capítulo no está terminado y, si lo está, muestra la respuesta comprobada.
 
 ## Novedades de la v3.35 (27-12-2026): caña de azúcar, no bambú
 
@@ -277,7 +285,7 @@ Revisión de las 25 etapas en cuatro tamaños de pantalla, con teclado y con una
 - **Registro por etapa** en los cinco capítulos: tiempo de trabajo (solo cuenta con la etapa a la vista y sin terminar), intentos fallidos y pistas usadas.
 - **Valoración por edad:** al completar cada capítulo, el alumnado indica si los retos le han parecido fáciles, justos o difíciles, cuánto le han gustado y, si quiere, un comentario.
 - **Descargas:** «Descargar mi pasaporte» genera un archivo HTML imprimible (con los datos también en formato JSON dentro del archivo); «Descargar los datos (CSV)» genera una tabla para hoja de cálculo. El alumnado los entrega por la vía que indique el docente. No hay servidor: nada se envía automáticamente.
-- **Empezar de cero** (con doble pulsación de confirmación) borra el pasaporte y el progreso de los cinco capítulos en ese navegador, para repetir la experiencia o dejar la tableta lista para otra persona.
+- **Empezar de cero** (con doble pulsación de confirmación) borra el pasaporte abierto y su progreso en los cinco capítulos en ese navegador, para repetir la experiencia o dejar la tableta lista para otra persona.
 
 **Contexto histórico de cada reto (Prehistoria).** Al entrar por primera vez en cada etapa se abre un panel «Contexto» con la época, la situación histórica y el reto, y puede volver a abrirse con el botón «Contexto». El motor lo admite en los cinco capítulos; de momento solo lo tienen las etapas de la Prehistoria.
 
@@ -419,7 +427,7 @@ Cambios en la etapa 5 de la Edad Contemporánea («Hierro, luz y viento»), tras
 | Etapa | Qué hace el alumnado con las manos | Contenidos |
 |---|---|---|
 | 1. Las velas de la carabela (Gran Canaria, 1492) | Arrastra la esquina de la vela latina (triangular) hasta convertirla en redonda (rectangular). | Área del triángulo y del rectángulo; escala de Colón en Canarias. |
-| 2. La perspectiva del Renacimiento | Mueve el punto de fuga hasta donde convergen los bordes de la plaza. | Horizonte, punto de fuga, rectas paralelas y semejanza (Alberti, 1435). |
+| 2. La perspectiva del Renacimiento | Mueve el punto de fuga hasta donde convergen los bordes de la plaza. | Horizonte, punto de fuga, rectas paralelas y tamaño aparente (Alberti, 1435). |
 | 3. La ciudadela de Jaca (1592) | Coloca cinco baluartes girando la mano alrededor del centro. | Pentágono regular: 360° : 5 = 72°; ángulo interior de 108°. |
 | 4. La expedición al meridiano (1735-1744) | Orienta dos rayos con los ángulos medidos hasta que se cortan en la cumbre. | Triangulación, ángulos de un triángulo y escala (Jorge Juan y Antonio de Ulloa). |
 | 5. Canarias: el ingenio de azúcar (s. XVI) | Abre la compuerta de la acequia y cambia la rueda dentada del molino. | Proporcionalidad inversa: 40 : 10 = 4 vueltas. |
@@ -569,7 +577,7 @@ El indicador **«Cámara: …»**, bajo el panel superior, muestra en todo momen
 - Por defecto solo se ven unas manos dibujadas, no la imagen del alumnado.
 - La cámara se apaga al salir, al ocultar la página y si falla el arranque.
 - En el navegador se guardan las etapas hechas, el tiempo, los intentos fallidos y las pistas de cada etapa y, en el pasaporte, el nombre o código, las ideas previas, las valoraciones, los comentarios y el dibujo de la mano. Nada se envía: solo sale del dispositivo si alguien descarga el pasaporte o el CSV. Con un nombre o un comentario identificable son datos personales de menores; por eso se recomienda un código.
-- En dispositivos compartidos, pulsa «Empezar de cero» al terminar: el siguiente alumno o alumna vería los datos anteriores.
+- En dispositivos compartidos, cada código tiene su propio pasaporte (v3.36). El código no es una contraseña: quien lo escriba puede abrirlo. Al acabar la actividad, pulsa «Borrar todos los pasaportes».
 
 Su uso con menores debe valorarse con el delegado o la delegada de protección de datos del centro.
 

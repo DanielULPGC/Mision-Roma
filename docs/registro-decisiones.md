@@ -151,3 +151,7 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.34 | Acortar la vara de la vendedora y quitarle las marcas pequeñas | La imagen recibida mostraba una vara de casi dos metros, incompatible con los 0,836 m de la actividad | Dejarla como estaba |
 | 3.34 | Alargar la vara del medidor hasta diez partes iguales | La imagen recibida mostraba catorce partes y una vara de unos dos metros; en la actividad mide diez pies, 2,96 m | Dejarla como estaba |
 | 3.35 | Rehacer las cañas del trabajador del ingenio en la imagen de «Saber más» | Parecían bambú: nudos finos, entrenudos largos y rectos y ninguna hoja | Dejarlas como estaban |
+| 3.36 | Mantener activo el capítulo sin WebGL, con un motor sin dibujo y un aviso | Un fallo del motor 3D detenía todos los botones sin explicación | Una página de error; dibujar ya las 25 etapas en 2D, que es un trabajo mayor y queda pendiente |
+| 3.36 | Un pasaporte por código, con el abierto en las claves de siempre | Los capítulos siguen leyendo las mismas claves y no se pierde lo guardado | Añadir el código a cada clave de los cinco capítulos |
+| 3.36 | Preguntar al cambiar el código si es otra persona o una corrección | Corregir una errata no debe abrir un pasaporte vacío | Cambiar sin preguntar |
+| 3.36 | El pasaporte muestra la idea previa y la respuesta comprobada, sin decir que se ha revisado | Terminar un capítulo no demuestra un cambio de idea | Mantener «la ha revisado» |

@@ -211,6 +211,11 @@
     .tarjeta .opcion input{accent-color:var(--granate)}
     #lista-diag li{border-bottom-color:rgba(43,33,26,.2)}
     #lista-diag .r-ok::before{color:#14532d} #lista-diag .r-aviso::before{color:#7c4a1e} #lista-diag .r-error::before{color:#991b1b}
+    /* v3.36 · Aviso cuando no hay WebGL */
+    .aviso-3d{background:#fff7e0;color:#2b211a;border:2px solid #7c4a1e;border-radius:8px;padding:10px 12px;margin:10px 0;font-weight:600;line-height:1.4}
+    .aviso-3d.en-escena{position:absolute;z-index:3;left:50%;top:36%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));margin:0;font-size:.95rem;pointer-events:none}
+    #lienzoEfectos[hidden]{display:none}
+    .tarjeta button:disabled{opacity:.55;cursor:not-allowed}
   </style>
 </head>
 <body>
@@ -310,7 +315,7 @@
       <ol>
         <li><strong>Astrolabio:</strong> mediste la altura del sol y descubriste los ángulos complementarios.</li>
         <li><strong>Arcos:</strong> mediste la luz con la regla, encontraste su punto medio y trazaste un arco de medio punto y uno apuntado.</li>
-        <li><strong>Rosetón:</strong> abriste el compás como el radio y comprobaste que cabe seis veces en la circunferencia.</li>
+        <li><strong>Rosetón:</strong> abriste el compás como el radio y marcaste con él seis puntos a la misma distancia: los vértices de un hexágono regular.</li>
         <li><strong>Lacería:</strong> giraste piezas para formar estrellas de ocho puntas, mediste cada giro y clasificaste el ángulo.</li>
         <li><strong>Canarias:</strong> buscaste el rumbo de Mallorca a Lanzarote y mediste la distancia con el compás de puntas y la escala.</li>
       </ol>
@@ -531,7 +536,25 @@
     // 1. THREE.JS: MOTOR GRÁFICO (calidad alta con degradación automática)
     // =====================================================================
     const CALIDAD_LIGERA = new URLSearchParams(location.search).get("calidad") === "ligera";
-    const renderer = new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" });
+    let SIN_3D = false;
+    // v3.36 · Si el navegador no puede crear el contexto WebGL, un motor sin dibujo mantiene activos los textos, los botones y el progreso
+    function motorSinDibujo() {
+      return { domElement: lienzo3d, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, setPixelRatio() {}, setSize() {}, render() {}, getContext: () => null,
+        setAnimationLoop(paso) { const seguir = (t) => { paso(t); requestAnimationFrame(seguir); }; requestAnimationFrame(seguir); } };
+    }
+    const renderer = (() => {
+      try { return new THREE.WebGLRenderer({ canvas: lienzo3d, alpha: true, antialias: true, powerPreference: "high-performance" }); }
+      catch (e) { SIN_3D = true; console.warn("Sin WebGL:", e.message); return motorSinDibujo(); }
+    })();
+    if (SIN_3D) {
+      $("lienzoEfectos").hidden = true;   // los anillos señalan piezas que no se ven
+      const aviso = (clase) => { const p = document.createElement("p"); p.className = "aviso-3d " + clase; p.textContent = "Este navegador no puede mostrar la escena en 3D. Puedes leer los textos y usar los botones, pero no verás el dibujo. Para hacer la actividad completa, avisa a tu docente o prueba con otro navegador o equipo."; return p; };
+      $("inicio").querySelector(".botones").before(aviso("en-tarjeta"));
+      if ($("portada")) $("t-portada").after(aviso("en-tarjeta"));
+      escena.appendChild(aviso("en-escena"));
+      $("btn-manos").disabled = true; $("chk-imagen").closest("label").hidden = true; $("btn-tactil").classList.add("principal");
+      lienzo3d.setAttribute("aria-label", "La escena en 3D no se puede mostrar en este navegador.");
+    }
     let ratioMax = CALIDAD_LIGERA ? 1.25 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, ratioMax));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -553,7 +576,7 @@
     relleno.position.set(-5, 3, 3);
     scene.add(hemi, luz, luz.target, relleno);
     // Entorno para reflejos (metales y vidriados): cielo degradado generado en el propio navegador, sin archivos externos
-    (() => {
+    if (!SIN_3D) (() => {
       const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
       const geo = new THREE.SphereGeometry(10, 48, 24), col = [], c = new THREE.Color();
       const pos = geo.attributes.position;
@@ -1765,7 +1788,7 @@
     })();
 
     // =====================================================================
-    // 5. ETAPA 3 · EL ROSETÓN (gótico) — el radio cabe 6 veces: hexágono regular
+    // 5. ETAPA 3 · EL ROSETÓN (gótico) — seis cuerdas iguales al radio: hexágono regular inscrito
     // =====================================================================
     const M3 = (() => {
       const g = new THREE.Group();
@@ -1826,7 +1849,7 @@
             const borde = linea(lente(i).map((p) => [p.x, p.y, 0.06]).concat([[lente(i)[0].x, lente(i)[0].y, 0.06]]), matLin); borde.renderOrder = 6; trazos.add(borde);
           }
           mostrarRetoM3();
-          estado("¡El radio cabe exactamente 6 veces en la circunferencia: has trazado un hexágono regular y una flor de seis pétalos!", "status-ok", "m3-color");
+          estado("¡Seis marcas con la abertura del radio! Al unirlas con segmentos sale un hexágono regular: cada lado mide lo mismo que el radio.", "status-ok", "m3-color");
         }
         refrescar();
       }
@@ -2214,8 +2237,13 @@
     const CLAVE_REG = CLAVE.replace(/progreso$/, "registro");
     registro = Array.from({ length: 5 }, () => ({ seg: 0, errores: 0, pistas: 0, fin: null }));
     try { const r = JSON.parse(localStorage.getItem(CLAVE_REG) || "null"); if (Array.isArray(r) && r.length === 5) registro = r.map((x) => Object.assign({ seg: 0, errores: 0, pistas: 0, fin: null }, x)); } catch (e) {}
+    // v3.36 · Cada código tiene su pasaporte. Si el código cambia en la bienvenida, esta página no escribe sobre el pasaporte nuevo: se recarga
+    const codigoActivo = () => { try { return localStorage.getItem("lasManos.pasaporte.alumno") || '""'; } catch (e) { return '""'; } };
+    const DUENO = codigoActivo(), esAjeno = () => codigoActivo() !== DUENO;
+    for (const tipo of ["pageshow", "storage"]) window.addEventListener(tipo, () => { if (esAjeno()) location.reload(); });
     let ultimoGuardado = 0;
     function guardarRegistro(forzar = true) {
+      if (esAjeno()) return;
       const ahora = performance.now(); if (!forzar && ahora - ultimoGuardado < 5000) return; ultimoGuardado = ahora;
       try { localStorage.setItem(CLAVE_REG, JSON.stringify(registro)); } catch (e) {}
     }
@@ -2247,7 +2275,7 @@
     function completar(i, mensaje) {
       const nueva = !hechas[i];
       estado(mensaje, "status-ok", "completa-" + i);
-      if (nueva) { hechas[i] = true; try { localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
+      if (nueva) { hechas[i] = true; try { if (!esAjeno()) localStorage.setItem(CLAVE, JSON.stringify(hechas)); } catch (e) {} registro[i].fin = new Date().toISOString(); registro[i].seg = Math.round(registro[i].seg); guardarRegistro(); }
       pintarProgreso();
       $("pista").hidden = true; $("btn-pista").classList.remove("llamativa");
       if (nueva) { sonar("fin"); celebrar(i); if (i < 4) $("btn-siguiente").classList.add("llamativa"); }
@@ -2636,7 +2664,7 @@
        <p><strong>Lo sabemos.</strong> Los instrumentos. En imágenes medievales, los maestros suelen vestir bien, a veces con guantes: era un oficio de prestigio. <strong>Lo hemos imaginado.</strong> Que este maestro llevara guantes al medir, la cofia, el color y la forma de la ropa, la cara y los gestos.</p>
        <h3>Patrimonio</h3><p>La catedral de Burgos, comenzada en 1221, es una de las grandes obras góticas de la península y Patrimonio Mundial desde 1984.</p>
        <p class="fuente">UNESCO, «Burgos Cathedral» (1984) y Caminos de Santiago (1993) · Turespaña, «Historia de la catedral de Burgos». Wu, N. (2000), «Hugues Libergier and His Instruments», <em>Nexus Network Journal</em>, 2(4). Ropa de los maestros: Bengtsson (2015), <em>Iconographisk Post</em>, 3, 17-31 (los guantes, p. 19). Los arcos de la actividad son modelos (luz de 2 m).</p>`,
-      `<h3>El compás y el hexágono</h3><p>Con el compás abierto como el radio, la circunferencia se puede marcar en seis puntos iguales: el radio cabe exactamente seis veces. Al unir los puntos sale un hexágono regular, cuyo lado mide lo mismo que el radio.</p>
+      `<h3>El compás y el hexágono</h3><p>Con el compás abierto como el radio, se marcan seis puntos en la circunferencia, separados por la misma distancia. Al unirlos con segmentos sale un hexágono regular, y cada lado mide lo mismo que el radio.</p><p>La curva entre dos puntos es un poco más larga que el lado. Por eso la circunferencia no mide seis radios, sino algo más: unos 6,28.</p>
        <h3>Rosetones</h3><p>Los rosetones de las catedrales góticas son grandes ventanas circulares con vidrieras de colores. Sus dibujos se repiten al girar: tienen simetría de rotación.</p>
        <h3>Simetría y color</h3><p>Si los seis pétalos son iguales, el dibujo se repite cada 60° (orden 6). Si alternas dos colores, solo se repite cada 120° (orden 3).</p>
        <h3>También había mujeres en las obras</h3><p>Documentos e imágenes de la Edad Media muestran a mujeres que llevaban materiales y preparaban el <strong>mortero</strong>, la mezcla que une las piedras. Casi siempre cobraban menos que los hombres. En un capitel de la catedral de Pamplona, que representa la torre de Babel, y en una pintura de la catedral vieja de Salamanca aparecen mujeres trabajando en la construcción. La obrera de la escena lleva un barreño de mortero en la cabeza.</p>
@@ -2710,7 +2738,7 @@
       salirDeActividad();
       inicioDlg.hidden = false;
       if (apilar) history.pushState({ p: "inicio" }, "");
-      $("btn-manos").focus({ preventScroll: true });
+      $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
     }
     function entrarEnEtapa() {
       if (actual < 0) irA(primeraEtapa()); else history.pushState({ p: "etapa", i: actual }, "");
@@ -2869,7 +2897,7 @@
 
     pintarProgreso();
     encuadrar();
-    $("btn-manos").focus({ preventScroll: true });
+    $(SIN_3D ? "btn-tactil" : "btn-manos").focus({ preventScroll: true });
   </script>
 </body>
 </html>
