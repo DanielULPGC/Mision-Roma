@@ -279,6 +279,7 @@
       </div>
       <div class="botones">
         <a class="boton" href="index.html#linea">Ver la línea del tiempo</a>
+        <a class="boton" href="situacion-aprendizaje.html">Situación de aprendizaje · profesorado</a>
         <a class="boton" href="maquina-del-tiempo.html">Máquina del tiempo · profesorado</a>
         <button type="button" id="btn-borrar" class="peligro">Empezar de cero</button>
         <button type="button" id="btn-borrar-todos" class="peligro" hidden>Borrar todos los pasaportes</button>
@@ -967,7 +968,7 @@
     // ---- Descargar el pasaporte (HTML imprimible con los datos incrustados) y los datos (CSV) ----
     function datosPasaporte() {
       return {
-        proyecto: "Las manos que construyeron la historia", version: "3.36", alumno: alumno(), fecha: new Date().toISOString(),
+        proyecto: "Las manos que construyeron la historia", version: "3.37", alumno: alumno(), fecha: new Date().toISOString(),
         capitulos: CAPS.map((C, i) => {
           const p = progreso(C.clave), r = registroDe(C.clave), v = valoraciones[i] || {};
           return { edad: C.edad, titulo: C.titulo, completo: p.every(Boolean), respuesta: C.respuesta,

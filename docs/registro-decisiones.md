@@ -155,3 +155,5 @@ Protocolo ARQ-3D-01, fase 3, adoptada de forma parcial. Las decisiones están or
 | 3.36 | Un pasaporte por código, con el abierto en las claves de siempre | Los capítulos siguen leyendo las mismas claves y no se pierde lo guardado | Añadir el código a cada clave de los cinco capítulos |
 | 3.36 | Preguntar al cambiar el código si es otra persona o una corrección | Corregir una errata no debe abrir un pasaporte vacío | Cambiar sin preguntar |
 | 3.36 | El pasaporte muestra la idea previa y la respuesta comprobada, sin decir que se ha revisado | Terminar un capítulo no demuestra un cambio de idea | Mantener «la ha revisado» |
+| 3.37 | Publicar la situación de aprendizaje en una página abierta y sus materiales en PDF | Cualquier docente puede consultarla sin contraseña | Incluirla en el área cifrada |
+| 3.37 | No publicar las soluciones de las láminas ni el dosier de fuentes | Las primeras facilitarían las respuestas; el segundo tiene páginas por cotejar | Publicar todo |
